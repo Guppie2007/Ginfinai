@@ -1,14 +1,14 @@
 {
   "meta": {
-    "title": "GinfinAI | Moderne Web & AI oplossingen",
-    "description": "GinfinAI: Moderne webdesign en AI applicaties om uw bedrijf te laten schitteren in het digitale tijdperk.",
-    "keywords": "GinfinAI, webdesign, AI applicaties, moderne websites, digitale oplossingen, artificiële intelligentie, webontwikkeling"
+    "title": "GinfinAI | AI-first Webdesign & AI oplossingen",
+    "description": "GinfinAI: AI-first webdesign en AI-oplossingen zoals chatbots, automatisering en dashboards voor lokale KMO's en onderwijs.",
+    "keywords": "GinfinAI, webdesign, AI oplossingen, chatbots, workflow automatisering, KMO, onderwijs, scholen, kunstmatige intelligentie, webontwikkeling"
   },
   "hero": {
     "animation1": "Web & AI to Infinity and Beyond!",
-    "animation2": "Bouwen aan de toekomst met Code en AI.",
-    "animation3": "Jouw digitale transformatie begint hier.",
-    "description": "Ik design moderne websites en AI applicaties die jouw bedrijf laten schitteren in het digitale tijdperk.",
+    "animation2": "Maak uw KMO AI-first.",
+    "animation3": "AI-first webdesign voor ondernemers en onderwijs.",
+    "description": "Ik combineer webdesign en AI-expertise om lokale KMO's en scholen een AI-first digitale identiteit te geven, van moderne website tot slimme chatbot.",
     "cta1": "Ontdek mijn diensten",
     "cta2": "Neem contact op"
   },
@@ -25,17 +25,43 @@
       "button": "Meer info"
     },
     "ai": {
-      "title": "AI Applicaties",
-      "description": "Bouw AI-gestuurde functies die echte waarde toevoegen.",
-      "button": "Contacteer mij"
+      "title": "AI Oplossingen",
+      "description": "Chatbots, workflow-automatisering, dashboards en kennisassistenten die uw zaak of school echt vooruithelpen.",
+      "button": "Meer info"
+    }
+  },
+  "process": {
+    "title": "Hoe werken we samen?",
+    "steps": {
+      "intake": {
+        "title": "Intake & analyse",
+        "description": "We bespreken uw noden en onderzoeken waar een nieuwe website of AI-oplossing concreet waarde kan toevoegen."
+      },
+      "proposal": {
+        "title": "Voorstel",
+        "description": "U ontvangt een duidelijk voorstel op maat, inclusief offerte."
+      },
+      "build": {
+        "title": "Bouw",
+        "description": "Ik ontwikkel de oplossing, met tussentijdse feedbackmomenten."
+      },
+      "delivery": {
+        "title": "Oplevering",
+        "description": "De oplossing wordt opgeleverd en volledig toegelicht."
+      },
+      "optimize": {
+        "title": "Optimalisatie",
+        "description": "Na lancering blijf ik de oplossing verfijnen, met optioneel onderhoud."
+      }
     }
   },
   "about": {
     "title": "Wie ben ik?",
-    "description1": "Ik ben <span class='font-semibold text-white'>Gerben Ceuppens</span>, 25 jaar, geboren en getogen te Ternat en afgestudeerd als Burgerlijk Ingenieur Computerwetenschappen aan de Universiteit Gent.",
-    "description2": "Tijdens mijn studies specialiseerde ik me in <span class='text-purple-400 font-medium'>Artificiële Intelligentie</span>. Ook wanneer ik nog studeerde, was ik gretig om mijn kennis in de praktijk te brengen.",
-    "description3": "Dit leidde tot <span class='font-semibold text-white'>GinfinAI</span>, waarmee ik mijn expertise kan delen en ondernemers kan helpen.",
-    "description4": "Momenteel werk ik als AI Engineer bij <span class='font-semibold text-white'>Growing pAI</span>, waar ik mijn kennis eveneens kan uitbreiden en toepassen.",
+    "description1": "Ik ben <bold>Gerben Ceuppens</bold>, 25 jaar, geboren en getogen te Ternat en afgestudeerd als Burgerlijk Ingenieur Computerwetenschappen aan de Universiteit Gent.",
+    "description2": "Tijdens mijn studies specialiseerde ik me in <accent>Artificiële Intelligentie</accent>. Ook wanneer ik nog studeerde, was ik gretig om mijn kennis in de praktijk te brengen.",
+    "description3": "Dit leidde tot <bold>GinfinAI</bold>, waarmee ik mijn expertise kan delen en ondernemers kan helpen.",
+    "description4": "Momenteel werk ik als AI Engineer bij <bold>Growing pAI</bold>, waar ik mijn kennis eveneens kan uitbreiden en toepassen.",
+    "description5": "GinfinAI baat ik uit als zelfstandige in bijberoep, naast mijn job bij Growing pAI. Daardoor werk ik bewust met een beperkt aantal klanten tegelijk, zodat elk project de aandacht krijgt die het verdient.",
     "cta": "Laat ons praten over jouw project"
   }
 }

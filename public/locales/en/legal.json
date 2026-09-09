@@ -1,0 +1,84 @@
+{
+  "privacy": {
+    "meta_title": "Privacy Policy | GinfinAI",
+    "meta_description": "GinfinAI's privacy policy: how we collect, use and protect personal data.",
+    "title": "Privacy Policy",
+    "lastUpdated": "Last updated: September 9, 2026",
+    "intro": "GinfinAI (Gerben Ceuppens), registered at Notestraat 64, 1742 Ternat, Belgium, VAT BE1012.619.721, values the protection of your personal data. This policy explains what data we collect, why, and what rights you have.",
+    "sections": [
+      {
+        "heading": "1. Who we are",
+        "body": "GinfinAI is a sole proprietorship of Gerben Ceuppens, based at Notestraat 64, 1742 Ternat, Belgium. You can reach us at info@ginfinai.be or +32 498 42 01 78."
+      },
+      {
+        "heading": "2. What data we collect",
+        "body": "When you contact us by email, WhatsApp or our contact form, we collect the information you provide (e.g. name, email address, phone number, message content). If you consent via our cookie banner, we also collect anonymous statistical data about your website visit through Google Analytics."
+      },
+      {
+        "heading": "3. Why we process this data",
+        "body": "We use your data to respond to your inquiries, prepare quotes and deliver our services. Analytics data is used solely to improve our website."
+      },
+      {
+        "heading": "4. Legal basis",
+        "body": "Processing of contact data is based on your own initiative and on the performance of (pre-)contractual measures. Analytics cookies are only placed after your explicit consent via the cookie banner, which you can withdraw at any time by clearing your browser data."
+      },
+      {
+        "heading": "5. Cookies and third parties",
+        "body": "Our website uses Google Analytics (only with consent) to analyze site traffic, and a WhatsApp widget by DelightChat to enable chat messaging. Both services may process technical data (such as IP address and device information) in accordance with their own privacy policies. Our site is hosted on Vercel, which may collect basic performance statistics (Speed Insights)."
+      },
+      {
+        "heading": "6. Retention period",
+        "body": "We keep contact data no longer than necessary to answer your request or fulfil our agreement, and at most 5 years in light of accounting or legal obligations."
+      },
+      {
+        "heading": "7. Your rights",
+        "body": "You always have the right to access, correct, delete and object to the processing of your personal data. You can exercise this right by contacting us at info@ginfinai.be. You also have the right to lodge a complaint with the Belgian Data Protection Authority (www.gegevensbeschermingsautoriteit.be)."
+      },
+      {
+        "heading": "8. Contact",
+        "body": "For questions about this privacy policy, please contact us at info@ginfinai.be."
+      }
+    ]
+  },
+  "terms": {
+    "meta_title": "Terms & Conditions | GinfinAI",
+    "meta_description": "GinfinAI's terms and conditions for web design and AI services.",
+    "title": "Terms & Conditions",
+    "lastUpdated": "Last updated: September 9, 2026",
+    "intro": "These terms and conditions apply to all quotes, agreements and services provided by GinfinAI (Gerben Ceuppens), VAT BE1012.619.721, Notestraat 64, 1742 Ternat, Belgium.",
+    "sections": [
+      {
+        "heading": "1. Scope",
+        "body": "These terms apply to every agreement between GinfinAI and the client, unless otherwise agreed in writing."
+      },
+      {
+        "heading": "2. Quotes and formation of agreement",
+        "body": "Quotes are non-binding and valid for 30 days, unless stated otherwise. An agreement is formed upon written confirmation by both parties."
+      },
+      {
+        "heading": "3. Prices and payment",
+        "body": "All prices are exclusive of VAT unless stated otherwise. Invoices are payable within 30 days of the invoice date. In case of late payment, interest of 10% per year is due automatically, without prior notice."
+      },
+      {
+        "heading": "4. Execution and delivery times",
+        "body": "Stated execution or delivery times are indicative and not binding, unless explicitly agreed otherwise."
+      },
+      {
+        "heading": "5. Intellectual property",
+        "body": "Unless otherwise agreed, GinfinAI retains all intellectual property rights to developed code, designs and documentation until the invoice is paid in full."
+      },
+      {
+        "heading": "6. Liability",
+        "body": "GinfinAI is only liable for intentional or gross errors in the performance of the agreement. In any case, liability is limited to the invoice amount of the relevant assignment."
+      },
+      {
+        "heading": "7. Complaints",
+        "body": "Complaints about delivered services must be reported in writing within 8 days of delivery, via info@ginfinai.be."
+      },
+      {
+        "heading": "8. Governing law and disputes",
+        "body": "Belgian law applies to all agreements. In case of disputes, only the courts of the judicial district where GinfinAI is established have jurisdiction."
+      }
+    ]
+  }
+}

@@ -14,6 +14,6 @@ export default [
       'react/react-in-jsx-scope': 'off',
       '@typescript-eslint/explicit-module-boundary-types': 'off'
     },
-    ignores: ["node_modules", ".next", "dist"],
+    ignores: ["**/node_modules/**", "**/.next/**", "**/dist/**", "**/out/**"],
   }
 ]

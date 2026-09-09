@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useState, useEffect, type FC } from 'react'
 import clsx from 'clsx'
 import { useRouter } from 'next/router'
@@ -43,16 +44,21 @@ const Header: FC = () => {
         setLanguageOpen(false)
       }
     }
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLanguageOpen(false)
+    }
     document.addEventListener('mousedown', handleClickOutside as EventListener)
+    document.addEventListener('keydown', handleEscape)
     return () => {
       document.removeEventListener('mousedown', handleClickOutside as EventListener)
+      document.removeEventListener('keydown', handleEscape)
     }
   }, [])
 
   return (
     <header
       className={clsx(
-        'fixed w-full z-50 transition-all duration-500',
+        'fixed w-full z-50 transition duration-500',
         scrolled
           ? 'bg-gray-900/95 backdrop-blur-sm border-b border-purple-500/30 shadow-lg'
           : 'bg-transparent border-transparent'
@@ -63,6 +69,9 @@ const Header: FC = () => {
         <div className="relative">
           <button
             onClick={() => setLanguageOpen(!languageOpen)}
+            aria-haspopup="listbox"
+            aria-expanded={languageOpen}
+            aria-label="Select language"
             className="flex items-center gap-1 px-3 py-1.5 bg-gray-800/80 border border-purple-500/50 rounded-lg text-purple-300 hover:bg-purple-500/20 transition-colors text-sm"
           >
             {currentLanguage.toUpperCase()}
@@ -78,11 +87,13 @@ const Header: FC = () => {
           </button>
 
           {languageOpen && (
-            <div className="absolute right-0 mt-2 w-28 bg-gray-800/90 backdrop-blur-sm rounded-lg shadow-lg border border-purple-500/30 z-50">
+            <div role="listbox" className="absolute right-0 mt-2 w-28 bg-gray-800/90 backdrop-blur-sm rounded-lg shadow-lg border border-purple-500/30 z-50">
               <div className="py-1">
                 {validLocales.map((lang) => (
                   <button
                     key={lang}
+                    role="option"
+                    aria-selected={currentLanguage === lang}
                     onClick={() => changeLanguage(lang)}
                     className={clsx(
                       'block w-full text-left px-4 py-2 text-sm',
@@ -114,7 +125,7 @@ const Header: FC = () => {
               className="text-purple-300 hover:text-white transition-colors neon-text relative group"
             >
               <span className="text-lg font-medium">{String(t('home', 'Home'))}</span>
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-500 transition-all group-hover:w-full"></span>
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-500 transition group-hover:w-full"></span>
             </Link>
             <Link
               href="/#doen"
@@ -122,7 +133,7 @@ const Header: FC = () => {
               className="text-purple-300 hover:text-white transition-colors neon-text relative group"
             >
               <span className="text-lg font-medium">{String(t('services', 'Services'))}</span>
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-500 transition-all group-hover:w-full"></span>
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-500 transition group-hover:w-full"></span>
             </Link>
           </nav>
 
@@ -135,10 +146,13 @@ const Header: FC = () => {
                   scrolled ? 'group-hover:opacity-50' : 'opacity-30'
                 )}
               ></div>
-              <Link href="/" locale={currentLanguage} className="block p-1 border-2 border-purple-500 rounded-lg transition-all hover:scale-105">
-                <img
+              <Link href="/" locale={currentLanguage} className="block p-1 border-2 border-purple-500 rounded-lg transition hover:scale-105">
+                <Image
                   src="/images/Ginfinai_small_nobg.png"
                   alt="GinfinAI Logo"
+                  width={710}
+                  height={540}
+                  priority
                   className="h-20 w-auto object-contain neon-filter"
                 />
               </Link>
@@ -153,7 +167,7 @@ const Header: FC = () => {
               className="text-purple-300 hover:text-white transition-colors neon-text relative group"
             >
               <span className="text-lg font-medium">{String(t('about', 'About'))}</span>
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-500 transition-all group-hover:w-full"></span>
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-500 transition group-hover:w-full"></span>
             </Link>
             <a
               href="mailto:info@ginfinai.be"
@@ -191,7 +205,7 @@ const Header: FC = () => {
                 {['home', 'services', 'about'].map((key) => (
                   <Link
                     key={key}
-                    href={`#${key === 'services' ? 'doen' : key}`}
+                    href={`/#${key === 'services' ? 'doen' : key}`}
                     locale={currentLanguage}
                     className="text-purple-300 hover:text-white w-full text-center py-3 border-b border-purple-500/30 neon-text text-xl font-medium"
                     onClick={() => setOpen(false)}

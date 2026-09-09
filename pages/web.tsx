@@ -11,7 +11,7 @@ import { useTranslation } from 'next-i18next'
 export const getStaticProps: GetStaticProps = async ({ locale }) => {
   return {
     props: {
-      ...(await serverSideTranslations(locale || 'nl', ['common', 'home', 'web', 'footer'])),
+      ...(await serverSideTranslations(locale || 'nl', ['common', 'home', 'web', 'header', 'footer'])),
     },
   }
 }
@@ -61,7 +61,7 @@ const Web: NextPage = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="p-8 bg-gray-800/50 backdrop-blur-sm rounded-2xl shadow-lg border border-purple-500/30 hover:border-purple-400/50 transition-all"
+              className="p-8 bg-gray-800/50 backdrop-blur-sm rounded-2xl shadow-lg border border-purple-500/30 hover:border-purple-400/50 transition"
             >
               <h3 className="text-xl font-semibold text-white text-center mb-4 neon-text">
                 {String(t('self_managed.title', 'Self-Managed Website'))}
@@ -72,7 +72,7 @@ const Web: NextPage = () => {
               <div className="text-center">
                 <a
                   href="mailto:info@ginfinai.be?subject=Website in eigen beheer"
-                  className="px-6 py-3 bg-purple-600 text-white font-bold rounded-lg shadow-md hover:shadow-purple-500/50 transition-all transform hover:-translate-y-1 neon-button-cta"
+                  className="px-6 py-3 bg-purple-600 text-white font-bold rounded-lg shadow-md hover:shadow-purple-500/50 transition transform hover:-translate-y-1 neon-button-cta"
                 >
                   {String(t('contact_button', 'Contact Us'))}
                 </a>
@@ -85,7 +85,7 @@ const Web: NextPage = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="p-8 bg-gray-800/50 backdrop-blur-sm rounded-2xl shadow-lg border border-purple-500/30 hover:border-purple-400/50 transition-all"
+              className="p-8 bg-gray-800/50 backdrop-blur-sm rounded-2xl shadow-lg border border-purple-500/30 hover:border-purple-400/50 transition"
             >
               <h3 className="text-xl font-semibold text-white text-center mb-4 neon-text">
                 {String(t('managed.title', 'Managed Website'))}
@@ -96,7 +96,7 @@ const Web: NextPage = () => {
               <div className="text-center">
                 <a
                   href="mailto:info@ginfinai.be?subject=Website in ons beheer"
-                  className="px-6 py-3 bg-purple-600 text-white font-bold rounded-lg shadow-md hover:shadow-purple-500/50 transition-all transform hover:-translate-y-1 neon-button-cta"
+                  className="px-6 py-3 bg-purple-600 text-white font-bold rounded-lg shadow-md hover:shadow-purple-500/50 transition transform hover:-translate-y-1 neon-button-cta"
                 >
                   {String(t('contact_button', 'Contact Us'))}
                 </a>
@@ -130,7 +130,7 @@ const Web: NextPage = () => {
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.4 }}
               href="mailto:info@ginfinai.be?subject=Vraag over web oplossingen"
-              className="inline-block px-8 py-3 bg-purple-600 text-white font-bold rounded-lg shadow-md hover:shadow-purple-500/50 transition-all transform hover:-translate-y-1 neon-button-cta"
+              className="inline-block px-8 py-3 bg-purple-600 text-white font-bold rounded-lg shadow-md hover:shadow-purple-500/50 transition transform hover:-translate-y-1 neon-button-cta"
             >
               {String(t('contact_button', 'Contact Us'))}
             </motion.a>

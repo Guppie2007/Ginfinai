@@ -22,6 +22,8 @@ const FuturisticNodes: FC<FuturisticNodesProps> = ({ className }) => {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
     // Set canvas size and handle resize
     const resize = () => {
       const parent = canvas.parentElement
@@ -78,6 +80,7 @@ const FuturisticNodes: FC<FuturisticNodesProps> = ({ className }) => {
       const width = canvas.width
       const height = canvas.height
       ctx.clearRect(0, 0, width, height)
+      ctx.shadowBlur = 0
 
       // Draw connecting lines between nearby nodes
       for (let i = 0; i < nodes.length; i++) {
@@ -98,29 +101,33 @@ const FuturisticNodes: FC<FuturisticNodesProps> = ({ className }) => {
         }
       }
 
-      // Draw nodes
+      // Draw nodes (glow set before each fill so every node gets it consistently)
       nodes.forEach(node => {
+        ctx.shadowBlur = 8
+        ctx.shadowColor = `rgba(${node.color.r}, ${node.color.g}, ${node.color.b}, 0.7)`
         ctx.fillStyle = `rgba(${node.color.r}, ${node.color.g}, ${node.color.b}, ${node.alpha})`
         ctx.beginPath()
         ctx.arc(node.x, node.y, 3, 0, Math.PI * 2) // Smaller nodes
         ctx.fill()
-
-        // Add glow effect
-        ctx.shadowBlur = 8
-        ctx.shadowColor = `rgba(${node.color.r}, ${node.color.g}, ${node.color.b}, 0.7)`
       })
+      ctx.shadowBlur = 0
     }
+
+    let rafId = 0
 
     // Animation loop
     const animate = () => {
       updateNodePositions()
       render()
-      requestAnimationFrame(animate)
 
       // Increment node indices for movement
       nodes.forEach(node => {
-        node.index += 0.5 // Slower movement for subtlety
+        node.index = (node.index + 0.5) % (nodeCount * 720)
       })
+
+      if (!prefersReducedMotion) {
+        rafId = requestAnimationFrame(animate)
+      }
     }
 
     initialize()
@@ -129,10 +136,11 @@ const FuturisticNodes: FC<FuturisticNodesProps> = ({ className }) => {
     // Cleanup
     return () => {
       window.removeEventListener('resize', resize)
+      cancelAnimationFrame(rafId)
     }
   }, [])
 
-  return <canvas ref={canvasRef} className={`absolute top-0 left-0 w-full h-full pointer-events-none ${className || ''}`} />
+  return <canvas ref={canvasRef} aria-hidden="true" className={`absolute top-0 left-0 w-full h-full pointer-events-none ${className || ''}`} />
 }
 
 export default FuturisticNodes

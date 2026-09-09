@@ -1,0 +1,84 @@
+{
+  "privacy": {
+    "meta_title": "Privacybeleid | GinfinAI",
+    "meta_description": "Privacybeleid van GinfinAI: hoe we persoonsgegevens verzamelen, gebruiken en beschermen.",
+    "title": "Privacybeleid",
+    "lastUpdated": "Laatst bijgewerkt: 9 september 2026",
+    "intro": "GinfinAI (Gerben Ceuppens), met maatschappelijke zetel te Notestraat 64, 1742 Ternat, BTW BE1012.619.721, hecht belang aan de bescherming van uw persoonsgegevens. Dit beleg legt uit welke gegevens we verzamelen, waarom, en welke rechten u heeft.",
+    "sections": [
+      {
+        "heading": "1. Wie zijn we?",
+        "body": "GinfinAI is een eenmanszaak van Gerben Ceuppens, gevestigd te Notestraat 64, 1742 Ternat, België. U kan ons contacteren via info@ginfinai.be of +32 498 42 01 78."
+      },
+      {
+        "heading": "2. Welke gegevens verzamelen we?",
+        "body": "Wanneer u ons contacteert via e-mail, WhatsApp of het contactformulier, verzamelen we de gegevens die u zelf meedeelt (bv. naam, e-mailadres, telefoonnummer, inhoud van uw bericht). Indien u toestemming geeft via onze cookiebanner, verzamelen we daarnaast anonieme statistische gegevens over uw websitebezoek via Google Analytics."
+      },
+      {
+        "heading": "3. Waarom verwerken we deze gegevens?",
+        "body": "We gebruiken uw gegevens om te antwoorden op uw vragen, offertes op te stellen en onze dienstverlening uit te voeren. Analytische gegevens gebruiken we enkel om onze website te verbeteren."
+      },
+      {
+        "heading": "4. Rechtsgrond",
+        "body": "De verwerking van contactgegevens is gebaseerd op uw eigen initiatief en op de uitvoering van (pre)contractuele maatregelen. Analytics-cookies worden enkel geplaatst na uw uitdrukkelijke toestemming via de cookiebanner, die u op elk moment kan intrekken door uw browsergegevens te wissen."
+      },
+      {
+        "heading": "5. Cookies en derde partijen",
+        "body": "Onze website gebruikt Google Analytics (enkel na toestemming) om websiteverkeer te analyseren, en een WhatsApp-widget van DelightChat om chatberichten mogelijk te maken. Beide diensten kunnen technische gegevens (zoals IP-adres en apparaatinformatie) verwerken volgens hun eigen privacybeleid. Onze website wordt gehost via Vercel, dat basisstatistieken (Speed Insights) kan bijhouden voor prestatiemonitoring."
+      },
+      {
+        "heading": "6. Bewaartermijn",
+        "body": "We bewaren contactgegevens niet langer dan nodig is om uw vraag te beantwoorden of onze overeenkomst uit te voeren, en maximaal 5 jaar in functie van eventuele boekhoudkundige of juridische verplichtingen."
+      },
+      {
+        "heading": "7. Uw rechten",
+        "body": "U heeft steeds recht op inzage, verbetering, verwijdering en bezwaar met betrekking tot uw persoonsgegevens. U kan dit recht uitoefenen door ons te contacteren via info@ginfinai.be. U heeft ook het recht om een klacht in te dienen bij de Belgische Gegevensbeschermingsautoriteit (www.gegevensbeschermingsautoriteit.be)."
+      },
+      {
+        "heading": "8. Contact",
+        "body": "Voor vragen over dit privacybeleid kan u ons steeds contacteren via info@ginfinai.be."
+      }
+    ]
+  },
+  "terms": {
+    "meta_title": "Algemene Voorwaarden | GinfinAI",
+    "meta_description": "Algemene voorwaarden van GinfinAI voor webdesign- en AI-diensten.",
+    "title": "Algemene Voorwaarden",
+    "lastUpdated": "Laatst bijgewerkt: 9 september 2026",
+    "intro": "Deze algemene voorwaarden zijn van toepassing op alle offertes, overeenkomsten en diensten geleverd door GinfinAI (Gerben Ceuppens), BTW BE1012.619.721, Notestraat 64, 1742 Ternat.",
+    "sections": [
+      {
+        "heading": "1. Toepassingsgebied",
+        "body": "Deze voorwaarden zijn van toepassing op elke overeenkomst tussen GinfinAI en de klant, tenzij schriftelijk anders overeengekomen."
+      },
+      {
+        "heading": "2. Offertes en totstandkoming",
+        "body": "Offertes zijn vrijblijvend en 30 dagen geldig, tenzij anders vermeld. Een overeenkomst komt tot stand na schriftelijke bevestiging door beide partijen."
+      },
+      {
+        "heading": "3. Prijzen en betaling",
+        "body": "Alle prijzen zijn exclusief BTW, tenzij anders vermeld. Facturen zijn betaalbaar binnen 30 dagen na factuurdatum. Bij laattijdige betaling is van rechtswege en zonder ingebrekestelling een verwijlintrest van 10% per jaar verschuldigd."
+      },
+      {
+        "heading": "4. Uitvoering en leveringstermijnen",
+        "body": "Vermelde uitvoerings- of leveringstermijnen zijn indicatief en niet bindend, tenzij uitdrukkelijk anders overeengekomen."
+      },
+      {
+        "heading": "5. Intellectuele eigendom",
+        "body": "Tenzij anders overeengekomen, blijft GinfinAI eigenaar van alle intellectuele eigendomsrechten op ontwikkelde code, ontwerpen en documentatie totdat de volledige factuur is betaald."
+      },
+      {
+        "heading": "6. Aansprakelijkheid",
+        "body": "GinfinAI is enkel aansprakelijk voor opzettelijke fouten of zware fouten in de uitvoering van de overeenkomst. De aansprakelijkheid is in elk geval beperkt tot het factuurbedrag van de betrokken opdracht."
+      },
+      {
+        "heading": "7. Klachten",
+        "body": "Klachten over geleverde diensten dienen binnen 8 dagen na levering schriftelijk gemeld te worden via info@ginfinai.be."
+      },
+      {
+        "heading": "8. Toepasselijk recht en geschillen",
+        "body": "Op alle overeenkomsten is het Belgisch recht van toepassing. Bij geschillen zijn enkel de rechtbanken van het gerechtelijk arrondissement waar GinfinAI gevestigd is bevoegd."
+      }
+    ]
+  }
+}

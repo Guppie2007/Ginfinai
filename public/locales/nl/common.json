@@ -4,5 +4,11 @@
   "home": "Home",
   "services": "Diensten",
   "about": "Over mij",
-  "contact_button": "Contacteer"
+  "contact_button": "Contacteer",
+  "cookie_consent": {
+    "text": "Deze site gebruikt cookies voor analytics om de website te verbeteren. Ga je hiermee akkoord?",
+    "link": "Meer info",
+    "accept": "Accepteren",
+    "decline": "Weigeren"
+  }
 }

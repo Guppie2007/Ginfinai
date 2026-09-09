@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "title": "GinfinAI - AI Oplossingen",
+    "description": "AI op maat voor KMO's en onderwijs: chatbots, workflow-automatisering, dashboards en kennisassistenten (RAG)."
+  },
+  "title": "AI-oplossingen op maat",
+  "subtitle": "Van slimme chatbots tot workflow-automatisering: ik help lokale KMO's en onderwijsinstellingen om AI praktisch en betrouwbaar in te zetten.",
+  "services": {
+    "title": "Wat kan ik voor u bouwen?",
+    "subtitle": "Zowel integratie in uw bestaande tools als een volledig nieuwe oplossing op maat is mogelijk.",
+    "chatbots": {
+      "title": "Chatbots & virtuele assistenten",
+      "description": "Sta bezoekers en klanten 24/7 te woord met een chatbot die uw diensten kent en vragen correct beantwoordt."
+    },
+    "automation": {
+      "title": "Workflow-automatisering",
+      "description": "Automatiseer repetitieve taken en processen, zodat u en uw team zich kunnen focussen op wat er echt toe doet."
+    },
+    "dashboards": {
+      "title": "Dashboards & inzichten",
+      "description": "Breng uw data overzichtelijk samen in een dashboard dat u helpt sneller en beter beslissingen te nemen."
+    },
+    "rag": {
+      "title": "Kennisassistenten (RAG)",
+      "description": "Laat een AI-assistent uw documenten, procedures of lesmateriaal doorzoeken en er correcte antwoorden uit halen."
+    }
+  },
+  "expertise": {
+    "title": "Binnenkort: eigen projecten",
+    "text": "Als AI Engineer werk ik dagelijks aan AI-toepassingen zoals chatbots en kennisassistenten. Concrete voorbeelden van GinfinAI-projecten volgen binnenkort. Tot dan bespreek ik graag mijn aanpak en expertise in een vrijblijvend gesprek."
+  },
+  "capacity_note": "GinfinAI is mijn zelfstandige activiteit in bijberoep, naast mijn job als AI Engineer bij Growing pAI. Daardoor werk ik bewust met een beperkt aantal klanten tegelijk, zodat elk project de aandacht krijgt die het verdient.",
+  "questions_title": "Klaar om AI-first te gaan?",
+  "questions_text": "Neem gerust contact met mij op voor een vrijblijvend gesprek over hoe AI uw zaak of school vooruit kan helpen.",
+  "contact_button": "Stuur mij een bericht →"
+}

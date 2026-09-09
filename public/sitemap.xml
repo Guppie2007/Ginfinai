@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://ginfinai.be/</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://ginfinai.be/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ginfinai.be/en" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ginfinai.be/fr" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ginfinai.be/" />
+  </url>
+  <url>
+    <loc>https://ginfinai.be/web</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://ginfinai.be/web" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ginfinai.be/en/web" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ginfinai.be/fr/web" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ginfinai.be/web" />
+  </url>
+  <url>
+    <loc>https://ginfinai.be/ai</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://ginfinai.be/ai" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ginfinai.be/en/ai" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ginfinai.be/fr/ai" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ginfinai.be/ai" />
+  </url>
+  <url>
+    <loc>https://ginfinai.be/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://ginfinai.be/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ginfinai.be/en/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ginfinai.be/fr/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ginfinai.be/privacy" />
+  </url>
+  <url>
+    <loc>https://ginfinai.be/terms</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://ginfinai.be/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ginfinai.be/en/terms" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ginfinai.be/fr/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ginfinai.be/terms" />
+  </url>
+</urlset>

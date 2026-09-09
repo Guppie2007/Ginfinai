@@ -1,14 +1,14 @@
 {
   "meta": {
-    "title": "GinfinAI | Modern Web & AI Solutions",
-    "description": "GinfinAI: Modern web design and AI applications to elevate your business in the digital age.",
-    "keywords": "GinfinAI, web design, AI applications, modern websites, digital solutions, artificial intelligence, web development"
+    "title": "GinfinAI | AI-first Web Design & AI Solutions",
+    "description": "GinfinAI: AI-first web design and AI solutions such as chatbots, automation and dashboards for local SMEs and education.",
+    "keywords": "GinfinAI, web design, AI solutions, chatbots, workflow automation, SME, education, schools, artificial intelligence, web development"
   },
   "hero": {
     "animation1": "Web & AI to Infinity and Beyond!",
-    "animation2": "Building the Future with Code and AI.",
-    "animation3": "Your Digital Transformation Starts Here.",
-    "description": "I design modern websites and AI applications that help your business shine in the digital age.",
+    "animation2": "Making your SME AI-first.",
+    "animation3": "AI-first web design for businesses and education.",
+    "description": "I combine web design and AI expertise to give local SMEs and schools an AI-first digital identity, from a modern website to a smart chatbot.",
     "cta1": "Discover my services",
     "cta2": "Contact me"
   },
@@ -25,17 +25,43 @@
       "button": "More info"
     },
     "ai": {
-      "title": "AI Applications",
-      "description": "Build AI-driven features that add real value.",
-      "button": "Contact me"
+      "title": "AI Solutions",
+      "description": "Chatbots, workflow automation, dashboards and knowledge assistants that truly move your business or school forward.",
+      "button": "More info"
+    }
+  },
+  "process": {
+    "title": "How do we work together?",
+    "steps": {
+      "intake": {
+        "title": "Intake & analysis",
+        "description": "We discuss your needs and explore where a new website or AI solution can add real value."
+      },
+      "proposal": {
+        "title": "Proposal",
+        "description": "You receive a clear, tailored proposal, including a quote."
+      },
+      "build": {
+        "title": "Build",
+        "description": "I develop the solution, with feedback moments along the way."
+      },
+      "delivery": {
+        "title": "Delivery",
+        "description": "The solution is delivered and fully explained."
+      },
+      "optimize": {
+        "title": "Optimisation",
+        "description": "After launch, I keep refining the solution, with optional maintenance."
+      }
     }
   },
   "about": {
     "title": "About Me",
-    "description1": "I'm <span class='font-semibold text-white'>Gerben Ceuppens</span>, 25 years old, from Ternat and a master's graduate in Computer Science Engineering at Ghent University.",
-    "description2": "During my studies, I specialised in <span class='text-purple-400 font-medium'>Artificial Intelligence</span>. Even when I was still studying, I was eager to put my gained knowledge into practice.",
-    "description3": "This led to <span class='font-semibold text-white'>GinfinAI</span>, with which I can share my expertise and help entrepreneurs.",
-    "description4": "Currently, I work as an AI Engineer at <span class='font-semibold text-white'>Growing pAI</span>, where I can also expand and apply my knowledge.",
+    "description1": "I'm <bold>Gerben Ceuppens</bold>, 25 years old, from Ternat and a master's graduate in Computer Science Engineering at Ghent University.",
+    "description2": "During my studies, I specialised in <accent>Artificial Intelligence</accent>. Even when I was still studying, I was eager to put my gained knowledge into practice.",
+    "description3": "This led to <bold>GinfinAI</bold>, with which I can share my expertise and help entrepreneurs.",
+    "description4": "Currently, I work as an AI Engineer at <bold>Growing pAI</bold>, where I can also expand and apply my knowledge.",
+    "description5": "I run GinfinAI as a self-employed side business, alongside my job at Growing pAI. That's why I deliberately work with a limited number of clients at a time, so every project gets the attention it deserves.",
     "cta": "Let's talk about your project"
   }
 }

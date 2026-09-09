@@ -1,0 +1,84 @@
+{
+  "privacy": {
+    "meta_title": "Politique de confidentialité | GinfinAI",
+    "meta_description": "Politique de confidentialité de GinfinAI : comment nous collectons, utilisons et protégeons les données personnelles.",
+    "title": "Politique de confidentialité",
+    "lastUpdated": "Dernière mise à jour : 9 septembre 2026",
+    "intro": "GinfinAI (Gerben Ceuppens), dont le siège est établi Notestraat 64, 1742 Ternat, Belgique, TVA BE1012.619.721, attache de l'importance à la protection de vos données personnelles. Cette politique explique quelles données nous collectons, pourquoi, et quels sont vos droits.",
+    "sections": [
+      {
+        "heading": "1. Qui sommes-nous ?",
+        "body": "GinfinAI est une entreprise individuelle de Gerben Ceuppens, établie Notestraat 64, 1742 Ternat, Belgique. Vous pouvez nous contacter via info@ginfinai.be ou +32 498 42 01 78."
+      },
+      {
+        "heading": "2. Quelles données collectons-nous ?",
+        "body": "Lorsque vous nous contactez par e-mail, WhatsApp ou notre formulaire de contact, nous collectons les informations que vous nous fournissez (par ex. nom, adresse e-mail, numéro de téléphone, contenu du message). Si vous donnez votre consentement via notre bandeau de cookies, nous collectons également des données statistiques anonymes sur votre visite via Google Analytics."
+      },
+      {
+        "heading": "3. Pourquoi traitons-nous ces données ?",
+        "body": "Nous utilisons vos données pour répondre à vos demandes, établir des devis et fournir nos services. Les données analytiques sont utilisées uniquement pour améliorer notre site web."
+      },
+      {
+        "heading": "4. Base juridique",
+        "body": "Le traitement des données de contact repose sur votre propre initiative et sur l'exécution de mesures (pré-)contractuelles. Les cookies analytiques ne sont placés qu'après votre consentement explicite via le bandeau de cookies, que vous pouvez retirer à tout moment en effaçant les données de votre navigateur."
+      },
+      {
+        "heading": "5. Cookies et tiers",
+        "body": "Notre site utilise Google Analytics (uniquement avec consentement) pour analyser le trafic, et un widget WhatsApp de DelightChat pour permettre la messagerie. Ces deux services peuvent traiter des données techniques (adresse IP, informations sur l'appareil) conformément à leur propre politique de confidentialité. Notre site est hébergé sur Vercel, qui peut collecter des statistiques de performance de base (Speed Insights)."
+      },
+      {
+        "heading": "6. Durée de conservation",
+        "body": "Nous conservons les données de contact uniquement le temps nécessaire pour répondre à votre demande ou exécuter notre accord, et au maximum 5 ans en fonction d'éventuelles obligations comptables ou légales."
+      },
+      {
+        "heading": "7. Vos droits",
+        "body": "Vous disposez à tout moment d'un droit d'accès, de rectification, d'effacement et d'opposition concernant vos données personnelles. Vous pouvez exercer ce droit en nous contactant via info@ginfinai.be. Vous avez également le droit d'introduire une plainte auprès de l'Autorité de protection des données belge (www.gegevensbeschermingsautoriteit.be)."
+      },
+      {
+        "heading": "8. Contact",
+        "body": "Pour toute question concernant cette politique de confidentialité, contactez-nous via info@ginfinai.be."
+      }
+    ]
+  },
+  "terms": {
+    "meta_title": "Conditions générales | GinfinAI",
+    "meta_description": "Conditions générales de GinfinAI pour les services de conception web et d'IA.",
+    "title": "Conditions générales",
+    "lastUpdated": "Dernière mise à jour : 9 septembre 2026",
+    "intro": "Ces conditions générales s'appliquent à tous les devis, accords et services fournis par GinfinAI (Gerben Ceuppens), TVA BE1012.619.721, Notestraat 64, 1742 Ternat, Belgique.",
+    "sections": [
+      {
+        "heading": "1. Champ d'application",
+        "body": "Ces conditions s'appliquent à tout accord entre GinfinAI et le client, sauf accord écrit contraire."
+      },
+      {
+        "heading": "2. Devis et formation de l'accord",
+        "body": "Les devis sont sans engagement et valables 30 jours, sauf mention contraire. Un accord est formé après confirmation écrite des deux parties."
+      },
+      {
+        "heading": "3. Prix et paiement",
+        "body": "Tous les prix s'entendent hors TVA, sauf mention contraire. Les factures sont payables dans les 30 jours suivant la date de facturation. En cas de retard de paiement, des intérêts de 10 % par an sont dus de plein droit, sans mise en demeure préalable."
+      },
+      {
+        "heading": "4. Exécution et délais de livraison",
+        "body": "Les délais d'exécution ou de livraison mentionnés sont indicatifs et non contraignants, sauf accord explicite contraire."
+      },
+      {
+        "heading": "5. Propriété intellectuelle",
+        "body": "Sauf accord contraire, GinfinAI conserve tous les droits de propriété intellectuelle sur le code, les designs et la documentation développés jusqu'au paiement intégral de la facture."
+      },
+      {
+        "heading": "6. Responsabilité",
+        "body": "GinfinAI n'est responsable qu'en cas de faute intentionnelle ou de faute grave dans l'exécution de l'accord. Dans tous les cas, la responsabilité est limitée au montant de la facture de la mission concernée."
+      },
+      {
+        "heading": "7. Réclamations",
+        "body": "Les réclamations concernant les services fournis doivent être signalées par écrit dans les 8 jours suivant la livraison, via info@ginfinai.be."
+      },
+      {
+        "heading": "8. Droit applicable et litiges",
+        "body": "Le droit belge s'applique à tous les accords. En cas de litige, seuls les tribunaux de l'arrondissement judiciaire où GinfinAI est établie sont compétents."
+      }
+    ]
+  }
+}

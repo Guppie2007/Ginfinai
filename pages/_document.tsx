@@ -6,15 +6,23 @@ const require = createRequire(import.meta.url)
 process.env.I18NEXT_DEFAULT_CONFIG_PATH = './next-i18next.config.cjs'
 const nextI18NextConfig = require('../next-i18next.config.cjs')
 
-class MyDocument extends Document {
+interface MyDocumentProps {
+  localePath: string
+}
+
+class MyDocument extends Document<MyDocumentProps> {
   static async getInitialProps(ctx: DocumentContext) {
     const initialProps = await Document.getInitialProps(ctx)
-    return { ...initialProps }
+    // Strip the locale prefix (e.g. /en/web -> /web) so alternates can re-add it per locale
+    const rawPath = ctx.pathname === '/index' ? '/' : ctx.pathname
+    const localePath = rawPath === '/' ? '' : rawPath
+    return { ...initialProps, localePath }
   }
 
   render() {
     const currentLocale = (this.props as any).__NEXT_DATA__?.locale || nextI18NextConfig.i18n.defaultLocale
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+    const asPath = this.props.localePath || ''
 
     return (
       <Html lang={currentLocale}>
@@ -26,17 +34,20 @@ class MyDocument extends Document {
               key={lng}
               rel="alternate"
               hrefLang={lng}
-              href={`${siteUrl}/${lng === nextI18NextConfig.i18n.defaultLocale ? '' : lng}`}
+              href={`${siteUrl}${lng === nextI18NextConfig.i18n.defaultLocale ? '' : `/${lng}`}${asPath}`}
             />
           ))}
+          <link
+            rel="alternate"
+            hrefLang="x-default"
+            href={`${siteUrl}${asPath}`}
+          />
 
-          {/* Fonts and Analytics */}
+          {/* Fonts */}
           <link
             href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
             rel="stylesheet"
           />
-          <script async src="https://www.googletagmanager.com/gtag/js?id=G-2DP92KLE3B"></script>
-          <script dangerouslySetInnerHTML={{ __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-2DP92KLE3B');` }} />
 
           {/* Structured Data */}
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: `{
@@ -87,7 +98,7 @@ class MyDocument extends Document {
           <script dangerouslySetInnerHTML={{ __html: `
             var wa_btnSetting = {"btnColor":"#a855f7","ctaText":"","cornerRadius":50,"marginBottom":20,"marginLeft":20,"marginRight":20,"btnPosition":"right","whatsAppNumber":"32498420178","welcomeMessage":"Hallo!\\nHoe kan ik u helpen?","zIndex":999999,"btnColorScheme":"dark"};
             var wa_widgetSetting = {"title":"GinfinAI","subTitle":"Antwoord normaal gezien binnen de dag","headerBackgroundColor":"#a855f7","headerColorScheme":"light","greetingText":"Hallo! \\n+Hoe kan ik u helpen?","ctaText":"Stuur een bericht","btnColor":"#a855f7","cornerRadius":12,"welcomeMessage":"Hallo! Hoe kan ik u helpen?","btnColorScheme":"dark","brandImage":"/images/Ginfinai_small_nobg.png","brandSize":"50","darkHeaderColorScheme":{"title":"#e5e7eb","subTitle":"#9ca3af"}};
-            window.onload = function() { if(window._waEmbed) { _waEmbed(wa_btnSetting, wa_widgetSetting); setTimeout(()=>{ const widget=document.querySelector('.wa__widget_container'); if(widget) widget.classList.add('custom-wa-widget'); },1000);} };
+            window.addEventListener('load', function() { if(window._waEmbed) { _waEmbed(wa_btnSetting, wa_widgetSetting); setTimeout(()=>{ const widget=document.querySelector('.wa__widget_container'); if(widget) widget.classList.add('custom-wa-widget'); },1000);} });
           ` }} />
         </body>
       </Html>

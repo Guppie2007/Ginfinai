@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "title": "GinfinAI - Solutions IA",
+    "description": "Solutions IA sur mesure pour PME et l'enseignement : chatbots, automatisation des processus, tableaux de bord et assistants de connaissances (RAG)."
+  },
+  "title": "Solutions IA sur mesure",
+  "subtitle": "Des chatbots intelligents à l'automatisation des processus : j'aide les PME locales et les établissements d'enseignement à utiliser l'IA de manière concrète et fiable.",
+  "services": {
+    "title": "Que puis-je construire pour vous?",
+    "subtitle": "Qu'il s'agisse d'intégrer l'IA dans vos outils existants ou de construire une solution entièrement sur mesure, tout est possible.",
+    "chatbots": {
+      "title": "Chatbots & assistants virtuels",
+      "description": "Répondez à vos visiteurs et clients 24h/24 avec un chatbot qui connaît vos services et répond correctement aux questions."
+    },
+    "automation": {
+      "title": "Automatisation des processus",
+      "description": "Automatisez les tâches et processus répétitifs afin que vous et votre équipe puissiez vous concentrer sur l'essentiel."
+    },
+    "dashboards": {
+      "title": "Tableaux de bord & analyses",
+      "description": "Rassemblez vos données dans un tableau de bord clair qui vous aide à prendre des décisions plus rapidement et plus efficacement."
+    },
+    "rag": {
+      "title": "Assistants de connaissances (RAG)",
+      "description": "Laissez un assistant IA parcourir vos documents, procédures ou supports de cours pour en extraire des réponses précises."
+    }
+  },
+  "expertise": {
+    "title": "Bientôt disponible : mes propres projets",
+    "text": "En tant qu'ingénieur IA, je travaille quotidiennement sur des applications d'IA telles que des chatbots et des assistants de connaissances. Des exemples concrets de projets GinfinAI seront bientôt disponibles. En attendant, je serai ravi de discuter de mon approche et de mon expertise lors d'un entretien sans engagement."
+  },
+  "capacity_note": "GinfinAI est mon activité indépendante en complément de mon emploi d'ingénieur IA chez Growing pAI. C'est pourquoi je travaille délibérément avec un nombre limité de clients à la fois, afin que chaque projet reçoive l'attention qu'il mérite.",
+  "questions_title": "Prêt à passer à l'IA en priorité?",
+  "questions_text": "N'hésitez pas à me contacter pour un entretien sans engagement sur la façon dont l'IA peut faire avancer votre entreprise ou votre école.",
+  "contact_button": "Envoyez-moi un message →"
+}

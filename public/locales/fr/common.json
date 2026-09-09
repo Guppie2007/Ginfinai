@@ -4,5 +4,11 @@
   "home": "Accueil",
   "services": "Services",
   "about": "À propos",
-  "contact_button": "Contact"
+  "contact_button": "Contact",
+  "cookie_consent": {
+    "text": "Ce site utilise des cookies analytiques pour améliorer le site. Acceptez-vous ?",
+    "link": "En savoir plus",
+    "accept": "Accepter",
+    "decline": "Refuser"
+  }
 }

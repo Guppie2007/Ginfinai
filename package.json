@@ -10,6 +10,8 @@
     "postinstall": "node -e \"console.log('If your site uses the existing images folder, copy it into ./public/images for Next.js to serve them (e.g. move images/ to public/images)')\""
   },
   "dependencies": {
+    "@tsparticles/react": "^4.4.0",
+    "@tsparticles/slim": "^4.4.0",
     "@vercel/speed-insights": "^1.2.0",
     "clsx": "^2.1.1",
     "framer-motion": "^12.23.22",
@@ -22,13 +24,12 @@
     "react-dom": "^19.2.1",
     "react-i18next": "^12.2.0",
     "react-parallax-tilt": "^1.7.315",
-    "react-tsparticles": "^2.9.3",
-    "react-type-animation": "^3.2.0",
-    "tsparticles": "^2.9.3"
+    "react-type-animation": "^3.2.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
-    "@types/react": "^18.2.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "@typescript-eslint/eslint-plugin": "^8.45.0",
     "@typescript-eslint/parser": "^8.45.0",
     "autoprefixer": "10.4.14",

@@ -17,20 +17,25 @@ const InfinityOrbit = () => {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    // Set canvas size and handle resize
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    // Canvas dimensions and center, recomputed on every resize
+    let width = 0
+    let height = 0
+    let centerX = 0
+    let centerY = 0
+
     const resizeCanvas = () => {
-      canvas.width = window.innerWidth
-      canvas.height = window.innerHeight
+      width = window.innerWidth
+      height = window.innerHeight
+      canvas.width = width
+      canvas.height = height
+      centerX = width / 2
+      centerY = height / 2
     }
 
     resizeCanvas()
     window.addEventListener('resize', resizeCanvas)
-
-    // Canvas dimensions and center
-    const width = canvas.width
-    const height = canvas.height
-    const centerX = width / 2
-    const centerY = height / 2
 
     // Infinity orbit parameters
     const orbitRadius = 270
@@ -47,11 +52,14 @@ const InfinityOrbit = () => {
       })
     }
 
+    let rafId = 0
+
     // Draw nodes in an infinity orbit
     const draw = () => {
       ctx.clearRect(0, 0, width, height)
 
       // Connect nearby nodes with faint lines for a "network" effect
+      ctx.shadowBlur = 0
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
           const dx = centerX + orbitRadius * Math.sin(nodes[i].angle) - (centerX + orbitRadius * Math.sin(nodes[j].angle))
@@ -82,8 +90,8 @@ const InfinityOrbit = () => {
         const x = centerX + orbitRadius * Math.sin(node.angle)
         const y = centerY + (orbitRadius / 2) * Math.sin(2 * node.angle)
 
-        // Glow effect
-        ctx.shadowBlur = 8 // Reduced from 10 for subtlety
+        // Glow effect (reset per-node so it doesn't bleed into the lines above)
+        ctx.shadowBlur = 8
         ctx.shadowColor = node.color
 
         // Draw node
@@ -92,20 +100,23 @@ const InfinityOrbit = () => {
         ctx.fillStyle = node.color
         ctx.fill()
       })
+      ctx.shadowBlur = 0
 
-      requestAnimationFrame(draw)
+      if (!prefersReducedMotion) {
+        rafId = requestAnimationFrame(draw)
+      }
     }
 
-    // Start animation
     draw()
 
     // Cleanup
     return () => {
       window.removeEventListener('resize', resizeCanvas)
+      cancelAnimationFrame(rafId)
     }
   }, [])
 
-  return <canvas ref={canvasRef} className="absolute inset-0 z-0 w-full h-full" />
+  return <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 z-0 w-full h-full" />
 }
 
 export default InfinityOrbit

@@ -1,14 +1,14 @@
 {
   "meta": {
-    "title": "GinfinAI | Solutions Web & IA Modernes",
-    "description": "GinfinAI : Conception web moderne et applications d'IA pour faire briller votre entreprise à l'ère numérique.",
-    "keywords": "GinfinAI, conception web, applications IA, sites web modernes, solutions numériques, intelligence artificielle, développement web"
+    "title": "GinfinAI | Conception Web AI-first & Solutions IA",
+    "description": "GinfinAI : Conception web AI-first et solutions IA telles que chatbots, automatisation et tableaux de bord pour les PME locales et l'enseignement.",
+    "keywords": "GinfinAI, conception web, solutions IA, chatbots, automatisation des processus, PME, enseignement, écoles, intelligence artificielle, développement web"
   },
   "hero": {
     "animation1": "Web & IA à l'infini et au-delà!",
-    "animation2": "Construire l'avenir avec le code et l'IA.",
-    "animation3": "Votre transformation numérique commence ici.",
-    "description": "Je conçois des sites web modernes et des applications d'IA qui font briller votre entreprise à l'ère numérique.",
+    "animation2": "Rendez votre PME AI-first.",
+    "animation3": "Conception web AI-first pour entrepreneurs et l'enseignement.",
+    "description": "Je combine conception web et expertise en IA pour offrir aux PME locales et aux écoles une identité numérique AI-first, du site web moderne au chatbot intelligent.",
     "cta1": "Découvrez mes services",
     "cta2": "Contactez-moi"
   },
@@ -25,17 +25,43 @@
       "button": "Plus d'infos"
     },
     "ai": {
-      "title": "Applications IA",
-      "description": "Construisez des fonctionnalités basées sur l'IA qui ajoutent une réelle valeur.",
-      "button": "Contactez-moi"
+      "title": "Solutions IA",
+      "description": "Chatbots, automatisation des processus, tableaux de bord et assistants de connaissances qui font réellement avancer votre entreprise ou votre école.",
+      "button": "Plus d'infos"
+    }
+  },
+  "process": {
+    "title": "Comment travaillons-nous ensemble?",
+    "steps": {
+      "intake": {
+        "title": "Analyse initiale",
+        "description": "Nous discutons de vos besoins et identifions où un nouveau site ou une solution IA peut apporter une réelle valeur ajoutée."
+      },
+      "proposal": {
+        "title": "Proposition",
+        "description": "Vous recevez une proposition claire et sur mesure, accompagnée d'un devis."
+      },
+      "build": {
+        "title": "Développement",
+        "description": "Je développe la solution, avec des points de feedback réguliers."
+      },
+      "delivery": {
+        "title": "Livraison",
+        "description": "La solution est livrée et entièrement expliquée."
+      },
+      "optimize": {
+        "title": "Optimisation",
+        "description": "Après le lancement, je continue à affiner la solution, avec une maintenance en option."
+      }
     }
   },
   "about": {
     "title": "À propos de moi",
-    "description1": "Je m'appelle <span class='font-semibold text-white'>Gerben Ceuppens</span>, j'ai 25 ans, je viens de Ternat et je suis diplômé en master d'ingénierie informatique à l'Université de Gand.",
-    "description2": "Pendant mes études, je me suis spécialisé dans <span class='text-purple-400 font-medium'>l'intelligence artificielle</span>. Même lorsque j'étais encore étudiant, j'avais hâte de mettre en pratique mes connaissances acquises",
-    "description3": "Cela a conduit à <span class='font-semibold text-white'>GinfinAI</span>, avec lequel je peux partager mon expertise et aider les entrepreneurs.",
-    "description4": "Actuellement, je travaille en tant qu'ingénieur IA chez <span class='font-semibold text-white'>Growing pAI</span>, où je peux également développer et appliquer mes connaissances.",
+    "description1": "Je m'appelle <bold>Gerben Ceuppens</bold>, j'ai 25 ans, je viens de Ternat et je suis diplômé en master d'ingénierie informatique à l'Université de Gand.",
+    "description2": "Pendant mes études, je me suis spécialisé dans <accent>l'intelligence artificielle</accent>. Même lorsque j'étais encore étudiant, j'avais hâte de mettre en pratique mes connaissances acquises",
+    "description3": "Cela a conduit à <bold>GinfinAI</bold>, avec lequel je peux partager mon expertise et aider les entrepreneurs.",
+    "description4": "Actuellement, je travaille en tant qu'ingénieur IA chez <bold>Growing pAI</bold>, où je peux également développer et appliquer mes connaissances.",
+    "description5": "Je gère GinfinAI en tant qu'indépendant en activité complémentaire, en plus de mon emploi chez Growing pAI. C'est pourquoi je travaille délibérément avec un nombre limité de clients à la fois, afin que chaque projet reçoive l'attention qu'il mérite.",
     "cta": "Parlons de votre projet"
   }
 }

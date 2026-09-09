@@ -9,7 +9,7 @@ if (typeof window !== 'undefined') {
       // we don't provide resources here; serverSideTranslations will hydrate them
       lng: 'nl',
       fallbackLng: 'nl',
-      ns: ['common', 'home', 'header', 'web', 'footer'],
+      ns: ['common', 'home', 'header', 'web', 'ai', 'footer', 'legal'],
       defaultNS: 'common',
       interpolation: { escapeValue: false },
       react: { useSuspense: false },

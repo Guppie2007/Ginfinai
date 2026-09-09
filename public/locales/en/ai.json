@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "title": "GinfinAI - AI Solutions",
+    "description": "Tailored AI for SMEs and education: chatbots, workflow automation, dashboards and knowledge assistants (RAG)."
+  },
+  "title": "Tailored AI Solutions",
+  "subtitle": "From smart chatbots to workflow automation: I help local SMEs and educational institutions put AI to practical, reliable use.",
+  "services": {
+    "title": "What can I build for you?",
+    "subtitle": "Whether it's integrating AI into your existing tools or building a fully custom solution, both are possible.",
+    "chatbots": {
+      "title": "Chatbots & virtual assistants",
+      "description": "Assist visitors and customers 24/7 with a chatbot that knows your services and answers questions correctly."
+    },
+    "automation": {
+      "title": "Workflow automation",
+      "description": "Automate repetitive tasks and processes so you and your team can focus on what truly matters."
+    },
+    "dashboards": {
+      "title": "Dashboards & insights",
+      "description": "Bring your data together in a clear dashboard that helps you make faster, better decisions."
+    },
+    "rag": {
+      "title": "Knowledge assistants (RAG)",
+      "description": "Let an AI assistant search your documents, procedures or course material and pull out accurate answers."
+    }
+  },
+  "expertise": {
+    "title": "Coming soon: my own projects",
+    "text": "As an AI Engineer, I work daily on AI applications such as chatbots and knowledge assistants. Concrete examples of GinfinAI projects are coming soon. Until then, I'm happy to discuss my approach and expertise in a no-obligation conversation."
+  },
+  "capacity_note": "GinfinAI is my self-employed side business, alongside my job as an AI Engineer at Growing pAI. That's why I deliberately work with a limited number of clients at a time, so every project gets the attention it deserves.",
+  "questions_title": "Ready to go AI-first?",
+  "questions_text": "Feel free to contact me for a no-obligation conversation about how AI can move your business or school forward.",
+  "contact_button": "Send me a message →"
+}

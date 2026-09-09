@@ -1,6 +1,7 @@
 'use client'
 import type { FC } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useTranslation } from 'next-i18next'
 
 const Footer: FC = () => {
@@ -14,9 +15,11 @@ const Footer: FC = () => {
           {/* Brand Section */}
           <div className="space-y-4">
             <div className="p-1 border-2 border-purple-500 rounded-lg w-fit">
-              <img
+              <Image
                 src="/images/Ginfinai_small_nobg.png"
                 alt="GinfinAI Logo"
+                width={710}
+                height={540}
                 className="w-20 h-auto neon-filter"
               />
             </div>
@@ -57,9 +60,9 @@ const Footer: FC = () => {
             <h4 className="text-white font-semibold mb-4 text-lg neon-text">{String(t('menu_title', 'Menu'))}</h4>
             <ul className="space-y-2">
               {[
-                { key: 'home', href: '#home' },
-                { key: 'services', href: '#doen' },
-                { key: 'about', href: '#wiebenik' }
+                { key: 'home', href: '/#home' },
+                { key: 'services', href: '/#doen' },
+                { key: 'about', href: '/#wiebenik' }
               ].map((link) => (
                 <li key={link.key}>
                   <Link
@@ -67,7 +70,7 @@ const Footer: FC = () => {
                     className="text-purple-300 hover:text-white transition-colors neon-text-sm text-base relative group"
                   >
                     <span>{String(t(link.key, link.key.charAt(0).toUpperCase() + link.key.slice(1)))}</span>
-                    <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-500 transition-all group-hover:w-1/2"></span>
+                    <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-500 transition group-hover:w-1/2"></span>
                   </Link>
                 </li>
               ))}
@@ -94,7 +97,7 @@ const Footer: FC = () => {
             <h4 className="text-white font-semibold mb-4 text-lg neon-text">{String(t('cta_title', 'Get in Touch'))}</h4>
             <a
               href="mailto:info@ginfinai.be"
-              className="px-6 py-3 bg-purple-600 text-white font-bold rounded-lg shadow-md hover:shadow-purple-500/50 transition-all transform hover:-translate-y-1 neon-button-cta text-center mt-auto"
+              className="px-6 py-3 bg-purple-600 text-white font-bold rounded-lg shadow-md hover:shadow-purple-500/50 transition transform hover:-translate-y-1 neon-button-cta text-center mt-auto"
             >
               {String(t('cta_button', 'Contact Us'))}
             </a>

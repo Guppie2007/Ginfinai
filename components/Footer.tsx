@@ -6,7 +6,10 @@ import { asArray } from './asArray'
 
 export default function Footer() {
   const { t } = useTranslation('common')
-  const services = asArray<string>(t('footer.servicesList', { returnObjects: true }))
+  // Elke dienst linkt naar /#dienst-<id>; de homepage selecteert die dienst en scrolt naar Diensten
+  const services = asArray<{ label: string; id: string } | string>(t('footer.servicesList', { returnObjects: true })).map((s) =>
+    typeof s === 'string' ? { label: s, id: '' } : s
+  )
   const link = 'inline-flex min-h-[44px] items-center self-start text-ondark no-underline hover:text-white'
 
   return (
@@ -27,8 +30,8 @@ export default function Footer() {
             <div className="flex flex-col">
               <span className="pb-1 text-[13px] text-ondark-3">{t('footer.services')}</span>
               {services.map((s) => (
-                <Link key={s} href="/#diensten" className={link}>
-                  {s}
+                <Link key={s.label} href={s.id ? `/#dienst-${s.id}` : '/#diensten'} scroll={false} className={link}>
+                  {s.label}
                 </Link>
               ))}
             </div>

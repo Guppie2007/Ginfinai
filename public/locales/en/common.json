@@ -17,17 +17,29 @@
     "language": "Choose language"
   },
   "footer": {
-    "tagline": "Websites and AI for businesses in Flemish Brabant and Brussels.",
+    "tagline": "Websites and AI for businesses across Belgium.",
     "services": "Services",
     "servicesList": [
-      "New website",
-      "Website redesign",
-      "AI applications",
-      "Maintenance and hosting"
+      {
+        "label": "New website",
+        "id": "w0"
+      },
+      {
+        "label": "Website redesign",
+        "id": "w1"
+      },
+      {
+        "label": "AI applications",
+        "id": "a2"
+      },
+      {
+        "label": "Maintenance and hosting",
+        "id": "w2"
+      }
     ],
     "contact": "Contact",
     "address": "Notestraat 64, 1742 Ternat, Belgium",
-    "legal": "© {{year}} GinfinAI · Gerben Ceuppens · VAT BE1012.619.721",
+    "legal": "© {{year}} GinfinAI BV · Notestraat 64, 1742 Ternat, Belgium · VAT BE 1012.619.721 · RPR Brussels, Dutch-speaking division",
     "privacy": "Privacy",
     "terms": "Terms"
   },
@@ -41,11 +53,11 @@
     "questions": [
       {
         "q": "How much does a website cost?",
-        "a": "A new custom website starts from € 1,850; redesigning an existing site from € 950. Always a fixed price, agreed up front."
+        "a": "That depends on what you need. You always get a fixed project price in a quote before you decide anything. Tell me briefly what you need and you'll get a no-obligation estimate within one working day."
       },
       {
         "q": "What can AI do for my business?",
-        "a": "For example, smart search across your own documents, or an assistant that drafts your quotes. Gerben always starts with a free feasibility call."
+        "a": "For example, a draft quote that's ready as soon as you leave a client, or a mailbox that prepares replies for you every morning. Gerben always starts with a free feasibility call."
       },
       {
         "q": "How soon will my site be ready?",

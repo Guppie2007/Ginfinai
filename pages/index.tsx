@@ -21,71 +21,72 @@ export const getStaticProps: GetStaticProps = async ({ locale }) => ({
   },
 })
 
-type WorkItem = { tag: string; title: string; desc: string; result: string; image?: string; draft?: boolean; metric?: string; tags?: string[] }
+type WorkItem = {
+  tag: string
+  title: string
+  desc: string
+  result: string
+  image?: string
+  /** 'phone' toont een staande schermafbeelding in een gsm, anders een browservenster */
+  frame?: 'phone' | 'browser'
+  imageAlt?: string
+  link?: string
+  linkLabel?: string
+  draft?: boolean
+  metric?: string
+  tags?: string[]
+}
+type Job = { text: string; tags?: string[] }
 
-/**
- * Desktop (>=901px): #diensten landt zo dat het paarse paneel volledig in beeld staat.
- * y = min(max(labelTop - (header + 24), panelBottom - (innerHeight - 24)), titleTop - (header + 16))
- * Dat is het standaardgedrag (label 24px onder de header) plus extra scroll als het paneel niet past,
- * maar nooit zoveel dat de titel onder de header verdwijnt. We zetten het verschil als scroll-margin-top op
- * het anker: alle navigatie (links, logo-lussen, laden met #diensten) gebruikt dan dezelfde smooth scroll.
- */
-function useDienstenAnchor(deps: unknown[]) {
+/** Eenmalige onthulling bij het in beeld komen; zonder JS of bij reduced motion meteen de eindtoestand */
+function useReveal<T extends Element>(threshold = 0.35) {
+  const ref = useRef<T>(null)
+  const [state, setState] = useState<'idle' | 'armed' | 'shown'>('idle')
   useEffect(() => {
-    const anchor = document.getElementById('diensten')
-    const header = document.querySelector('header')
-    const mq = window.matchMedia('(min-width: 901px)')
-    if (!anchor || !header) return
-    const section = anchor.closest('section')
-    let userScrolled = false
-    const t0 = performance.now()
-
-    const measure = () => {
-      const title = section?.querySelector('h2')
-      const panel = section?.querySelector('[aria-live="polite"]')
-      let extra = 0
-      if (mq.matches && title && panel) {
-        const labelTop = anchor.getBoundingClientRect().top
-        const h = header.getBoundingClientRect().height
-        const panelBottom = panel.getBoundingClientRect().bottom - labelTop
-        const titleTop = title.getBoundingClientRect().top - labelTop
-        extra = Math.max(0, Math.min(panelBottom - (window.innerHeight - 24) + h + 24, titleTop + 8))
-      }
-      extra = Math.round(extra)
-      anchor.style.scrollMarginTop = `calc(var(--header-h) + 24px - ${extra}px)`
-      // Geladen met #diensten: opnieuw plaatsen zolang de layout nog verschuift (lettertypes, afbeeldingen),
-      // alleen in de eerste seconden en zolang de bezoeker niet zelf scrolde
-      if (window.location.hash === '#diensten' && !userScrolled && performance.now() - t0 < 4000) {
-        anchor.scrollIntoView({ behavior: 'instant' as ScrollBehavior })
-      }
-    }
-
-    const stop = () => (userScrolled = true)
-    window.addEventListener('wheel', stop, { passive: true, once: true })
-    window.addEventListener('touchstart', stop, { passive: true, once: true })
-    window.addEventListener('keydown', stop, { once: true })
-    measure()
-    window.addEventListener('resize', measure)
-    window.addEventListener('load', measure)
-    document.fonts?.ready.then(measure)
-    const ro = 'ResizeObserver' in window ? new ResizeObserver(measure) : null
-    ro?.observe(document.body)
-    return () => {
-      window.removeEventListener('resize', measure)
-      window.removeEventListener('load', measure)
-      window.removeEventListener('wheel', stop)
-      window.removeEventListener('touchstart', stop)
-      window.removeEventListener('keydown', stop)
-      ro?.disconnect()
-    }
-  }, deps)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
+    const el = ref.current
+    if (!el) return
+    setState('armed')
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setState('shown')
+          io.disconnect()
+        }
+      },
+      { threshold }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [threshold])
+  return [ref, state] as const
 }
 
 // Tekst die nog tussen vierkante haken staat is een plaatshouder en wordt niet getoond
 const isPlaceholder = (s?: string) => !s || /^\[.*\]$/.test(s.trim())
 
 /** Beeldvlak van een werkkaart: screenshot in een browservenster voor een decoratieve knooppuntlijn */
-function WorkMedia({ image, title }: { image: string; title: string }) {
+function WorkMedia({ image, title, frame }: { image: string; title: string; frame?: 'phone' | 'browser' }) {
+  if (frame === 'phone') {
+    return (
+      <div className="absolute inset-0 bg-brand-100">
+        <svg aria-hidden="true" viewBox="0 0 160 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+          <path
+            d="M-10 80 C 30 82, 50 40, 95 44 S 150 18, 172 24"
+            fill="none"
+            stroke="#C9C0FF"
+            strokeWidth="3"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        {/* Gsm: donkere rand, afgeronde hoeken, bovenkant van het scherm zichtbaar */}
+        <div className="absolute bottom-[-12%] left-1/2 top-[8%] aspect-[9/19] -translate-x-1/2 overflow-hidden rounded-[26px] border-[6px] border-ink bg-ink shadow-[0_12px_32px_rgba(19,14,40,0.18)]">
+          <Image src={image} alt={title} fill sizes="280px" className="object-cover object-top" />
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="absolute inset-0 bg-brand-100">
       <svg aria-hidden="true" viewBox="0 0 160 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
@@ -160,7 +161,36 @@ export default function Home() {
     areaServed: 'BE',
   }
 
-  useDienstenAnchor([selected, locale])
+  const [stepsRef, stepsState] = useReveal<HTMLDivElement>()
+  const jobs = asArray<Job>(t('about.jobs', { returnObjects: true }))
+
+  // Links als /#dienst-w1 (footer): die dienst selecteren en naar Diensten scrollen.
+  // Op gsm naar de rij zelf, want daar opent het paneel onder de rij.
+  const router = useRouter()
+  useEffect(() => {
+    const apply = () => {
+      const m = window.location.hash.match(/^#dienst-([wa]\d)$/)
+      if (!m) return
+      const id = m[1]
+      setSelected(id)
+      setOpen(id)
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#diensten`)
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.setTimeout(() => {
+        const target = window.matchMedia('(min-width: 901px)').matches
+          ? document.getElementById('diensten')
+          : document.querySelector(`[data-service="${id}"]`)
+        target?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })
+      }, 50)
+    }
+    apply()
+    window.addEventListener('hashchange', apply)
+    router.events.on('hashChangeComplete', apply)
+    return () => {
+      window.removeEventListener('hashchange', apply)
+      router.events.off('hashChangeComplete', apply)
+    }
+  }, [router.events])
 
   const select = (id: string) => {
     setSelected(id)
@@ -294,7 +324,7 @@ export default function Home() {
                   >
                     <div className={'relative aspect-[16/10] overflow-hidden rounded-2xl ' + (soloWork ? 'w-full nav:w-1/2 nav:flex-none' : 'w-full')}>
                       {w.image ? (
-                        <WorkMedia image={w.image} title={w.title} />
+                        <WorkMedia image={w.image} title={w.imageAlt || w.title} frame={w.frame} />
                       ) : (
                         <div className="absolute inset-0 bg-brand-100">
                           <WorkPlaceholder />
@@ -325,6 +355,17 @@ export default function Home() {
                       ) : (
                         !isPlaceholder(w.result) && <p className="m-0 mt-1 text-lg font-semibold text-brand">{w.result}</p>
                       )}
+                      {w.link && (
+                        <a
+                          href={w.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-flex min-h-[44px] items-center gap-2 self-start font-medium text-brand hover:text-brand-deep"
+                        >
+                          {w.linkLabel}
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
                     </div>
                   </article>
                 ))}
@@ -341,26 +382,46 @@ export default function Home() {
             </SectionLabel>
             <h2 className="h2">{t('approach.title')}</h2>
           </div>
-          <div className="relative">
+          {/* Bij het in beeld komen bouwt de lijn zich op van links naar rechts (op gsm van boven naar onder)
+              en verschijnen de knooppunten één voor één, telkens als de lijn ze bereikt. */}
+          <div ref={stepsRef} className="relative">
             <div
               aria-hidden="true"
-              className="absolute left-4 top-[13px] hidden h-1.5 rounded-[3px] bg-brand nav:block"
+              className={
+                'absolute left-4 top-[13px] hidden h-1.5 origin-left rounded-[3px] bg-brand nav:block ' +
+                (stepsState === 'shown' ? 'transition-transform duration-[900ms] ease-linear ' : '') +
+                (stepsState === 'armed' ? 'scale-x-0' : 'scale-x-100')
+              }
               style={{ right: 'calc((100% - 64px) / 3 - 16px)' }}
             />
             <ol className="relative m-0 grid list-none grid-cols-1 gap-8 p-0 nav:grid-cols-[repeat(auto-fit,minmax(260px,1fr))]">
               {steps.map((s, i) => {
                 const last = i === steps.length - 1
+                const armed = stepsState === 'armed'
+                const shown = stepsState === 'shown'
                 return (
                   <li key={s.title} className="relative flex flex-col gap-3.5 pl-[52px] nav:pl-0">
                     {/* Op gsm loopt de lijn verticaal door naar het volgende knooppunt */}
                     {!last && (
-                      <span aria-hidden="true" className="absolute -bottom-12 left-[13px] top-4 w-1.5 rounded-[3px] bg-brand-500 nav:hidden" />
+                      <span
+                        aria-hidden="true"
+                        className={
+                          'absolute -bottom-12 left-[13px] top-4 w-1.5 origin-top rounded-[3px] bg-brand-500 nav:hidden ' +
+                          (shown ? 'transition-transform duration-[450ms] ease-linear ' : '') +
+                          (armed ? 'scale-y-0' : 'scale-y-100')
+                        }
+                        style={shown ? { transitionDelay: `${i * 450}ms` } : undefined}
+                      />
                     )}
                     <span
                       aria-hidden="true"
                       className={
-                        'absolute left-0 top-0 z-[1] box-border h-8 w-8 rounded-full nav:static  border-[7px] ' + (last ? 'border-brand-deep bg-brand-light' : 'border-brand bg-white')
+                        'absolute left-0 top-0 z-[1] box-border h-8 w-8 rounded-full border-[7px] nav:static ' +
+                        (last ? 'border-brand-deep bg-brand-light ' : 'border-brand bg-white ') +
+                        (shown ? 'transition-[opacity,transform] duration-300 ease-out ' : '') +
+                        (armed ? 'scale-50 opacity-0' : 'scale-100 opacity-100')
                       }
+                      style={shown ? { transitionDelay: `${i * 450}ms` } : undefined}
                     />
                     <span className="eyebrow flex min-h-8 items-center text-brand nav:min-h-0">{t('approach.step', { n: i + 1 })}</span>
                     <h3 className="m-0 text-[22px] font-semibold">{s.title}</h3>
@@ -391,6 +452,32 @@ export default function Home() {
               <h2 className="h2">{t('about.title')}</h2>
               <p className="m-0 max-w-[640px] text-lg leading-[1.65] text-ondark">{t('about.p1')}</p>
               <p className="m-0 text-lg leading-[1.65] text-ondark">{t('about.p2')}</p>
+              {jobs.length > 0 && (
+                <div className="flex max-w-[640px] flex-col gap-3 pt-1">
+                  <h3 className="m-0 text-base font-semibold text-white">{t('about.jobsTitle')}</h3>
+                  <ul className="relative m-0 flex list-none flex-col gap-4 p-0">
+                    <span aria-hidden="true" className="absolute bottom-3 left-[6px] top-3 w-0.5 bg-ink-line" />
+                    {jobs.map((j) => (
+                      <li key={j.text} className="relative flex flex-col gap-2 pl-8">
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 top-[0.35em] box-border h-[14px] w-[14px] rounded-full border-[3px] border-brand-accent bg-ink"
+                        />
+                        <span className="text-base leading-relaxed text-ondark">{j.text}</span>
+                        {asArray<string>(j.tags).length > 0 && (
+                          <span className="flex flex-wrap gap-1.5">
+                            {asArray<string>(j.tags).map((tag) => (
+                              <span key={tag} className="rounded-full border border-ink-line px-2.5 py-0.5 text-[12px] leading-snug text-ondark-2">
+                                {tag}
+                              </span>
+                            ))}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <div className="flex max-w-[560px] items-center gap-3.5 rounded-2xl bg-ink-3 px-[18px] py-4">
                 <Image src="/brand/bern-avatar.png" alt="" width={48} height={48} unoptimized className="h-12 w-12 flex-shrink-0" />
                 <p className="m-0 text-[15px] leading-normal text-ondark">

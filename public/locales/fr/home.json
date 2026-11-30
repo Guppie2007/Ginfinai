@@ -1,14 +1,14 @@
 {
   "meta": {
-    "title": "GinfinAI · Site web et IA, un seul ingénieur, prix fixe",
-    "description": "Gerben Ceuppens crée des sites web et des applications d'IA pour les PME et indépendants du Brabant flamand et de Bruxelles. Prix fixe, un seul interlocuteur, le code vous appartient."
+    "title": "GinfinAI · Site web et IA sur mesure, directement par l'ingénieur",
+    "description": "Sites web et applications d'IA pour les PME et indépendants de toute la Belgique. Un devis clair à l'avance, un seul ingénieur comme interlocuteur, et le code vous appartient."
   },
   "hero": {
-    "eyebrow": "Ingénieur web et IA indépendant · Ternat",
+    "eyebrow": "Ingénieur web et IA · Ternat",
     "title1": "Site web et IA.",
     "title2": "Un seul ingénieur,",
-    "title3": "prix fixe.",
-    "lead": "Je crée des sites web et des applications d'IA pour les PME et indépendants du Brabant flamand. Pas d'agence avec cinq intermédiaires : vous parlez à l'ingénieur qui réalise le projet.",
+    "title3": "un seul interlocuteur.",
+    "lead": "Je crée des sites web et des applications d'IA pour les PME et indépendants de toute la Belgique. Pas d'agence avec cinq intermédiaires : vous parlez directement à l'ingénieur qui réalise le projet.",
     "ctaMessage": "Envoyer un message",
     "ctaWhatsapp": "WhatsApp",
     "askBern": "Ou posez d'abord la question à Bern, mon assistant IA →"
@@ -30,85 +30,102 @@
   },
   "facts": [
     "Ingénieur civil en informatique (UGent)",
-    "Prix fixe, convenu à l'avance",
+    "Un devis clair, convenu à l'avance",
     "Le code et tous les accès vous appartiennent",
     "Néerlandais, anglais, français"
   ],
   "services": {
     "eyebrow": "01 · Services",
     "title": "Des sites qui fonctionnent, une IA qui fait gagner du temps",
-    "intro": "Chaque prix est un prix fixe. Nous définissons ensemble le périmètre à l'avance, sans surprise après coup.",
+    "intro": "Chaque projet commence par un devis clair : périmètre, prix et planning, convenus ensemble à l'avance. Dites-moi ce que vous cherchez, et vous recevez une estimation sans engagement dans un délai d'un jour ouvrable.",
     "webTitle": "Web",
     "webIntro": "Des sites sur mesure, conçus pour charger vite et être trouvés.",
     "aiTitle": "IA",
-    "aiIntro": "D'abord un entretien de faisabilité gratuit.",
+    "aiIntro": "Deux exemples de ce que l'IA peut faire pour votre entreprise. Chaque projet d'IA commence par un entretien de faisabilité gratuit.",
     "selected": "Service choisi",
     "lead": "Délai {{lead}}",
-    "cta": "Envoyer un message",
+    "cta": "Demander une estimation",
     "web": [
       {
         "id": "w0",
         "subject": 0,
         "title": "Nouveau site web",
-        "price": "dès 1 850 €",
-        "panelPrice": "dès 1 850 €",
         "lead": "3 à 5 semaines",
         "desc": "Un site à l'image de votre marque, conçu pour charger vite et être trouvé.",
-        "points": ["Design sur mesure", "Multilingue NL / EN / FR", "Bases SEO et mesure d'audience", "Vous gérez vous-même les textes"]
+        "points": [
+          "Design sur mesure",
+          "Multilingue NL / EN / FR possible",
+          "Bases SEO et mesure d'audience",
+          "Modifier vous-même les textes, si vous le souhaitez"
+        ]
       },
       {
         "id": "w1",
         "subject": 1,
         "title": "Refonte de site",
-        "price": "dès 950 €",
-        "panelPrice": "dès 950 €",
-        "lead": "2 à 3 semaines",
-        "desc": "Moderniser et accélérer votre site sans perdre votre place dans Google.",
-        "points": ["Audit de vitesse et SEO", "Nouveau design", "Migration sans perte de positions"]
+        "lead": "2 à 4 semaines",
+        "desc": "Un site plus moderne et plus rapide, sans perdre votre place dans Google.",
+        "points": [
+          "Audit de vitesse et SEO",
+          "Nouveau design",
+          "Migration sans perte de positions"
+        ]
       },
       {
         "id": "w2",
         "subject": 3,
         "title": "Maintenance et hébergement",
-        "price": "dès 45 € / mois",
-        "panelPrice": "dès 45 € / mois",
         "lead": "en continu",
-        "desc": "Sauvegardes, mises à jour et un interlocuteur fixe pour les modifications.",
-        "points": ["Sauvegardes quotidiennes", "Mises à jour de sécurité", "Modifications de texte sous 2 jours ouvrables"]
+        "desc": "Sauvegardes, mises à jour et un interlocuteur fixe pour les petites modifications.",
+        "points": [
+          "Hébergement et sauvegardes",
+          "Mises à jour de sécurité",
+          "Petites modifications incluses chaque mois"
+        ]
       }
     ],
     "ai": [
       {
         "id": "a0",
         "subject": 2,
-        "title": "Recherche intelligente",
-        "price": "sur devis",
-        "panelPrice": "dès 2 400 €",
-        "lead": "4 à 6 semaines",
-        "desc": "Clients et collaborateurs trouvent immédiatement la bonne réponse dans vos propres documents et votre site.",
-        "points": ["Fonctionne sur vos propres documents", "Réponses avec sources", "Vos données restent les vôtres"]
+        "title": "Devis en déplacement",
+        "lead": "après l'entretien de faisabilité",
+        "desc": "Vous sortez de chez un client ? Enregistrez un court mémo vocal ou prenez quelques photos. Le temps de rentrer au bureau, un projet de devis vous attend, avec vos propres prix. Vous vérifiez et envoyez.",
+        "points": [
+          "Depuis votre smartphone",
+          "Calcule avec votre propre liste de prix",
+          "Rien ne part sans votre accord"
+        ],
+        "example": true
       },
       {
         "id": "a1",
         "subject": 2,
-        "title": "Assistant devis",
-        "price": "sur devis",
-        "panelPrice": "dès 2 400 €",
-        "lead": "4 à 6 semaines",
-        "desc": "Un assistant qui prépare vos devis à partir de dossiers précédents. Vous vérifiez et envoyez.",
-        "points": ["Apprend de vos devis précédents", "Vous gardez le contrôle", "Connexion possible à vos outils"]
+        "title": "Une boîte mail qui réfléchit avec vous",
+        "lead": "après l'entretien de faisabilité",
+        "desc": "Chaque matin, une boîte de réception rangée : commandes, questions et réclamations reconnues, et pour chaque e-mail une réponse prête, dans votre propre ton.",
+        "points": [
+          "Réponses dans votre propre ton",
+          "Fonctionne avec Outlook ou Gmail",
+          "Vous décidez de ce qui part"
+        ],
+        "example": true
       },
       {
         "id": "a2",
         "subject": 2,
         "title": "IA sur mesure",
-        "price": "sur devis",
-        "panelPrice": "dès 2 400 €",
         "lead": "après l'entretien de faisabilité",
         "desc": "Une application pour votre propre processus. D'abord un court entretien de faisabilité, puis un prototype fonctionnel.",
-        "points": ["Entretien de faisabilité gratuit", "D'abord un prototype fonctionnel", "Ensuite seulement, la suite du développement"]
+        "points": [
+          "Entretien de faisabilité gratuit",
+          "D'abord un prototype fonctionnel",
+          "Ensuite seulement, la suite du développement"
+        ]
       }
-    ]
+    ],
+    "price": "Prix sur devis",
+    "example": "Exemple"
   },
   "work": {
     "eyebrow": "02 · Réalisations",
@@ -116,23 +133,37 @@
     "items": [
       {
         "tag": "Application web",
-        "title": "Système de réservation pour un manège",
-        "desc": "Les cavaliers réservent eux-mêmes la piste via un lien que le manège partage avec ses clients. Fini les appels et les doubles réservations.",
-        "result": "[RÉSULTAT, p. ex. réservations par mois]",
-        "image": "",
+        "title": "Système de réservation pour Femeli Hoeve",
+        "desc": "Les cavaliers réservent eux-mêmes la piste : choisir un jour, toucher une heure de début libre, c'est fait. Une séance fixe se répète chaque semaine, et le planning s'installe comme une app sur leur smartphone. Fini les appels et les doubles réservations.",
+        "result": "",
+        "image": "/work/femeli-hoeve-maand.png",
+        "frame": "phone",
+        "imageAlt": "Aperçu mensuel des réservations de piste de Femeli Hoeve sur un smartphone",
         "draft": false,
         "metric": "",
-        "tags": ["Application web","Réservation en ligne","Mobile d'abord"]
+        "tags": [
+          "Application web",
+          "Réservation en ligne",
+          "Installable sur smartphone"
+        ]
       },
       {
-        "tag": "[Site web ou IA]",
-        "title": "[Nom du projet, avec l'accord du client]",
-        "desc": "[Deux phrases : quel était le problème, qu'est-ce qui a été réalisé.]",
-        "result": "[RÉSULTAT]",
+        "tag": "Site web",
+        "title": "Boutique en ligne pour Wine-I-Motions",
+        "desc": "Un caviste de Ternat vend ses vins en ligne, par pays et par type. Les clients s'inscrivent via le même site aux dégustations et aux événements.",
+        "result": "",
         "image": "",
-        "draft": true,
+        "frame": "browser",
+        "imageAlt": "Page d'accueil de la boutique en ligne de Wine-I-Motions",
+        "link": "https://wine-i-motions.be",
+        "linkLabel": "Voir le site",
+        "draft": false,
         "metric": "",
-        "tags": []
+        "tags": [
+          "Site web",
+          "Boutique en ligne",
+          "WordPress"
+        ]
       }
     ]
   },
@@ -141,27 +172,63 @@
     "title": "Du premier entretien à la livraison",
     "step": "Étape {{n}}",
     "steps": [
-      { "title": "Entretien gratuit", "text": "Nous discutons de ce que vous voulez atteindre. Si quelqu'un d'autre peut mieux vous aider, je vous le dis." },
-      { "title": "Prix fixe et planning", "text": "Vous recevez un devis clair avec périmètre, prix et date de livraison. Ensuite seulement, je commence." },
-      { "title": "Réalisation et livraison", "text": "Vous voyez des résultats intermédiaires. À la livraison, le code, le domaine et tous les accès vous appartiennent." }
+      {
+        "title": "Entretien gratuit",
+        "text": "Nous discutons de ce que vous voulez atteindre. Si quelqu'un d'autre peut mieux vous aider, je vous le dis."
+      },
+      {
+        "title": "Prix et planning",
+        "text": "Vous recevez un devis clair avec périmètre, prix fixe et date de livraison. Je ne commence qu'après votre accord. Des souhaits supplémentaires en cours de route ? Nous les convenons à part, au tarif horaire."
+      },
+      {
+        "title": "Réalisation et livraison",
+        "text": "Vous voyez des résultats intermédiaires. À la livraison, le code, le domaine et tous les accès vous appartiennent."
+      }
     ]
   },
   "about": {
     "eyebrow": "04 · À propos",
     "title": "Je suis Gerben Ceuppens",
     "photoAlt": "Gerben Ceuppens",
-    "p1": "Ingénieur civil en informatique (UGent), spécialisé en intelligence artificielle. En journée, je travaille comme AI Engineer chez Growing pAI. Avec GinfinAI, je mets cette expérience au service des entrepreneurs de la région : un site qui vous amène des clients, ou une application d'IA qui vous fait gagner des heures chaque semaine.",
+    "p1": "Ingénieur civil en informatique (UGent), spécialisé en intelligence artificielle. En journée, je travaille comme AI Engineer chez Growing Pai. Avec GinfinAI, je mets cette expérience au service des entrepreneurs de toute la Belgique : un site qui vous amène des clients, ou une application d'IA qui vous fait gagner des heures chaque semaine.",
     "p2": "Un seul interlocuteur, des accords clairs et un code qui vous appartient ensuite.",
-    "bern": "Gerben vient de <em>ger</em> (lance) et <em>bern</em> (ours). C'est pourquoi mon assistant IA s'appelle Bern."
+    "bern": "Gerben vient de <em>ger</em> (lance) et <em>bern</em> (ours). C'est pourquoi mon assistant IA s'appelle Bern.",
+    "jobsTitle": "Dans mon travail quotidien, j'ai notamment réalisé :",
+    "jobs": [
+      {
+        "text": "Un agent IA pour une agence de voyages, connecté à tous leurs systèmes internes et à leur administration. Les collaborateurs demandent, l'agent recherche et traite.",
+        "tags": [
+          "Claude",
+          "Agent IA",
+          "Intégrations"
+        ]
+      },
+      {
+        "text": "Un agent qui assure le suivi des dossiers et rédige les documents pour un prestataire de services financiers. Ce qui était du copier-coller est désormais prêt à être relu.",
+        "tags": [
+          "Claude",
+          "Airtable",
+          "Génération de documents"
+        ]
+      },
+      {
+        "text": "Un assistant qui répond aux questions des clients à partir de la documentation interne d'un grossiste technique, avec renvoi à la source.",
+        "tags": [
+          "Copilot Studio",
+          "Azure AI Search",
+          "SharePoint"
+        ]
+      }
+    ]
   },
   "contact": {
     "eyebrow": "05 · Contact",
     "title": "Dites-moi brièvement ce que vous cherchez",
-    "intro": "Chaque demande m'arrive directement. Vous recevez une estimation honnête dans la journée, même pour un petit projet.",
+    "intro": "Chaque demande m'arrive directement. Vous recevez une estimation honnête dans un délai d'un jour ouvrable, même pour un petit projet.",
     "emailLabel": "E-mail",
     "phoneLabel": "Téléphone et WhatsApp",
     "regionLabel": "Région",
-    "region": "Ternat · rendez-vous sur place dans le Brabant flamand et à Bruxelles",
+    "region": "Ternat · dans toute la Belgique, en ligne ou sur place",
     "fields": {
       "name": "Nom",
       "email": "E-mail",
@@ -175,8 +242,20 @@
       "required": "obligatoire",
       "optional": "facultatif"
     },
-    "subjects": ["Nouveau site", "Refonte", "Application IA", "Maintenance", "Autre chose"],
-    "budgets": ["< 1 500 €", "1 500 – 3 000 €", "3 000 € +", "Je ne sais pas encore"],
+    "subjects": [
+      "Nouveau site",
+      "Refonte",
+      "Application IA",
+      "Maintenance",
+      "Conseil ou support",
+      "Autre chose"
+    ],
+    "budgets": [
+      "< 2 000 €",
+      "2 000 – 5 000 €",
+      "5 000 € +",
+      "Je ne sais pas encore"
+    ],
     "errors": {
       "name": "Indiquez votre nom, pour que je sache à qui répondre.",
       "email": "Indiquez une adresse e-mail comme nom@entreprise.be.",
@@ -190,7 +269,7 @@
     "submit": "Envoyer un message",
     "sending": "Envoi en cours…",
     "sentTitle": "Merci, votre message a été envoyé",
-    "sentText": "Gerben vous répond dans la journée.",
+    "sentText": "Gerben vous répond dans un délai d'un jour ouvrable.",
     "again": "Envoyer un autre message"
   }
 }

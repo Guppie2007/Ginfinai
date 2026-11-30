@@ -1,14 +1,14 @@
 {
   "meta": {
-    "title": "GinfinAI · Website en AI, één ingenieur, vaste prijs",
-    "description": "Gerben Ceuppens bouwt websites en AI-toepassingen voor KMO's en zelfstandigen in Vlaams-Brabant en Brussel. Vaste prijs, één aanspreekpunt, de code is van u."
+    "title": "GinfinAI · Website en AI op maat, rechtstreeks van de ingenieur",
+    "description": "Websites en AI-toepassingen voor KMO's en zelfstandigen in heel België. Duidelijke offerte vooraf, één ingenieur als aanspreekpunt, en de code is van u."
   },
   "hero": {
-    "eyebrow": "Freelance web- en AI-ingenieur · Ternat",
+    "eyebrow": "Web- en AI-ingenieur · Ternat",
     "title1": "Website en AI.",
     "title2": "Eén ingenieur,",
-    "title3": "vaste prijs.",
-    "lead": "Ik bouw websites en AI-toepassingen voor KMO's en zelfstandigen in Vlaams-Brabant. Geen bureau met vijf tussenpersonen: u spreekt met de ingenieur die het maakt.",
+    "title3": "één aanspreekpunt.",
+    "lead": "Ik bouw websites en AI-toepassingen voor KMO's en zelfstandigen in heel België. Geen bureau met vijf tussenpersonen: u spreekt rechtstreeks met de ingenieur die het bouwt.",
     "ctaMessage": "Stuur een bericht",
     "ctaWhatsapp": "WhatsApp",
     "askBern": "Of vraag het eerst aan Bern, mijn AI-assistent →"
@@ -30,85 +30,102 @@
   },
   "facts": [
     "Burgerlijk ingenieur computerwetenschappen (UGent)",
-    "Vaste prijs, vooraf afgesproken",
+    "Duidelijke offerte, vooraf afgesproken",
     "De code en alle toegangen zijn van u",
     "Nederlands, Engels, Frans"
   ],
   "services": {
     "eyebrow": "01 · Diensten",
     "title": "Websites die werken, AI die tijd bespaart",
-    "intro": "Elke prijs is een vaste prijs. De scope leggen we vooraf samen vast, zonder verrassingen achteraf.",
+    "intro": "Elk project start met een duidelijke offerte: scope, prijs en planning, vooraf samen afgesproken. Vertel wat u zoekt, dan krijgt u binnen één werkdag een vrijblijvende indicatie.",
     "webTitle": "Web",
     "webIntro": "Sites op maat, gebouwd om snel te laden en gevonden te worden.",
     "aiTitle": "AI",
-    "aiIntro": "Eerst een gratis haalbaarheidsgesprek.",
+    "aiIntro": "Twee voorbeelden van wat AI voor uw bedrijf kan doen. Elk AI-project start met een gratis haalbaarheidsgesprek.",
     "selected": "Gekozen dienst",
     "lead": "Doorlooptijd {{lead}}",
-    "cta": "Stuur een bericht",
+    "cta": "Vraag een prijsindicatie",
     "web": [
       {
         "id": "w0",
         "subject": 0,
         "title": "Nieuwe website",
-        "price": "vanaf € 1.850",
-        "panelPrice": "vanaf € 1.850",
         "lead": "3 tot 5 weken",
         "desc": "Een site op maat van uw huisstijl, gebouwd om snel te laden en gevonden te worden.",
-        "points": ["Ontwerp op maat", "Meertalig NL / EN / FR", "SEO-basis en meting", "U beheert de teksten zelf"]
+        "points": [
+          "Ontwerp op maat",
+          "Meertalig NL / EN / FR mogelijk",
+          "SEO-basis en meting",
+          "Zelf teksten aanpassen, als u dat wilt"
+        ]
       },
       {
         "id": "w1",
         "subject": 1,
         "title": "Website vernieuwen",
-        "price": "vanaf € 950",
-        "panelPrice": "vanaf € 950",
-        "lead": "2 tot 3 weken",
-        "desc": "Moderniseren en versnellen zonder dat u uw plaats in Google verliest.",
-        "points": ["Audit van snelheid en SEO", "Nieuwe vormgeving", "Migratie zonder verlies van posities"]
+        "lead": "2 tot 4 weken",
+        "desc": "Uw site moderner en sneller, zonder dat u uw plaats in Google verliest.",
+        "points": [
+          "Audit van snelheid en SEO",
+          "Nieuwe vormgeving",
+          "Migratie zonder verlies van posities"
+        ]
       },
       {
         "id": "w2",
         "subject": 3,
         "title": "Onderhoud en hosting",
-        "price": "vanaf € 45 / maand",
-        "panelPrice": "vanaf € 45 / maand",
         "lead": "doorlopend",
-        "desc": "Back-ups, updates en een vast aanspreekpunt voor aanpassingen.",
-        "points": ["Dagelijkse back-ups", "Beveiligingsupdates", "Tekstwijzigingen binnen 2 werkdagen"]
+        "desc": "Back-ups, updates en een vast aanspreekpunt voor kleine aanpassingen.",
+        "points": [
+          "Hosting en back-ups",
+          "Beveiligingsupdates",
+          "Kleine wijzigingen elke maand inbegrepen"
+        ]
       }
     ],
     "ai": [
       {
         "id": "a0",
         "subject": 2,
-        "title": "Slimme zoekfunctie",
-        "price": "op offerte",
-        "panelPrice": "vanaf € 2.400",
-        "lead": "4 tot 6 weken",
-        "desc": "Klanten en medewerkers vinden meteen het juiste antwoord in uw eigen documenten en website.",
-        "points": ["Werkt op uw eigen documenten", "Antwoorden met bronvermelding", "Uw data blijft van u"]
+        "title": "Offerte onderweg",
+        "lead": "na haalbaarheidsgesprek",
+        "desc": "Net klaar bij een klant? Spreek een kort memo in of neem een paar foto's. Tegen dat u terug op kantoor bent, staat er een conceptofferte klaar met uw eigen prijzen. U kijkt na en verstuurt.",
+        "points": [
+          "Vanaf uw gsm",
+          "Rekent met uw eigen prijslijst",
+          "Niets vertrekt zonder uw akkoord"
+        ],
+        "example": true
       },
       {
         "id": "a1",
         "subject": 2,
-        "title": "Offerte-assistent",
-        "price": "op offerte",
-        "panelPrice": "vanaf € 2.400",
-        "lead": "4 tot 6 weken",
-        "desc": "Een assistent die uw offertes voorbereidt op basis van eerdere dossiers. U kijkt na en verstuurt.",
-        "points": ["Leert van uw eerdere offertes", "U houdt de controle", "Koppeling met uw tools mogelijk"]
+        "title": "Mailbox die meedenkt",
+        "lead": "na haalbaarheidsgesprek",
+        "desc": "Elke ochtend een opgeruimde inbox: bestellingen, vragen en klachten herkend, en voor elke mail een antwoord klaar in uw eigen toon.",
+        "points": [
+          "Antwoorden in uw eigen toon",
+          "Werkt met Outlook of Gmail",
+          "U beslist wat er vertrekt"
+        ],
+        "example": true
       },
       {
         "id": "a2",
         "subject": 2,
         "title": "AI op maat",
-        "price": "op offerte",
-        "panelPrice": "vanaf € 2.400",
         "lead": "na haalbaarheidsgesprek",
         "desc": "Een toepassing voor uw eigen proces. Eerst een kort haalbaarheidsgesprek, daarna een werkend prototype.",
-        "points": ["Gratis haalbaarheidsgesprek", "Werkend prototype eerst", "Pas daarna verder bouwen"]
+        "points": [
+          "Gratis haalbaarheidsgesprek",
+          "Eerst een werkend prototype",
+          "Daarna pas verder bouwen"
+        ]
       }
-    ]
+    ],
+    "price": "Prijs op offerte",
+    "example": "Voorbeeld"
   },
   "work": {
     "eyebrow": "02 · Werk",
@@ -116,23 +133,37 @@
     "items": [
       {
         "tag": "Webapplicatie",
-        "title": "Reservatiesysteem voor een manege",
-        "desc": "Ruiters reserveren zelf de piste via één link die de manege met haar klanten deelt. Geen telefoontjes of dubbele boekingen meer.",
-        "result": "[RESULTAAT, bv. aantal reservaties per maand]",
-        "image": "",
+        "title": "Reservatiesysteem voor Femeli Hoeve",
+        "desc": "Ruiters reserveren zelf de piste: dag kiezen, vrij beginuur aantikken, klaar. Een vaste rit herhaalt zich wekelijks, en de planning staat als app op hun gsm. Geen telefoontjes of dubbele boekingen meer.",
+        "result": "",
+        "image": "/work/femeli-hoeve-maand.png",
+        "frame": "phone",
+        "imageAlt": "Maandoverzicht van de pistereservaties van Femeli Hoeve op een gsm",
         "draft": false,
         "metric": "",
-        "tags": ["Webapplicatie","Online boeken","Mobiel eerst"]
+        "tags": [
+          "Webapplicatie",
+          "Online reserveren",
+          "Installeerbaar op gsm"
+        ]
       },
       {
-        "tag": "[Website of AI]",
-        "title": "[Projectnaam, met toestemming van de klant]",
-        "desc": "[Twee zinnen: wat was het probleem, wat is er gebouwd.]",
-        "result": "[RESULTAAT]",
+        "tag": "Website",
+        "title": "Webshop voor Wine-I-Motions",
+        "desc": "Een wijnhandel uit Ternat verkoopt haar wijnen online, per land en per soort. Klanten schrijven zich via dezelfde site in voor degustaties en evenementen.",
+        "result": "",
         "image": "",
-        "draft": true,
+        "frame": "browser",
+        "imageAlt": "Homepage van de webshop van Wine-I-Motions",
+        "link": "https://wine-i-motions.be",
+        "linkLabel": "Bekijk de site",
+        "draft": false,
         "metric": "",
-        "tags": []
+        "tags": [
+          "Website",
+          "Webshop",
+          "WordPress"
+        ]
       }
     ]
   },
@@ -141,27 +172,63 @@
     "title": "Van eerste gesprek tot oplevering",
     "step": "Stap {{n}}",
     "steps": [
-      { "title": "Gratis gesprek", "text": "We bespreken wat u wil bereiken. Kan iemand anders u beter helpen, dan zeg ik dat ook." },
-      { "title": "Vaste prijs en planning", "text": "U krijgt een duidelijke offerte met scope, prijs en opleverdatum. Pas daarna start ik." },
-      { "title": "Bouwen en opleveren", "text": "U ziet tussentijds resultaat. Bij oplevering zijn de code, het domein en alle toegangen van u." }
+      {
+        "title": "Gratis gesprek",
+        "text": "We bespreken wat u wilt bereiken. Kan iemand anders u beter helpen, dan zeg ik dat ook."
+      },
+      {
+        "title": "Prijs en planning",
+        "text": "U krijgt een duidelijke offerte met scope, vaste prijs en opleverdatum. Pas na uw akkoord start ik. Extra wensen onderweg? Die spreken we apart af, aan het uurtarief."
+      },
+      {
+        "title": "Bouwen en opleveren",
+        "text": "U ziet tussentijds resultaat. Bij oplevering zijn de code, het domein en alle toegangen van u."
+      }
     ]
   },
   "about": {
     "eyebrow": "04 · Over mij",
     "title": "Ik ben Gerben Ceuppens",
     "photoAlt": "Gerben Ceuppens",
-    "p1": "Burgerlijk ingenieur computerwetenschappen (UGent), met een specialisatie in artificiële intelligentie. Overdag werk ik als AI Engineer bij Growing pAI. Met GinfinAI zet ik die ervaring in voor ondernemers uit de streek: een website die klanten oplevert, of een AI-toepassing die u elke week uren bespaart.",
+    "p1": "Burgerlijk ingenieur computerwetenschappen (UGent), met een specialisatie in artificiële intelligentie. Overdag werk ik als AI Engineer bij Growing Pai. Met GinfinAI zet ik die ervaring in voor ondernemers in heel België: een website die klanten oplevert, of een AI-toepassing die u elke week uren bespaart.",
     "p2": "Eén aanspreekpunt, duidelijke afspraken en code die u nadien zelf in handen hebt.",
-    "bern": "Gerben komt van <em>ger</em> (speer) en <em>bern</em> (beer). Daarom heet mijn AI-assistent Bern."
+    "bern": "Gerben komt van <em>ger</em> (speer) en <em>bern</em> (beer). Daarom heet mijn AI-assistent Bern.",
+    "jobsTitle": "In mijn dagelijkse job bouwde ik onder meer:",
+    "jobs": [
+      {
+        "text": "Een AI-agent voor een reisbureau, gekoppeld aan al hun interne systemen en administratie. Medewerkers vragen, de agent zoekt op en handelt af.",
+        "tags": [
+          "Claude",
+          "AI-agent",
+          "Koppelingen"
+        ]
+      },
+      {
+        "text": "Een agent die dossiers opvolgt en documenten opmaakt voor een financiële dienstverlener. Wat vroeger copy-paste was, staat nu klaar om na te kijken.",
+        "tags": [
+          "Claude",
+          "Airtable",
+          "Documentgeneratie"
+        ]
+      },
+      {
+        "text": "Een assistent die klantvragen beantwoordt op basis van de interne documentatie van een technische groothandel, met verwijzing naar de bron.",
+        "tags": [
+          "Copilot Studio",
+          "Azure AI Search",
+          "SharePoint"
+        ]
+      }
+    ]
   },
   "contact": {
     "eyebrow": "05 · Contact",
     "title": "Vertel kort wat u zoekt",
-    "intro": "Elke aanvraag komt rechtstreeks bij mij. U krijgt binnen de dag een eerlijke inschatting, ook voor een klein project.",
+    "intro": "Elke aanvraag komt rechtstreeks bij mij. U krijgt binnen één werkdag een eerlijke inschatting, ook voor een klein project.",
     "emailLabel": "E-mail",
     "phoneLabel": "Telefoon en WhatsApp",
     "regionLabel": "Regio",
-    "region": "Ternat · afspraken op locatie in Vlaams-Brabant en Brussel",
+    "region": "Ternat · in heel België, online of bij u ter plaatse",
     "fields": {
       "name": "Naam",
       "email": "E-mail",
@@ -175,8 +242,20 @@
       "required": "verplicht",
       "optional": "optioneel"
     },
-    "subjects": ["Nieuwe website", "Site vernieuwen", "AI-toepassing", "Onderhoud", "Iets anders"],
-    "budgets": ["< € 1.500", "€ 1.500 – 3.000", "€ 3.000+", "Weet ik nog niet"],
+    "subjects": [
+      "Nieuwe website",
+      "Site vernieuwen",
+      "AI-toepassing",
+      "Onderhoud",
+      "Advies of ondersteuning",
+      "Iets anders"
+    ],
+    "budgets": [
+      "< € 2.000",
+      "€ 2.000 – 5.000",
+      "€ 5.000+",
+      "Weet ik nog niet"
+    ],
     "errors": {
       "name": "Vul uw naam in, zodat ik weet wie ik antwoord.",
       "email": "Vul een e-mailadres in zoals naam@bedrijf.be.",
@@ -190,7 +269,7 @@
     "submit": "Stuur een bericht",
     "sending": "Bezig met versturen…",
     "sentTitle": "Bedankt, uw bericht is verstuurd",
-    "sentText": "U krijgt binnen de dag antwoord van Gerben.",
+    "sentText": "U krijgt binnen één werkdag antwoord van Gerben.",
     "again": "Nog een bericht sturen"
   }
 }

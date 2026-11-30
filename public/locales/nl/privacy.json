@@ -1,12 +1,17 @@
 {
-  "meta": { "title": "Privacyverklaring · GinfinAI", "description": "Hoe GinfinAI omgaat met de gegevens die u via deze website doorgeeft." },
+  "meta": {
+    "title": "Privacyverklaring · GinfinAI",
+    "description": "Hoe GinfinAI omgaat met de gegevens die u via deze website doorgeeft."
+  },
   "eyebrow": "Privacy",
   "title": "Privacyverklaring",
-  "updated": "Laatst bijgewerkt: oktober 2026",
+  "updated": "Laatst bijgewerkt: november 2026",
   "sections": [
     {
       "h": "Wie is verantwoordelijk?",
-      "p": ["GinfinAI, Gerben Ceuppens, Notestraat 64, 1742 Ternat, BTW BE1012.619.721. Vragen over privacy stuurt u naar info@ginfinai.be."]
+      "p": [
+        "GinfinAI BV, Notestraat 64, 1742 Ternat, ondernemingsnummer BE 1012.619.721, RPR Brussel, Nederlandstalige afdeling. Vragen over privacy stuurt u naar info@ginfinai.be."
+      ]
     },
     {
       "h": "Welke gegevens en waarom",
@@ -17,7 +22,9 @@
     },
     {
       "h": "Hoe lang",
-      "p": ["Berichten die niet tot een opdracht leiden, verwijder ik uiterlijk 12 maanden na het laatste contact. Wordt u klant, dan bewaar ik de gegevens zolang de wet dat vraagt, bijvoorbeeld voor de boekhouding."]
+      "p": [
+        "Berichten die niet tot een opdracht leiden, verwijder ik uiterlijk 12 maanden na het laatste contact. Wordt u klant, dan bewaar ik de gegevens zolang de wet dat vraagt, bijvoorbeeld voor de boekhouding."
+      ]
     },
     {
       "h": "Wie verwerkt gegevens voor mij",

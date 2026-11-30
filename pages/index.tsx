@@ -81,7 +81,7 @@ function WorkMedia({ image, title, frame }: { image: string; title: string; fram
           />
         </svg>
         {/* Gsm: donkere rand, afgeronde hoeken, bovenkant van het scherm zichtbaar */}
-        <div className="absolute bottom-[-12%] left-1/2 top-[8%] aspect-[9/19] -translate-x-1/2 overflow-hidden rounded-[26px] border-[6px] border-ink bg-ink shadow-[0_12px_32px_rgba(19,14,40,0.18)]">
+        <div className="absolute bottom-[-12%] left-1/2 top-[8%] aspect-[5/8] -translate-x-1/2 overflow-hidden rounded-[26px] border-[6px] border-ink bg-ink shadow-[0_12px_32px_rgba(19,14,40,0.18)]">
           <Image src={image} alt={title} fill sizes="280px" className="object-cover object-top" />
         </div>
       </div>
@@ -290,7 +290,7 @@ export default function Home() {
         <ProgressRail wrap={railWrap} />
 
         {/* 01 Diensten */}
-        <section className="rp mx-auto flex max-w-page flex-col gap-10 px-6 pb-[72px] pt-24 nav:gap-8">
+        <section className="rp mx-auto flex max-w-page flex-col gap-10 px-6 pb-[72px] pt-24 nav:gap-7">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex max-w-[640px] flex-col gap-2.5">
               <SectionLabel anchor="diensten" className="text-brand">

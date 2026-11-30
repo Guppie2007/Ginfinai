@@ -147,7 +147,7 @@ export default function Services({ selected, open, onSelect, onAsk }: Props) {
           om samen met de titel van de sectie in beeld te passen, zonder aangepaste scrollmarge. */}
       <div
         aria-live="polite"
-        className="hidden flex-wrap gap-x-14 gap-y-6 rounded-[28px] bg-brand px-12 py-9 text-white nav:flex"
+        className="hidden flex-wrap gap-x-14 gap-y-6 rounded-[28px] bg-brand px-12 py-8 text-white nav:flex"
       >
         <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
           <div className="eyebrow text-brand-panel">

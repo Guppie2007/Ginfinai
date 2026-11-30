@@ -47,7 +47,7 @@ export default function Header() {
         {t('skip')}
       </a>
       <div className="mx-auto flex max-w-page items-center justify-between gap-6 px-6 py-3.5">
-        <Link href="/" aria-label={t('nav.home')} className="flex items-center">
+        <Link href="/" aria-label={t('nav.home')} className="flex min-h-[44px] items-center">
           <Image
             src="/brand/ginfinai-logo-horizontaal-op-donker.svg"
             alt="GinfinAI"

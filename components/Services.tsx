@@ -149,22 +149,20 @@ export default function Services({ selected, open, onSelect, onAsk }: Props) {
         aria-live="polite"
         className="hidden flex-wrap gap-x-14 gap-y-6 rounded-[28px] bg-brand px-12 py-8 text-white nav:flex"
       >
-        <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
+        <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-3.5">
           <div className="eyebrow text-brand-panel">
             {t('services.selected')} · {groupOf(sel.id)}
           </div>
-          <h3 className="m-0 text-4xl font-semibold tracking-[-0.02em]">{sel.title}</h3>
-          <p className="m-0 max-w-[460px] text-[17px] leading-relaxed text-brand-panel">{sel.desc}</p>
-          <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-3">
-            {askButton(sel, true)}
-            <span className="flex flex-col text-sm leading-snug">
-              <span className="font-semibold text-white">{t('services.price')}</span>
-              <span className="text-brand-panel">{t('services.lead', { lead: sel.lead })}</span>
-            </span>
-          </div>
+          <h3 className="m-0 text-[32px] font-semibold leading-tight tracking-[-0.02em]">{sel.title}</h3>
+          <p className="m-0 max-w-[520px] text-base leading-relaxed text-brand-panel">{sel.desc}</p>
+          <div className="mt-1">{askButton(sel, true)}</div>
         </div>
-        <div className="flex min-w-0 flex-[1_1_380px] flex-col justify-center">
+        <div className="flex min-w-0 flex-[1_1_380px] flex-col justify-center gap-4">
           <NodeList points={sel.points} className="gap-3 text-base" />
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-brand-rule pt-4 text-sm">
+            <span className="font-semibold text-white">{t('services.price')}</span>
+            <span className="text-brand-panel">{t('services.lead', { lead: sel.lead })}</span>
+          </div>
         </div>
       </div>
     </>

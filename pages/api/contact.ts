@@ -37,8 +37,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: 'method_not_allowed' })
   }
 
+  // Op Cloudflare zet het netwerk zelf `cf-connecting-ip` (niet te vervalsen door de bezoeker);
+  // `x-forwarded-for` kan de bezoeker zelf meegeven en is dus pas de terugval (Vercel, lokaal).
+  const cfIp = req.headers['cf-connecting-ip']
   const fwd = req.headers['x-forwarded-for']
-  const ip = (Array.isArray(fwd) ? fwd[0] : fwd)?.split(',')[0].trim() || req.socket.remoteAddress || 'onbekend'
+  const ip =
+    (Array.isArray(cfIp) ? cfIp[0] : cfIp)?.trim() ||
+    (Array.isArray(fwd) ? fwd[0] : fwd)?.split(',')[0].trim() ||
+    req.socket.remoteAddress ||
+    'onbekend'
   if (limited(ip)) {
     res.setHeader('Retry-After', String(WINDOW_MS / 1000))
     return res.status(429).json({ error: 'too_many_requests' })

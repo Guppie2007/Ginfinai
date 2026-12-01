@@ -29,8 +29,7 @@
     {
       "h": "Wie verwerkt gegevens voor mij",
       "p": [
-        "Vercel (hosting van de website) en Resend (verzenden van het formulier naar mijn mailbox). Met beide gelden standaardcontractbepalingen voor doorgifte buiten de EU.",
-        "Websitestatistieken: ik meet de laadsnelheid van de site met Vercel Speed Insights. Daarvoor worden geen cookies geplaatst en geen persoonlijke profielen opgebouwd."
+        "Cloudflare (hosting van de website) en Resend (verzenden van het formulier naar mijn mailbox). Met beide gelden standaardcontractbepalingen voor doorgifte buiten de EU."
       ]
     },
     {

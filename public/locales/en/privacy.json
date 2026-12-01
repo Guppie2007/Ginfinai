@@ -29,8 +29,7 @@
     {
       "h": "Who processes data for me",
       "p": [
-        "Vercel (website hosting) and Resend (delivering the form to my mailbox). Standard contractual clauses apply to transfers outside the EU.",
-        "Website statistics: I measure the site's loading speed with Vercel Speed Insights. No cookies are set and no personal profiles are built."
+        "Cloudflare (website hosting) and Resend (delivering the form to my mailbox). Standard contractual clauses apply to transfers outside the EU."
       ]
     },
     {

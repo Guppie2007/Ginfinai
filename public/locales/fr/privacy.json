@@ -29,8 +29,7 @@
     {
       "h": "Qui traite des données pour moi",
       "p": [
-        "Vercel (hébergement du site) et Resend (envoi du formulaire vers ma boîte mail). Des clauses contractuelles types s'appliquent aux transferts hors UE.",
-        "Statistiques du site : je mesure la vitesse de chargement du site avec Vercel Speed Insights. Aucun cookie n'est placé et aucun profil personnel n'est constitué."
+        "Cloudflare (hébergement du site) et Resend (envoi du formulaire vers ma boîte mail). Des clauses contractuelles types s'appliquent aux transferts hors UE."
       ]
     },
     {

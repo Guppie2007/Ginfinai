@@ -1,7 +1,6 @@
 import '../styles/globals.css'
 import type { AppProps } from 'next/app'
 import { appWithTranslation } from 'next-i18next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Onest, Quicksand, JetBrains_Mono } from 'next/font/google'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
@@ -22,7 +21,6 @@ function App({ Component, pageProps }: AppProps) {
         <Component {...pageProps} />
       </main>
       <Footer />
-      <SpeedInsights />
       </div>
     </>
   )

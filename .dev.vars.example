@@ -1,0 +1,5 @@
+NEXTJS_ENV=development
+# Zonder RESEND_API_KEY antwoordt /api/contact met 503 en toont het formulier de mailto-terugval.
+# RESEND_API_KEY=
+# CONTACT_TO=info@ginfinai.be
+# CONTACT_FROM=GinfinAI <formulier@ginfinai.be>

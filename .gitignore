@@ -8,3 +8,8 @@ tsconfig.tsbuildinfo
 
 # Door next dev aangemaakt
 AGENTS.md
+
+# Cloudflare / OpenNext
+.open-next/
+.wrangler/
+.dev.vars

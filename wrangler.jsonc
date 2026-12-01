@@ -17,6 +17,19 @@
   "images": {
     "binding": "IMAGES"
   },
+  // Contactformulier: Cloudflare Email Service. Alleen naar Gerbens eigen (geverifieerde) adressen,
+  // alleen vanaf formulier@ginfinai.be. Houd gelijk met CONTACT_TO en CONTACT_FROM.
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["formulier@ginfinai.be"],
+      "allowed_destination_addresses": ["gerben.ceuppens@skynet.be", "gerben@ginfinai.be", "info@ginfinai.be"]
+    }
+  ],
+  "vars": {
+    "CONTACT_TO": "gerben.ceuppens@skynet.be,gerben@ginfinai.be,info@ginfinai.be",
+    "CONTACT_FROM": "GinfinAI website <formulier@ginfinai.be>"
+  },
   "observability": {
     "enabled": true
   }

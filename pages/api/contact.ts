@@ -1,16 +1,55 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
+import { getCloudflareContext } from '@opennextjs/cloudflare'
 
 /**
- * Contactformulier -> e-mail via Resend (https://resend.com, gratis tot 3.000 mails/maand).
+ * Contactformulier -> e-mail naar Gerben.
  *
- * Nodige omgevingsvariabelen (Vercel > Project > Settings > Environment Variables):
- *   RESEND_API_KEY  API-sleutel van Resend
- *   CONTACT_TO      ontvanger, standaard info@ginfinai.be
- *   CONTACT_FROM    afzender op een geverifieerd domein, bv. "GinfinAI <formulier@ginfinai.be>"
+ * Op Cloudflare: via Cloudflare Email Service (binding `EMAIL` in wrangler.jsonc).
+ *   - Het domein ginfinai.be moet onboarded zijn (Email Service > Email Sending > Onboard Domain).
+ *   - De ontvangers moeten geverifieerde bestemmingsadressen zijn (gratis op Workers Free).
+ * Elders (Vercel, lokaal met `next dev`): via Resend als RESEND_API_KEY gezet is.
  *
- * Zonder RESEND_API_KEY antwoordt de route met 503; het formulier toont dan een
- * foutmelding met een knop die het bericht in het e-mailprogramma opent.
+ * Omgevingsvariabelen:
+ *   CONTACT_TO      ontvangers, gescheiden door komma's (standaard info@ginfinai.be)
+ *   CONTACT_FROM    afzender, bv. "GinfinAI website <formulier@ginfinai.be>"
+ *   RESEND_API_KEY  alleen nodig buiten Cloudflare
+ *
+ * Kan er niet verstuurd worden, dan antwoordt de route met 503 of 502; het formulier toont dan
+ * een foutmelding met een knop die het bericht in het e-mailprogramma opent.
  */
+
+type EmailBinding = {
+  send(message: {
+    from: string | { email: string; name: string }
+    to: string[]
+    replyTo?: string
+    subject: string
+    text: string
+  }): Promise<{ messageId: string }>
+}
+
+/** De Email Service-binding als de route op Cloudflare draait, anders null */
+function cloudflareEmail(): EmailBinding | null {
+  try {
+    const env = getCloudflareContext().env as unknown as { EMAIL?: EmailBinding }
+    return env.EMAIL ?? null
+  } catch {
+    return null
+  }
+}
+
+/** "Naam <adres>" of "adres" -> { email, name } */
+function parseFrom(v: string): { email: string; name: string } {
+  const m = v.match(/^\s*(.*?)\s*<([^>]+)>\s*$/)
+  return m ? { name: m[1] || 'GinfinAI', email: m[2].trim() } : { name: 'GinfinAI website', email: v.trim() }
+}
+
+/** Belgisch gsm-nummer (04xx of +32 4xx) -> wa.me-link, anders null */
+function whatsappLink(phone: string): string | null {
+  const d = phone.replace(/[^\d+]/g, '').replace(/^00/, '+')
+  const intl = d.startsWith('+32') ? d.slice(1) : d.startsWith('0') ? '32' + d.slice(1) : ''
+  return /^324\d{8}$/.test(intl) ? `https://wa.me/${intl}` : null
+}
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
@@ -68,33 +107,53 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(400).json({ error: 'invalid' })
   }
 
-  const key = process.env.RESEND_API_KEY
-  if (!key) return res.status(503).json({ error: 'not_configured' })
+  const to = (process.env.CONTACT_TO || 'info@ginfinai.be')
+    .split(',')
+    .map((a) => a.trim())
+    .filter(Boolean)
+  const from = process.env.CONTACT_FROM || 'GinfinAI website <formulier@ginfinai.be>'
+  const mailSubject = `GinfinAI · ${subject || 'nieuw bericht'} · ${name}`
 
+  // Bovenaan: alles om meteen te antwoorden
+  const wa = phone ? whatsappLink(phone) : null
   const text = [
     `Naam: ${name}`,
-    `E-mail: ${email}`,
-    company && `Bedrijf: ${company}`,
-    phone && `Telefoon: ${phone}`,
-    subject && `Onderwerp: ${subject}`,
-    budget && `Budget: ${budget}`,
+    `E-mail: ${email} (mailto:${email})`,
+    phone ? `Telefoon: ${phone} (tel:${phone.replace(/[^\d+]/g, '')})` : null,
+    wa ? `Antwoord via WhatsApp: ${wa}` : null,
+    company ? `Bedrijf: ${company}` : null,
+    subject ? `Onderwerp: ${subject}` : null,
+    budget ? `Budget: ${budget}` : null,
     '',
     message,
+    '',
+    '—',
+    'Verstuurd via het contactformulier op ginfinai.be. "Beantwoorden" gaat rechtstreeks naar de bezoeker.',
   ]
-    .filter(Boolean)
+    .filter((l): l is string => typeof l === 'string')
     .join('\n')
+
+  // 1. Cloudflare Email Service
+  const binding = cloudflareEmail()
+  if (binding) {
+    try {
+      await binding.send({ from: parseFrom(from), to, replyTo: email, subject: mailSubject, text })
+      return res.status(200).json({ ok: true })
+    } catch (e) {
+      console.error('contact: Email Service', (e as { code?: string }).code, (e as Error).message)
+      return res.status(502).json({ error: 'send_failed' })
+    }
+  }
+
+  // 2. Resend (buiten Cloudflare)
+  const key = process.env.RESEND_API_KEY
+  if (!key) return res.status(503).json({ error: 'not_configured' })
 
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: process.env.CONTACT_FROM || 'GinfinAI <onboarding@resend.dev>',
-        to: [process.env.CONTACT_TO || 'info@ginfinai.be'],
-        reply_to: email,
-        subject: `Websiteformulier: ${subject || 'nieuw bericht'} · ${name}`,
-        text,
-      }),
+      body: JSON.stringify({ from, to, reply_to: email, subject: mailSubject, text }),
     })
     if (!r.ok) return res.status(502).json({ error: 'send_failed' })
     return res.status(200).json({ ok: true })

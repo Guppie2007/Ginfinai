@@ -99,19 +99,19 @@ Maak een gratis account op dash.cloudflare.com als je dat nog niet hebt.
 7. Na de eerste build staat de site op `https://ginfinai.<jouw-subdomein>.workers.dev`. Test daar `/`, `/en`, `/fr`,
    een onbestaande URL en het formulier.
 
-### 3. Variabelen voor het contactformulier
-Dashboard, Worker `ginfinai`, *Settings*, *Variables and secrets*, type *Secret*/*Text*:
+### 3. Contactformulier: Cloudflare Email Service (1/12/2026)
+Het formulier mailt via de `send_email`-binding `EMAIL` (zie `wrangler.jsonc`), niet meer via Resend.
+`CONTACT_TO` en `CONTACT_FROM` staan als `vars` in `wrangler.jsonc`; er is geen geheime sleutel nodig.
 
-| Naam | Type | Waarde |
-| --- | --- | --- |
-| `RESEND_API_KEY` | Secret | sleutel uit Resend |
-| `CONTACT_TO` | Tekst | `info@ginfinai.be` |
-| `CONTACT_FROM` | Tekst | bv. `GinfinAI <formulier@ginfinai.be>` (domein eerst verifiëren in Resend) |
+1. Dashboard, *Compute*, *Email Service*, *Email Sending*, *Onboard Domain*: kies `ginfinai.be`. Cloudflare zet zelf
+   SPF-, DKIM- en bounce-records op het subdomein `cf-bounce` (de gewone mail bij Cloud86 blijft onaangeroerd).
+2. Verifieer de drie ontvangers als bestemmingsadres (Email Service, *Destination addresses*): `gerben.ceuppens@skynet.be`,
+   `gerben@ginfinai.be`, `info@ginfinai.be`. Elk adres krijgt een mail met een bevestigingslink. Op Workers Free kan alleen
+   naar geverifieerde adressen gemaild worden; dat volstaat, want het formulier mailt alleen naar Gerben.
+3. Test het formulier. Fouten staan in de logs van de Worker (`contact: Email Service <code>`), bv.
+   `E_RECIPIENT_PLAN_RESTRICTED` (adres niet geverifieerd) of `E_SENDER_NOT_VERIFIED` (domein niet onboarded).
 
-Op de opdrachtregel kan dat ook: `npx wrangler secret put RESEND_API_KEY`. Zonder `RESEND_API_KEY` blijft de
-mailto-terugval werken. Let op: bij de DNS-metingen vond ik geen Resend-records voor `ginfinai.be`. Wil je vanaf
-`@ginfinai.be` versturen, dan moet je het domein in Resend verifiëren. Resend geeft je de records die je in de DNS
-moet zetten.
+Buiten Cloudflare (Vercel, `next dev`) valt de route terug op Resend als `RESEND_API_KEY` gezet is.
 
 ### 3b. Alternatief: zelf deployen vanuit WSL, Linux of macOS
 ```sh

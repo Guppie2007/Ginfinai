@@ -1,8 +1,77 @@
 {
   "siteName": "GinfinAI",
-  "contact": "Contact",
-  "home": "Home",
-  "services": "Diensten",
-  "about": "Over mij",
-  "contact_button": "Contacteer"
+  "skip": "Naar de inhoud",
+  "nav": {
+    "home": "GinfinAI, naar de homepage",
+    "main": "Hoofdmenu",
+    "mobile": "Mobiel menu",
+    "services": "Diensten",
+    "work": "Werk",
+    "approach": "Aanpak",
+    "about": "Over mij",
+    "contact": "Contact",
+    "cta": "Stuur een bericht",
+    "ctaShort": "Contact",
+    "menuOpen": "Menu openen",
+    "menuClose": "Menu sluiten",
+    "language": "Taal kiezen"
+  },
+  "footer": {
+    "tagline": "Websites en AI voor bedrijven in heel België.",
+    "services": "Diensten",
+    "servicesList": [
+      {
+        "label": "Nieuwe website",
+        "id": "w0"
+      },
+      {
+        "label": "Website vernieuwen",
+        "id": "w1"
+      },
+      {
+        "label": "AI-toepassingen",
+        "id": "a2"
+      },
+      {
+        "label": "Onderhoud en hosting",
+        "id": "w2"
+      }
+    ],
+    "contact": "Contact",
+    "address": "Notestraat 64, 1742 Ternat",
+    "legal": "© {{year}} GinfinAI BV · Notestraat 64, 1742 Ternat · BTW BE 1012.619.721 · RPR Brussel, Nederlandstalige afdeling",
+    "privacy": "Privacy",
+    "terms": "Voorwaarden"
+  },
+  "bern": {
+    "open": "Chat met Bern openen",
+    "close": "Chat sluiten",
+    "dialog": "Chat met Bern",
+    "name": "Bern",
+    "role": "AI-assistent van GinfinAI",
+    "welcome": "Hoi! Ik ben Bern. Waarmee kan ik u helpen? Kies hieronder een vraag, of stuur uw vraag meteen door naar Gerben.",
+    "questions": [
+      {
+        "q": "Wat kost een website?",
+        "a": "Dat hangt af van wat u nodig hebt. U krijgt altijd een vaste projectprijs in een offerte, voor u iets beslist. Vertel kort wat u zoekt, dan krijgt u binnen één werkdag een vrijblijvende indicatie."
+      },
+      {
+        "q": "Wat kan AI voor mijn zaak doen?",
+        "a": "Bijvoorbeeld een conceptofferte die klaarstaat zodra u van een klant vertrekt, of een mailbox die elke ochtend antwoorden voor u klaarzet. Gerben start altijd met een gratis haalbaarheidsgesprek."
+      },
+      {
+        "q": "Hoe snel is mijn site klaar?",
+        "a": "Een nieuwe website is meestal klaar in 3 tot 5 weken. U ziet tussentijds resultaat."
+      }
+    ],
+    "forward": "Stuur mijn vraag door naar Gerben",
+    "whatsapp": "Open WhatsApp",
+    "thinking": "Bern denkt na…"
+  },
+  "notFound": {
+    "title": "Deze pagina heb ik niet gevonden.",
+    "text": "Misschien is de link verouderd. Op de homepage staat alles, of vraag het mij meteen.",
+    "home": "Naar de homepage",
+    "ask": "Vraag het aan Bern"
+  }
 }

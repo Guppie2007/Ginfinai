@@ -66,7 +66,12 @@
     ],
     "forward": "Stuur mijn vraag door naar Gerben",
     "whatsapp": "Open WhatsApp",
-    "thinking": "Bern denkt na…"
+    "thinking": "Bern denkt na…",
+    "freeAnswer": "Daar kan ik nog niet zelf op antwoorden. Gerben leest elke vraag en antwoordt binnen één werkdag: stuur ze hieronder gerust door, of kies een van de vaste vragen.",
+    "rail": {
+      "open": "Chat met Bern",
+      "balloon": "Vragen? Ik help graag."
+    }
   },
   "notFound": {
     "title": "Deze pagina heb ik niet gevonden.",

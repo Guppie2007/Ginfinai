@@ -12,9 +12,14 @@ import { asArray } from './asArray'
 
 type Msg = { bot: boolean; text: string }
 type QA = { q: string; a: string }
-export type BernHandle = { open: () => void }
+/** open(vraag): opent de chat; met een vraag verschijnt die als eerste bericht (bv. vanuit de hero) */
+export type BernHandle = { open: (question?: string) => void }
+type Props = {
+  /** Een vrije vraag die de bezoeker aan Gerben wil doorsturen: het contactformulier kan ze overnemen */
+  onForward?: (question: string) => void
+}
 
-const BernChat = forwardRef<BernHandle>(function BernChat(_props, ref) {
+const BernChat = forwardRef<BernHandle, Props>(function BernChat({ onForward }, ref) {
   const { t } = useTranslation('common')
   const qa = asArray<QA>(t('bern.questions', { returnObjects: true }))
   const [open, setOpen] = useState(false)
@@ -28,12 +33,19 @@ const BernChat = forwardRef<BernHandle>(function BernChat(_props, ref) {
   const returnTo = useRef<HTMLElement | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
+  const freeQuestion = useRef('')
 
   useImperativeHandle(ref, () => ({
-    open: () => {
+    open: (question) => {
       const active = document.activeElement as HTMLElement | null
       returnTo.current = active && active !== document.body ? active : fabRef.current
       setOpen(true)
+      const q = question?.trim()
+      if (q) {
+        // Zonder AI (fase 2) kan Bern een vrije vraag nog niet beantwoorden: eerlijk zeggen en doorverwijzen
+        freeQuestion.current = q
+        ask({ q, a: t('bern.freeAnswer') })
+      }
     },
   }))
 
@@ -170,6 +182,10 @@ const BernChat = forwardRef<BernHandle>(function BernChat(_props, ref) {
             onClick={() => {
               // De pagina scrolt naar het contactformulier: de focus niet terugzetten
               skipFocusBack.current = true
+              if (freeQuestion.current) {
+                onForward?.(freeQuestion.current)
+                freeQuestion.current = ''
+              }
               setOpen(false)
             }}
             className="flex min-h-[44px] flex-grow items-center justify-center rounded-xl bg-brand px-3 text-sm font-medium text-white no-underline hover:bg-brand-deep hover:text-white"

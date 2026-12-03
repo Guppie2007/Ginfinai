@@ -66,7 +66,12 @@
     ],
     "forward": "Transmettre ma question à Gerben",
     "whatsapp": "Ouvrir WhatsApp",
-    "thinking": "Bern réfléchit…"
+    "thinking": "Bern réfléchit…",
+    "freeAnswer": "Je ne peux pas encore y répondre moi-même. Gerben lit chaque question et répond sous un jour ouvrable : transmettez-la ci-dessous, ou choisissez l'une des questions proposées.",
+    "rail": {
+      "open": "Discuter avec Bern",
+      "balloon": "Une question ? Avec plaisir."
+    }
   },
   "notFound": {
     "title": "Je n'ai pas trouvé cette page.",

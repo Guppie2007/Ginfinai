@@ -11,7 +11,10 @@
     "lead": "Ik bouw websites en AI-toepassingen voor KMO's en zelfstandigen in heel België. Geen bureau met vijf tussenpersonen: u spreekt rechtstreeks met de ingenieur die het bouwt.",
     "ctaMessage": "Stuur een bericht",
     "ctaWhatsapp": "WhatsApp",
-    "askBern": "Of vraag het eerst aan Bern, mijn AI-assistent →"
+    "askBern": "Of vraag het eerst aan Bern, mijn AI-assistent →",
+    "askBernLabel": "Vraag het aan Bern, mijn AI-assistent",
+    "askBernPlaceholder": "Bv. Hoe verloopt een project?",
+    "askBernSend": "Vraag versturen"
   },
   "mark": {
     "label": "GinfinAI-teken: web en AI, verbonden in één aanspreekpunt",
@@ -270,6 +273,65 @@
     "sending": "Bezig met versturen…",
     "sentTitle": "Bedankt, uw bericht is verstuurd",
     "sentText": "U krijgt binnen één werkdag antwoord van Gerben.",
-    "again": "Nog een bericht sturen"
+    "again": "Nog een bericht sturen",
+    "chain": {
+      "from": "U",
+      "to": "Gerben"
+    },
+    "intake": {
+      "toggle": "Snel uw vraag samenstellen (30 seconden)",
+      "intro": "Vijf korte vragen, alle optioneel. Hieronder ziet u meteen wat u mag verwachten.",
+      "title": "Snelle aanvraag",
+      "need": {
+        "legend": "Wat hebt u nodig?",
+        "options": {
+          "website": "Nieuwe website",
+          "redesign": "Site vernieuwen",
+          "ai": "AI-toepassing",
+          "maintenance": "Onderhoud"
+        }
+      },
+      "languages": {
+        "legend": "Aantal talen",
+        "options": {
+          "1": "1 taal",
+          "2": "2 talen",
+          "3": "3 talen"
+        }
+      },
+      "extras": {
+        "legend": "Extra's",
+        "hint": "meerdere mogelijk",
+        "options": {
+          "booking": "Online boeken of bestellen",
+          "shop": "Webshop",
+          "blog": "Blog of nieuws",
+          "integrations": "Koppeling met tools"
+        }
+      },
+      "hosting": {
+        "legend": "Onderhoud en hosting",
+        "options": {
+          "yes": "Ja",
+          "no": "Nee",
+          "unsure": "Weet nog niet"
+        }
+      },
+      "timing": {
+        "legend": "Timing",
+        "options": {
+          "asap": "Zo snel mogelijk",
+          "3months": "Binnen 3 maanden",
+          "later": "Later",
+          "unsure": "Weet ik nog niet"
+        }
+      },
+      "result": {
+        "title": "Wat u mag verwachten",
+        "indication": "U krijgt binnen één werkdag een vrijblijvende prijsindicatie.",
+        "ai": "Elk AI-project start met een gratis haalbaarheidsgesprek."
+      },
+      "apply": "Neem over in mijn bericht"
+    }
   }
 }

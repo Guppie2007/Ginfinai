@@ -10,7 +10,9 @@ import { useTranslation } from 'next-i18next'
  * vertraging, blijft ±150 ms "plakken" bij elk knooppunt en kantelt tijdens het bewegen (max. 6°).
  * Het loopt naast de lijn, zodat het de knooppunten en de tekst nooit bedekt. Bij 05 Contact (het
  * laatste knooppunt) parkeert het net boven dat knooppunt, op de as van de lijn, en groeit naar 40 px;
- * één keer per bezoek verschijnt dan 4 s een ballon, in de lege ruimte boven het sectielabel. Alleen transform en opacity. Bij prefers-reduced-motion springt het
+ * één keer per bezoek verschijnt dan 4 s een ballon, in de lege ruimte boven het sectielabel. Alleen transform en opacity.
+ * Bij een grote sprong (End, Home, menu-anker) springt het kopje niet zichtbaar mee: het fadet uit (100 ms), loopt onzichtbaar
+ * mee met de lijnvulling en fadet weer in (150 ms) zodra die stilstaat (hoogstens 250 ms wachten). Bij prefers-reduced-motion springt het
  * kopje zonder animatie naar het dichtstbijzijnde knooppunt en komt er geen ballon.
  */
 type Rail = { ys: number[]; fill: number }
@@ -27,6 +29,10 @@ const SPEED_WINDOW_MS = 100 // scrollsnelheid gemeten over de laatste ±100 ms
 const MAX_LAG = 120 // px: zo ver mag het kopje hoogstens achter de lijnvulling lopen
 const RATE_MIN = 0.12 // volgfactor per frame bij kleine achterstand
 const RATE_MAX = 0.35 // ... en bij de maximale achterstand
+const JUMP_PX = 100 // moet het kopje in één frame meer dan dit verplaatsen (klem op de lijn), dan niet zichtbaar springen maar uit- en infaden
+const FADE_OUT_MS = 100
+const FADE_IN_MS = 150
+const FADE_WAIT_MS = 250 // onzichtbaar wachten tot de lijnvulling stilstaat, hoogstens zo lang
 const MAX_TILT = 6 // graden
 const BALLOON_MS = 4000
 const BALLOON_KEY = 'bern-rail-balloon'
@@ -46,7 +52,7 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
   const fillRef = useRef<HTMLDivElement>(null)
   const headRef = useRef<HTMLButtonElement>(null)
   const scrollLog = useRef<{ t: number; y: number }[]>([])
-  const anim = useRef({ x: SIDE_X, y: 0, deg: 0, vel: 0, s: 1, holdUntil: 0, holdY: 0, stuck: -1, raf: 0, last: 0, placed: false, arrived: false })
+  const anim = useRef({ x: SIDE_X, y: 0, deg: 0, vel: 0, s: 1, holdUntil: 0, holdY: 0, stuck: -1, fade: 0, ft: 0, op: 1, prevFill: 0, fillStill: 0, raf: 0, last: 0, placed: false, arrived: false })
   const balloonShown = useRef(false)
   const pendingBalloon = useRef(false)
   const balloonTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -66,6 +72,12 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
     // Kleine hysterese, zodat het kopje niet heen en weer springt rond de aankomstdrempel
     const arrived = end >= last - (anim.current.arrived ? 90 : 40)
     return arrived ? park : { x: SIDE_X, y: end, s: 1, arrived: false }
+  }, [])
+
+  /** Doorzichtigheid van het kopje (alleen opacity); 1 = geen inline stijl nodig */
+  const writeOpacity = useCallback((o: number) => {
+    anim.current.op = o
+    if (headRef.current) headRef.current.style.opacity = o >= 1 ? '' : o.toFixed(3)
   }, [])
 
   /** De gevulde lijn: alleen een transform (de volle balk schuift omhoog achter een afgeknipt venster) */
@@ -89,7 +101,7 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
 
   const tryBalloon = useCallback(() => {
     const el = headRef.current
-    if (!pendingBalloon.current || balloonShown.current || !el) return
+    if (!pendingBalloon.current || balloonShown.current || !el || anim.current.fade !== 0) return
     const r = el.getBoundingClientRect()
     const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0
     if (r.top < headerBottom + 4 || r.bottom > window.innerHeight) return
@@ -134,6 +146,47 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
       const tgt = pose()
       const dt = Math.min(48, a.last ? now - a.last : 16.7)
       a.last = now
+      a.fillStill = Math.abs(g.fill - a.prevFill) < 0.5 ? a.fillStill + 1 : 0
+      a.prevFill = g.fill
+
+      // Grote sprong (End, Home, klik op een menu-anker): niet zichtbaar springen. Eerst uitfaden op de oude plek, dan
+      // onzichtbaar (zonder kanteling) meelopen met de lijnvulling, en daar weer infaden. De 120 px-regel rust zolang het kopje onzichtbaar is.
+      if (a.fade === 1) {
+        const o = 1 - (now - a.ft) / FADE_OUT_MS
+        if (o > 0) {
+          writeOpacity(o)
+          write(a.x, a.y, a.deg, a.s)
+          a.raf = requestAnimationFrame(frame)
+          return
+        }
+        a.fade = 2
+        a.ft = now
+        writeOpacity(0)
+      }
+      if (a.fade === 2) {
+        a.x = tgt.x
+        a.y = tgt.y
+        a.s = tgt.s
+        a.deg = 0
+        a.vel = 0
+        a.stuck = -1
+        a.holdUntil = 0
+        if (tgt.arrived && !a.arrived) arrive()
+        a.arrived = tgt.arrived
+        write(a.x, a.y, 0, a.s)
+        // Weer tonen zodra de lijnvulling stilstaat (2 frames), of na hoogstens 250 ms
+        if (a.fillStill >= 2 || now - a.ft >= FADE_WAIT_MS) {
+          a.fade = 3
+          a.ft = now
+        }
+        a.raf = requestAnimationFrame(frame)
+        return
+      }
+      if (a.fade === 3) {
+        const o = Math.min(1, (now - a.ft) / FADE_IN_MS)
+        writeOpacity(o)
+        if (o >= 1) a.fade = 0
+      }
       // Lichte vertraging, onafhankelijk van de framesnelheid: hoe groter de achterstand, hoe sneller het kopje inhaalt
       const rate = RATE_MIN + (RATE_MAX - RATE_MIN) * Math.min(1, Math.abs(tgt.y - a.y) / MAX_LAG)
       const fast = scrollSpeed(now) >= HOLD_MAX_SPEED
@@ -167,7 +220,15 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
       // (gemeten t.o.v. het einde van de gevulde lijn, ook als het kopje bij Contact net erboven parkeert)
       const lineEnd = g.ys[0] + g.fill
       if (Math.abs(lineEnd - ny) > MAX_LAG) {
-        ny = lineEnd - Math.sign(lineEnd - ny) * MAX_LAG
+        const clamped = lineEnd - Math.sign(lineEnd - ny) * MAX_LAG
+        if (Math.abs(clamped - prevY) > JUMP_PX) {
+          // de klem zou het kopje in één frame ver laten springen: faden in plaats van springen
+          a.fade = 1
+          a.ft = now - (1 - a.op) * FADE_OUT_MS
+          ny = prevY
+        } else {
+          ny = clamped
+        }
         a.holdUntil = 0
       }
 
@@ -185,6 +246,7 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
       a.arrived = tgt.arrived
 
       const settled =
+        a.fade === 0 &&
         now >= a.holdUntil && Math.abs(tgt.y - ny) < 0.3 && Math.abs(tgt.x - nx) < 0.3 && Math.abs(a.deg) < 0.05 && Math.abs(tgt.s - a.s) < 0.002
       if (settled) {
         a.x = tgt.x
@@ -201,7 +263,7 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
       tryBalloon()
       a.raf = requestAnimationFrame(frame)
     },
-    [pose, arrive, write, tryBalloon, scrollSpeed, wrap, writeFill]
+    [pose, arrive, write, writeOpacity, tryBalloon, scrollSpeed, wrap, writeFill]
   )
 
   /** Kopje bijwerken na een nieuwe meting: animeren, of bij reduced motion meteen plaatsen */
@@ -221,6 +283,8 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
         a.stuck = -1
         a.holdUntil = 0
         a.last = 0
+        a.fade = 0
+        writeOpacity(1)
         a.placed = true
         write(a.x, a.y, 0, a.s)
         if (p.arrived && !a.arrived) arrive()
@@ -230,7 +294,7 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
       }
       if (!a.raf) a.raf = requestAnimationFrame(frame)
     },
-    [pose, frame, arrive, write, tryBalloon]
+    [pose, frame, arrive, write, writeOpacity, tryBalloon]
   )
 
   useEffect(() => {

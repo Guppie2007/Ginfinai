@@ -22,6 +22,11 @@ const HEAD_BIG = 40 // kopje bij Contact
 const SIDE_X = LINE_X + NODE / 2 + 2 + HEAD / 2 // naast de knooppunten, 2 px speling
 const PARK_Y = -(NODE / 2 + 4 + HEAD_BIG / 2) // boven het laatste knooppunt (in de lege ruimte boven het label), 4 px speling
 const HOLD_MS = 150 // "plakken" bij een knooppunt
+const HOLD_MAX_SPEED = 600 // px/s: sneller scrollen dan dit en Bern plakt nooit
+const SPEED_WINDOW_MS = 100 // scrollsnelheid gemeten over de laatste ±100 ms
+const MAX_LAG = 120 // px: zo ver mag het kopje hoogstens achter de lijnvulling lopen
+const RATE_MIN = 0.12 // volgfactor per frame bij kleine achterstand
+const RATE_MAX = 0.35 // ... en bij de maximale achterstand
 const MAX_TILT = 6 // graden
 const BALLOON_MS = 4000
 const BALLOON_KEY = 'bern-rail-balloon'
@@ -40,7 +45,8 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
   const posRef = useRef<HTMLDivElement>(null)
   const fillRef = useRef<HTMLDivElement>(null)
   const headRef = useRef<HTMLButtonElement>(null)
-  const anim = useRef({ x: SIDE_X, y: 0, deg: 0, s: 1, holdUntil: 0, holdY: 0, stuck: -1, raf: 0, last: 0, placed: false, arrived: false })
+  const scrollLog = useRef<{ t: number; y: number }[]>([])
+  const anim = useRef({ x: SIDE_X, y: 0, deg: 0, vel: 0, s: 1, holdUntil: 0, holdY: 0, stuck: -1, raf: 0, last: 0, placed: false, arrived: false })
   const balloonShown = useRef(false)
   const pendingBalloon = useRef(false)
   const balloonTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -99,26 +105,50 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
     balloonTimer.current = setTimeout(() => setBalloon(false), BALLOON_MS)
   }, [])
 
+  /** Scrollsnelheid (px/s) over de laatste ±100 ms: huidige stand tegenover de stand van ±100 ms geleden */
+  const scrollSpeed = useCallback((now: number) => {
+    const log = scrollLog.current
+    let base = log[0]
+    for (const e of log) {
+      if (e.t <= now - SPEED_WINDOW_MS) base = e
+      else break
+    }
+    if (!base) return 0
+    const dt = Math.max(16, now - base.t)
+    return (Math.abs(window.scrollY - base.y) / dt) * 1000
+  }, [])
+
   const frame = useCallback(
     (now: number) => {
       const a = anim.current
       a.raf = 0
       const g = geo.current
       if (g.ys.length < 2 || !posRef.current) return
+      // Verse lijnvulling voor dit frame: meet() draait na deze lus, en bij snel scrollen is één frame oud al >100 px te laat
+      const w = wrap.current
+      if (w) {
+        const pos = window.innerHeight * 0.55 - w.getBoundingClientRect().top
+        g.fill = Math.max(0, Math.min(g.ys[g.ys.length - 1] - g.ys[0], pos - g.ys[0]))
+        writeFill()
+      }
       const tgt = pose()
       const dt = Math.min(48, a.last ? now - a.last : 16.7)
       a.last = now
-      // Lichte vertraging, onafhankelijk van de framesnelheid; bij een grote afstand (ankerlink) iets sneller
-      const rate = 0.12 + 0.2 * Math.min(1, Math.abs(tgt.y - a.y) / 800)
+      // Lichte vertraging, onafhankelijk van de framesnelheid: hoe groter de achterstand, hoe sneller het kopje inhaalt
+      const rate = RATE_MIN + (RATE_MAX - RATE_MIN) * Math.min(1, Math.abs(tgt.y - a.y) / MAX_LAG)
+      const fast = scrollSpeed(now) >= HOLD_MAX_SPEED
       const k = 1 - Math.pow(1 - rate, dt / 16.7)
       const prevY = a.y
+      // Een lopende pauze breekt meteen af zodra de bezoeker weer snel scrolt
+      if (fast) a.holdUntil = 0
       const holding = now < a.holdUntil
 
       let ny = holding ? a.holdY : a.y + (tgt.y - a.y) * k
       const nx = a.x + (tgt.x - a.x) * k
 
       // Plakken: loopt het kopje over een knooppunt, dan blijft het daar ±150 ms staan
-      if (!holding && !tgt.arrived) {
+      // Alleen bij lage scrollsnelheid
+      if (!holding && !tgt.arrived && !fast) {
         let hit = -1
         for (let i = 0; i < g.ys.length; i++) {
           if (i === a.stuck) continue
@@ -133,10 +163,20 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
       }
       if (a.stuck >= 0 && Math.abs(ny - g.ys[a.stuck]) > 40) a.stuck = -1
 
-      // Kantelen naar de bewegingsrichting, tot max. 6°
-      const vy = (ny - prevY) * (16.7 / dt)
-      const wantDeg = Math.max(-MAX_TILT, Math.min(MAX_TILT, vy * 0.8))
-      a.deg += (wantDeg - a.deg) * 0.25
+      // Achterstand nooit meer dan ±120 px: is ze groter, dan staat het kopje direct op die grens (en vervalt een pauze)
+      // (gemeten t.o.v. het einde van de gevulde lijn, ook als het kopje bij Contact net erboven parkeert)
+      const lineEnd = g.ys[0] + g.fill
+      if (Math.abs(lineEnd - ny) > MAX_LAG) {
+        ny = lineEnd - Math.sign(lineEnd - ny) * MAX_LAG
+        a.holdUntil = 0
+      }
+
+      // Kantelen naar de eigen bewegingsrichting, tot max. 6°. De snelheid wordt eerst afgevlakt (en een sprong door
+      // plakken of de grens telt niet vol mee), zodat de kanteling niet schokt bij het afremmen.
+      const vy = Math.max(-12, Math.min(12, (ny - prevY) * (16.7 / dt)))
+      a.vel += (vy - a.vel) * (1 - Math.pow(1 - 0.18, dt / 16.7))
+      const wantDeg = Math.max(-MAX_TILT, Math.min(MAX_TILT, a.vel * 0.8))
+      a.deg += (wantDeg - a.deg) * (1 - Math.pow(1 - 0.2, dt / 16.7))
       a.s += (tgt.s - a.s) * k
       a.x = nx
       a.y = ny
@@ -150,6 +190,7 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
         a.x = tgt.x
         a.y = tgt.y
         a.deg = 0
+        a.vel = 0
         a.s = tgt.s
         a.last = 0
         write(a.x, a.y, 0, a.s)
@@ -160,7 +201,7 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
       tryBalloon()
       a.raf = requestAnimationFrame(frame)
     },
-    [pose, arrive, write, tryBalloon]
+    [pose, arrive, write, tryBalloon, scrollSpeed, wrap, writeFill]
   )
 
   /** Kopje bijwerken na een nieuwe meting: animeren, of bij reduced motion meteen plaatsen */
@@ -176,6 +217,7 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
         a.y = p.y
         a.s = p.s
         a.deg = 0
+        a.vel = 0
         a.stuck = -1
         a.holdUntil = 0
         a.last = 0
@@ -209,10 +251,15 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
       // React alleen opnieuw renderen als het aantal brandende knooppunten of de meting verandert; de lijn zelf gaat rechtstreeks
       const lit = ys.filter((y) => fill >= y - ys[0] - 1).length
       setRail((prev) => (prev.lit !== lit || prev.ys.join() !== ys.join() ? { ys, lit } : prev))
-      writeFill()
+      // Draait de animatielus, dan schrijft zij de vulling samen met het kopje (anders lopen die een frame uit de pas)
+      if (reduced() || !visible() || !anim.current.placed) writeFill()
       update(false)
     }
     const onChange = () => {
+      const now = performance.now()
+      const log = scrollLog.current
+      log.push({ t: now, y: window.scrollY })
+      while (log.length > 2 && log[1].t < now - 300) log.shift()
       if (!raf) raf = requestAnimationFrame(measure)
     }
     measure()

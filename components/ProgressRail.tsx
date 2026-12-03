@@ -33,11 +33,12 @@ const visible = () => window.matchMedia('(min-width: 1000px)').matches
 
 export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTMLDivElement | null>; onOpenBern?: () => void }) {
   const { t } = useTranslation('common')
-  const [rail, setRail] = useState<Rail>({ ys: [], fill: 0 })
+  const [rail, setRail] = useState<{ ys: number[]; lit: number }>({ ys: [], lit: 0 })
   const [balloon, setBalloon] = useState(false)
 
   const geo = useRef<Rail>({ ys: [], fill: 0 })
   const posRef = useRef<HTMLDivElement>(null)
+  const fillRef = useRef<HTMLDivElement>(null)
   const headRef = useRef<HTMLButtonElement>(null)
   const anim = useRef({ x: SIDE_X, y: 0, deg: 0, s: 1, holdUntil: 0, holdY: 0, stuck: -1, raf: 0, last: 0, placed: false, arrived: false })
   const balloonShown = useRef(false)
@@ -59,6 +60,14 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
     // Kleine hysterese, zodat het kopje niet heen en weer springt rond de aankomstdrempel
     const arrived = end >= last - (anim.current.arrived ? 90 : 40)
     return arrived ? park : { x: SIDE_X, y: end, s: 1, arrived: false }
+  }, [])
+
+  /** De gevulde lijn: alleen een transform (de volle balk schuift omhoog achter een afgeknipt venster) */
+  const writeFill = useCallback(() => {
+    const { ys, fill } = geo.current
+    if (!fillRef.current || ys.length < 2) return
+    const len = ys[ys.length - 1] - ys[0]
+    fillRef.current.style.transform = `translate3d(0, ${(fill - len).toFixed(2)}px, 0)`
   }, [])
 
   const write = useCallback((x: number, y: number, deg: number, s: number) => {
@@ -197,7 +206,10 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
       const pos = window.innerHeight * 0.55 - wr.top
       const fill = Math.max(0, Math.min(ys[ys.length - 1] - ys[0], pos - ys[0]))
       geo.current = { ys, fill }
-      setRail((prev) => (Math.abs(prev.fill - fill) > 1 || prev.ys.join() !== ys.join() ? { ys, fill } : prev))
+      // React alleen opnieuw renderen als het aantal brandende knooppunten of de meting verandert; de lijn zelf gaat rechtstreeks
+      const lit = ys.filter((y) => fill >= y - ys[0] - 1).length
+      setRail((prev) => (prev.lit !== lit || prev.ys.join() !== ys.join() ? { ys, lit } : prev))
+      writeFill()
       update(false)
     }
     const onChange = () => {
@@ -215,13 +227,16 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
       window.removeEventListener('resize', onChange)
       ro?.disconnect()
     }
-  }, [wrap, update])
+  }, [wrap, update, writeFill])
 
   // Het kopje verschijnt pas in de DOM nadat het spoor gemeten is: dan meteen op de juiste plek zetten (zonder animatie)
   const ready = rail.ys.length >= 2
   useEffect(() => {
-    if (ready) update(true)
-  }, [ready, update])
+    if (ready) {
+      writeFill()
+      update(true)
+    }
+  }, [ready, update, writeFill])
 
   useEffect(
     () => () => {
@@ -239,9 +254,11 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
     <div className="pointer-events-none absolute bottom-0 top-0 z-[2] hidden w-[22px] rail:block" style={{ left: 'max(24px, calc((100% - 1280px) / 2 - 44px))' }}>
       <div aria-hidden="true" className="absolute inset-0">
         <div className="absolute left-2 w-1.5 rounded-[3px] bg-brand/[0.22]" style={{ top, height: len }} />
-        <div className="absolute left-2 w-1.5 rounded-[3px] bg-brand" style={{ top, height: rail.fill }} />
+        <div className="absolute left-2 w-1.5 overflow-hidden" style={{ top, height: len }}>
+          <div ref={fillRef} className="h-full w-full rounded-[3px] bg-brand will-change-transform" />
+        </div>
         {rail.ys.map((y, i) => {
-          const on = rail.fill >= y - top - 1
+          const on = i < rail.lit
           const last = i === rail.ys.length - 1
           return (
             <span

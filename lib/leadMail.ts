@@ -39,6 +39,7 @@ export type Lead = {
   /** 'form' = contactformulier, 'bern' = doorgestuurd door Bern */
   source: 'form' | 'bern'
   name: string
+  /** Leeg als de bezoeker enkel een telefoonnummer gaf (alleen bij Bern) */
   email: string
   phone?: string
   company?: string
@@ -61,7 +62,7 @@ function contactLines(l: Lead): (string | null)[] {
   const wa = l.phone ? whatsappLink(l.phone) : null
   return [
     `Naam: ${l.name}`,
-    `E-mail: ${l.email} (mailto:${l.email})`,
+    l.email ? `E-mail: ${l.email} (mailto:${l.email})` : null,
     l.phone ? `Telefoon: ${l.phone} (tel:${l.phone.replace(/[^\d+]/g, '')})` : null,
     wa ? `Antwoord via WhatsApp: ${wa}` : null,
   ]

@@ -6,7 +6,7 @@ const tsPlugin = require('@typescript-eslint/eslint-plugin')
 const prettier = require('eslint-plugin-prettier')
 
 module.exports = [
-  { ignores: ['node_modules/**', '.next/**', 'dist/**', 'public/**', '.playwright-mcp/**'] },
+  { ignores: ['node_modules/**', '.next/**', 'dist/**', 'public/**', '.playwright-mcp/**', 'bern/**', 'scripts/**'] },
   {
     files: ['**/*.{ts,tsx,js,jsx}'],
     languageOptions: { parser: tsParser },

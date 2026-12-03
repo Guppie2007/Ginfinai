@@ -10,7 +10,8 @@ import i18nConfig from '../lib/i18nConfig'
 import LogoMark, { D as MARK_PATH, NODES as MARK_NODES } from '../components/LogoMark'
 import Services from '../components/Services'
 import ContactForm, { ContactPrefill } from '../components/ContactForm'
-import BernChat, { BernHandle } from '../components/BernChat'
+import BernChat, { BernHandle, BernPrefill } from '../components/BernChat'
+import { BUDGET_INDEX, SUBJECT_INDEX } from '../lib/intake'
 import SectionLabel from '../components/SectionLabel'
 import ProgressRail from '../components/ProgressRail'
 import { asArray } from '../components/asArray'
@@ -141,6 +142,15 @@ export default function Home() {
   const [heroQuestion, setHeroQuestion] = useState('')
   const bern = useRef<BernHandle>(null)
   const railWrap = useRef<HTMLDivElement>(null)
+
+  // Bern vult het formulier in (prefill_contact_form): ids van de Worker omzetten naar de keuzes van het formulier
+  const fillFromBern = (p: BernPrefill) =>
+    setPrefill({
+      id: Date.now(),
+      message: p.message,
+      subject: p.subject ? SUBJECT_INDEX[p.subject] : undefined,
+      budget: p.budget ? BUDGET_INDEX[p.budget] : undefined,
+    })
 
   const facts = asArray<string>(t('facts', { returnObjects: true }))
   const work = asArray<WorkItem>(t('work.items', { returnObjects: true })).filter((w) => !w.draft)
@@ -549,7 +559,7 @@ export default function Home() {
         <ProgressRail wrap={railWrap} onOpenBern={() => bern.current?.open()} />
       </div>
 
-      <BernChat ref={bern} onForward={(q) => setPrefill({ id: Date.now(), message: q })} />
+      <BernChat ref={bern} onForward={(q) => setPrefill({ id: Date.now(), message: q })} onPrefill={fillFromBern} />
     </>
   )
 }

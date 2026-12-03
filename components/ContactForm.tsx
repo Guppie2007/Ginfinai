@@ -15,7 +15,7 @@ type Status = 'idle' | 'sending' | 'sent' | 'error'
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 /** Vult het formulier van buitenaf in (bv. Bern); `id` laat een nieuwe vulling herkennen */
-export type ContactPrefill = { id: number; subject?: number; message?: string }
+export type ContactPrefill = { id: number; subject?: number; budget?: number; message?: string }
 
 type Props = {
   subject: number
@@ -59,6 +59,7 @@ export default function ContactForm({ subject, onSubject, prefill }: Props) {
   useEffect(() => {
     if (!prefill) return
     if (typeof prefill.subject === 'number') onSubject(prefill.subject)
+    if (typeof prefill.budget === 'number' && prefill.budget < budgets.length) setBudget(prefill.budget)
     const m = prefill.message?.trim()
     if (m) setValues((v) => ({ ...v, message: mergeSummary(v.message, m, '') }))
     // alleen reageren op een nieuwe vulling (id), niet op elke nieuwe functie-instantie

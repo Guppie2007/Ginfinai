@@ -11,7 +11,10 @@
     "postinstall": "node -e \"console.log('If your site uses the existing images folder, copy it into ./public/images for Next.js to serve them (e.g. move images/ to public/images)')\"",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "bern:knowledge": "node scripts/build-bern-knowledge.mjs",
+    "bern:test": "npm --prefix bern test",
+    "bern:eval": "node scripts/build-bern-knowledge.mjs && node bern/tests/eval.ts"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.19",

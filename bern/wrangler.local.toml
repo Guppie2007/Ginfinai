@@ -1,0 +1,27 @@
+# Lokale proefversie van Bern zonder Cloudflare-login: nepmodel in plaats van Workers AI (zie dev/local-worker.ts).
+name = "bern-local"
+main = "dev/local-worker.ts"
+compatibility_date = "2025-03-25"
+compatibility_flags = ["nodejs_compat"]
+
+[[kv_namespaces]]
+binding = "BERN_LOGS"
+id = "lokaal"
+
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RateLimiter"]
+
+[[send_email]]
+name = "EMAIL"
+
+[vars]
+BERN_MODEL = "nepmodel"
+CONTACT_TO = "gerben@ginfinai.be"
+BERN_FROM = "Bern <bern@ginfinai.be>"
+ALLOWED_ORIGINS = "http://localhost:3000,https://ginfinai.be"
+TURNSTILE_DISABLED = "1"

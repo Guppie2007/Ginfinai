@@ -13,3 +13,10 @@ AGENTS.md
 .open-next/
 .wrangler/
 .dev.vars
+
+# Bern-Worker (aparte deploy)
+bern/node_modules
+bern/.wrangler
+bern/.dev.vars
+bern/src/knowledge.generated.ts
+bern/tests/results.mock.md

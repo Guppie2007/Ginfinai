@@ -68,3 +68,9 @@ export function mergeSummary(message: string, summary: string, previous: string)
   const base = message.replace(/\s+$/, '')
   return base ? `${base}\n\n${summary}` : summary
 }
+
+/** Onderwerpen van het contactformulier (volgorde van contact.subjects in home.json), voor de formulier-tool van Bern */
+export const SUBJECT_INDEX: Record<string, number> = { website: 0, redesign: 1, ai: 2, maintenance: 3, advice: 4, other: 5 }
+
+/** Budgetkeuzes van het contactformulier (volgorde van contact.budgets in home.json); Bern kent de bedragen niet */
+export const BUDGET_INDEX: Record<string, number> = { small: 0, middle: 1, large: 2, unsure: 3 }

@@ -5,7 +5,7 @@
   },
   "eyebrow": "Privacy",
   "title": "Privacyverklaring",
-  "updated": "Laatst bijgewerkt: november 2026",
+  "updated": "Laatst bijgewerkt: december 2026",
   "sections": [
     {
       "h": "Wie is verantwoordelijk?",
@@ -21,15 +21,24 @@
       ]
     },
     {
+      "h": "Bern, de AI-assistent",
+      "p": [
+        "Op deze website kunt u chatten met Bern, een AI-assistent (geen mens). Wat u in de chat typt, wordt verwerkt om uw vraag te beantwoorden. Het antwoord wordt gemaakt door een taalmodel dat draait op Cloudflare Workers AI. Bern kan fouten maken en doet geen beloftes namens mij. Typ liever geen gevoelige gegevens in de chat.",
+        "Doel: uw vragen beantwoorden en, als u dat wilt, uw aanvraag voorbereiden. Rechtsgrond: stappen op uw verzoek vóór een mogelijke overeenkomst (art. 6.1.b AVG) en mijn gerechtvaardigd belang om Bern te verbeteren en misbruik te voorkomen (art. 6.1.f AVG).",
+        "Bewaring: gesprekken worden anoniem bewaard, 30 dagen na het laatste bericht, en daarna automatisch verwijderd. Ik bewaar geen IP-adres en geen browser-ID bij het gesprek. E-mailadressen, telefoonnummers, naam en rekening- of rijksregisternummers worden vóór het bewaren vervangen. Voor het beperken van misbruik houdt Cloudflare kortstondig bij hoeveel berichten één verbinding stuurt (hoogstens 1 uur) en controleert Cloudflare Turnstile of u een mens bent. Turnstile wordt pas geladen als u uw eerste bericht naar Bern stuurt.",
+        "Doorsturen naar mij: Bern stuurt niets door zonder uw uitdrukkelijk akkoord op de getoonde samenvatting. Geeft u dat akkoord, dan gaan uw gegevens (naam, e-mail of telefoon, samenvatting) per e-mail naar mij, met dezelfde regels als bij het contactformulier hierboven, inclusief de bewaartermijn. Bern kan ook het contactformulier voor u invullen; u verstuurt het dan zelf."
+      ]
+    },
+    {
       "h": "Hoe lang",
       "p": [
-        "Berichten die niet tot een opdracht leiden, verwijder ik uiterlijk 12 maanden na het laatste contact. Wordt u klant, dan bewaar ik de gegevens zolang de wet dat vraagt, bijvoorbeeld voor de boekhouding."
+        "Berichten die niet tot een opdracht leiden, verwijder ik uiterlijk 12 maanden na het laatste contact. Wordt u klant, dan bewaar ik de gegevens zolang de wet dat vraagt, bijvoorbeeld voor de boekhouding. Chatgesprekken met Bern worden anoniem 30 dagen bewaard (zie Bern)."
       ]
     },
     {
       "h": "Wie verwerkt gegevens voor mij",
       "p": [
-        "Cloudflare (hosting van de website) en Resend (verzenden van het formulier naar mijn mailbox). Met beide gelden standaardcontractbepalingen voor doorgifte buiten de EU."
+        "Cloudflare (hosting van de website, verzenden van e-mail, Workers AI voor Bern, opslag van de anonieme gesprekken, Turnstile) en Resend (verzenden van het formulier naar mijn mailbox, enkel als terugval). Met beide gelden standaardcontractbepalingen voor doorgifte buiten de EU."
       ]
     },
     {

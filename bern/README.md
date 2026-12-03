@@ -7,7 +7,7 @@ bestand beschrijft alleen hoe je de Worker bouwt, test en in productie zet.
 > **Status (3 december 2026, fase 3):** de Worker, de chat in de site, de tests en het testharnas zijn klaar en
 > getest met een nepmodel in echte `workerd`. **Er is nog niet tegen een echt Workers AI-model getest**, omdat dat een
 > Cloudflare-login vraagt. Zie [Modellen testen](#modellen-testen) vóór je Bern aanzet.
-> De privacyverklaring noemt Bern nog niet (fase 4): zet `NEXT_PUBLIC_BERN_URL` pas aan nadat die tekst live staat.
+> De privacyverklaring (nl, en, fr) noemt Bern sinds fase 4; zet `NEXT_PUBLIC_BERN_URL` pas aan nadat die tekst live staat.
 
 ## Hoe het werkt
 
@@ -165,7 +165,7 @@ tien gesprekken per dag; daarboven is Workers Paid nodig. Controleer na de eerst
 - Beperking: een naam die een bezoeker gewoon in een zin noemt, zonder dat er een aanvraag verstuurd wordt, wordt niet herkend. De tekst in de chat zegt "anoniem"; de systeeminstructie vraagt Bern om persoonsgegevens niet te herhalen.
 - De TTL (30 dagen) wordt bij elke nieuwe beurt vernieuwd: een gesprek verdwijnt dus 30 dagen na het laatste bericht.
 - De rate limiter bewaart per IP enkel tijdstippen voor de duur van het venster (10 min of 1 uur); daarna wist een alarm de opslag.
-- Turnstile laadt pas bij het eerste bericht naar Bern, niet bij het openen van de pagina. De privacyverklaring moet dat en Cloudflare als verwerker noemen (fase 4).
+- Turnstile laadt pas bij het eerste bericht naar Bern, niet bij het openen van de pagina. De privacyverklaring noemt dat en Cloudflare als verwerker.
 - Logs lezen: `npx wrangler kv key list --binding BERN_LOGS` en `npx wrangler kv key get --binding BERN_LOGS "c:<id>"`.
 
 ## Terugvaloptie

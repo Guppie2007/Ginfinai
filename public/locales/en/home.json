@@ -11,7 +11,10 @@
     "lead": "I build websites and AI applications for small businesses and freelancers across Belgium. No agency with five middlemen: you talk directly to the engineer who builds it.",
     "ctaMessage": "Send a message",
     "ctaWhatsapp": "WhatsApp",
-    "askBern": "Or ask Bern, my AI assistant, first →"
+    "askBern": "Or ask Bern, my AI assistant, first →",
+    "askBernLabel": "Ask Bern, my AI assistant",
+    "askBernPlaceholder": "E.g. How does a project work?",
+    "askBernSend": "Send question"
   },
   "mark": {
     "label": "GinfinAI mark: web and AI, connected in one point of contact",
@@ -270,6 +273,65 @@
     "sending": "Sending…",
     "sentTitle": "Thank you, your message has been sent",
     "sentText": "Gerben will reply within one working day.",
-    "again": "Send another message"
+    "again": "Send another message",
+    "chain": {
+      "from": "You",
+      "to": "Gerben"
+    },
+    "intake": {
+      "toggle": "Put your request together quickly (30 seconds)",
+      "intro": "Five short questions, all optional. Below you will see right away what to expect.",
+      "title": "Quick request",
+      "need": {
+        "legend": "What do you need?",
+        "options": {
+          "website": "New website",
+          "redesign": "Website redesign",
+          "ai": "AI application",
+          "maintenance": "Maintenance"
+        }
+      },
+      "languages": {
+        "legend": "Number of languages",
+        "options": {
+          "1": "1 language",
+          "2": "2 languages",
+          "3": "3 languages"
+        }
+      },
+      "extras": {
+        "legend": "Extras",
+        "hint": "more than one possible",
+        "options": {
+          "booking": "Online booking or ordering",
+          "shop": "Web shop",
+          "blog": "Blog or news",
+          "integrations": "Integration with tools"
+        }
+      },
+      "hosting": {
+        "legend": "Maintenance and hosting",
+        "options": {
+          "yes": "Yes",
+          "no": "No",
+          "unsure": "Not sure yet"
+        }
+      },
+      "timing": {
+        "legend": "Timing",
+        "options": {
+          "asap": "As soon as possible",
+          "3months": "Within 3 months",
+          "later": "Later",
+          "unsure": "I don't know yet"
+        }
+      },
+      "result": {
+        "title": "What to expect",
+        "indication": "You will receive a non-binding price indication within one working day.",
+        "ai": "Every AI project starts with a free feasibility call."
+      },
+      "apply": "Add to my message"
+    }
   }
 }

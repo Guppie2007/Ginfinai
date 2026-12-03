@@ -1,7 +1,7 @@
 import { EMAIL_ADDRESS, PHONE_DISPLAY, SITE_URL, WHATSAPP_URL } from '../components/site'
 import Head from 'next/head'
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
+import { FormEvent, useEffect, useRef, useState } from 'react'
 import type { GetStaticProps } from 'next'
 import { useRouter } from 'next/router'
 import { Trans, useTranslation } from 'next-i18next'
@@ -9,8 +9,9 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations'
 import i18nConfig from '../lib/i18nConfig'
 import LogoMark, { D as MARK_PATH, NODES as MARK_NODES } from '../components/LogoMark'
 import Services from '../components/Services'
-import ContactForm from '../components/ContactForm'
-import BernChat, { BernHandle } from '../components/BernChat'
+import ContactForm, { ContactPrefill } from '../components/ContactForm'
+import BernChat, { BernHandle, BernPrefill } from '../components/BernChat'
+import { BUDGET_INDEX, SUBJECT_INDEX } from '../lib/intake'
 import SectionLabel from '../components/SectionLabel'
 import ProgressRail from '../components/ProgressRail'
 import { asArray } from '../components/asArray'
@@ -137,8 +138,19 @@ export default function Home() {
   const [selected, setSelected] = useState('w0')
   const [open, setOpen] = useState<string | null>('w0')
   const [subject, setSubject] = useState(0)
+  const [prefill, setPrefill] = useState<ContactPrefill | undefined>(undefined)
+  const [heroQuestion, setHeroQuestion] = useState('')
   const bern = useRef<BernHandle>(null)
   const railWrap = useRef<HTMLDivElement>(null)
+
+  // Bern vult het formulier in (prefill_contact_form): ids van de Worker omzetten naar de keuzes van het formulier
+  const fillFromBern = (p: BernPrefill) =>
+    setPrefill({
+      id: Date.now(),
+      message: p.message,
+      subject: p.subject ? SUBJECT_INDEX[p.subject] : undefined,
+      budget: p.budget ? BUDGET_INDEX[p.budget] : undefined,
+    })
 
   const facts = asArray<string>(t('facts', { returnObjects: true }))
   const work = asArray<WorkItem>(t('work.items', { returnObjects: true })).filter((w) => !w.draft)
@@ -191,6 +203,14 @@ export default function Home() {
       router.events.off('hashChangeComplete', apply)
     }
   }, [router.events])
+
+  // Vraag uit de hero: opent de chat met die vraag als eerste bericht
+  const askBern = (e: FormEvent) => {
+    e.preventDefault()
+    const q = heroQuestion.trim()
+    bern.current?.open(q || undefined)
+    setHeroQuestion('')
+  }
 
   const select = (id: string) => {
     setSelected(id)
@@ -258,14 +278,35 @@ export default function Home() {
                 {t('hero.ctaWhatsapp')}
               </a>
             </div>
-            <button
-              type="button"
-              onClick={() => bern.current?.open()}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 self-start border-0 bg-transparent p-0 text-left text-[15px] text-brand-light hover:text-white"
-            >
-              <Image src="/brand/bern-avatar.png" alt="" width={32} height={32} className="h-8 w-8" />
-              {t('hero.askBern')}
-            </button>
+            {/* Vraag Bern: compact (48 px), met zichtbaar label voor schermlezers; de placeholder is enkel een voorbeeld */}
+            <form onSubmit={askBern} className="w-full max-w-[460px] self-start">
+              <label htmlFor="hero-bern" className="sr-only">
+                {t('hero.askBernLabel')}
+              </label>
+              <div className="flex h-12 items-center gap-2 rounded-full border border-ink-border bg-ink-3 pl-2 pr-0.5 focus-within:border-brand-light focus-within:ring-2 focus-within:ring-brand-ondark/50">
+                <Image src="/brand/bern-avatar.png" alt="" width={32} height={32} className="h-8 w-8 flex-none" />
+                <input
+                  id="hero-bern"
+                  type="text"
+                  maxLength={600}
+                  autoComplete="off"
+                  enterKeyHint="send"
+                  value={heroQuestion}
+                  onChange={(e) => setHeroQuestion(e.target.value)}
+                  placeholder={t('hero.askBernPlaceholder')}
+                  className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-base text-white outline-none placeholder:text-ondark-3 focus-visible:outline-none"
+                />
+                <button
+                  type="submit"
+                  aria-label={t('hero.askBernSend')}
+                  className="flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-brand text-white hover:bg-brand-deep"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </button>
+              </div>
+            </form>
           </div>
           <div className="flex min-w-0 flex-[1_1_420px] justify-center">
             <LogoMark
@@ -287,8 +328,6 @@ export default function Home() {
       </section>
 
       <div ref={railWrap} id="inhoud" className="relative">
-        <ProgressRail wrap={railWrap} />
-
         {/* 01 Diensten */}
         <section className="rp mx-auto flex max-w-page flex-col gap-10 px-6 pb-[72px] pt-24 nav:gap-7">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -512,12 +551,15 @@ export default function Home() {
             </div>
           </div>
           <div className="relative min-w-0 flex-[1_1_560px] rounded-3xl bg-lavender p-8 nav:p-6 max-[480px]:p-5">
-            <ContactForm subject={subject} onSubject={setSubject} />
+            <ContactForm subject={subject} onSubject={setSubject} prefill={prefill} />
           </div>
         </section>
+
+        {/* Het spoor staat achteraan in de DOM: de knop "Chat met Bern" komt zo niet vóór alle inhoud in de tabvolgorde */}
+        <ProgressRail wrap={railWrap} onOpenBern={() => bern.current?.open()} />
       </div>
 
-      <BernChat ref={bern} />
+      <BernChat ref={bern} onForward={(q) => setPrefill({ id: Date.now(), message: q })} onPrefill={fillFromBern} />
     </>
   )
 }

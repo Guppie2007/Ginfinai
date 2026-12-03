@@ -66,7 +66,27 @@
     ],
     "forward": "Transmettre ma question à Gerben",
     "whatsapp": "Ouvrir WhatsApp",
-    "thinking": "Bern réfléchit…"
+    "thinking": "Bern réfléchit…",
+    "freeAnswer": "Je ne peux pas encore y répondre moi-même. Gerben lit chaque question et répond sous un jour ouvrable : transmettez-la ci-dessous, ou choisissez l'une des questions proposées.",
+    "forwardShort": "Transmettre à Gerben",
+    "welcomeAi": "Bonjour ! Je suis Bern, l'assistant IA de Gerben. Posez-moi votre question sur les sites web et l'IA, ou choisissez une question ci-dessous.",
+    "inputLabel": "Votre question à Bern",
+    "inputPlaceholder": "Tapez votre question…",
+    "send": "Envoyer",
+    "privacy": "Bern est un assistant IA. Les conversations sont conservées anonymement pendant 30 jours pour améliorer Bern.",
+    "privacyLink": "En savoir plus dans la déclaration de confidentialité.",
+    "prefilled": "Le formulaire est prêt. Relisez-le et envoyez-le vous-même.",
+    "leadSent": "Envoyé. Gerben vous répond sous un jour ouvrable.",
+    "leadError": "L'envoi n'a pas abouti. Utilisez le formulaire ou WhatsApp : votre question parviendra à Gerben.",
+    "limit": "Nous avons déjà beaucoup échangé. Pour la suite, envoyez plutôt votre question à Gerben via le formulaire ou WhatsApp.",
+    "fallback": "Bern n'est pas disponible pour le moment. Choisissez une question ci-dessous, ou transmettez la vôtre à Gerben.",
+    "error": "Un problème est survenu et la réponse est incomplète. Réessayez.",
+    "chainFrom": "Vous",
+    "chainTo": "Gerben",
+    "rail": {
+      "open": "Discuter avec Bern",
+      "balloon": "Une question ? Avec plaisir."
+    }
   },
   "notFound": {
     "title": "Je n'ai pas trouvé cette page.",

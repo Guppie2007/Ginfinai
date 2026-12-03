@@ -1,0 +1,48 @@
+# Bern: aparte Worker, los van de site (die in de map hierboven staat en ginfinai.be bouwt).
+# Deployen vanuit deze map: `npm run deploy` (zie bern/README.md voor de stappen en variabelen).
+name = "bern"
+main = "src/index.ts"
+compatibility_date = "2025-03-25"
+compatibility_flags = ["nodejs_compat"]
+
+# Bern draait op hetzelfde domein als de site, onder /api/bern/*: geen CORS, geen cookies.
+# Pas aan zodra de zone op Cloudflare staat. Zonder route: alleen bereikbaar op bern.<account>.workers.dev.
+routes = [{ pattern = "ginfinai.be/api/bern/*", zone_name = "ginfinai.be" }]
+
+[observability]
+enabled = true
+
+# Workers AI. Het model staat in BERN_MODEL en is dus te wisselen zonder code te wijzigen.
+[ai]
+binding = "AI"
+
+# Anonieme gesprekslogs, 30 dagen (TTL). Aanmaken: `npx wrangler kv namespace create BERN_LOGS`,
+# daarna het id hieronder invullen.
+[[kv_namespaces]]
+binding = "BERN_LOGS"
+id = "VERVANG_DOOR_KV_ID"
+
+# Rate limit per IP (20 berichten per 10 min): een Durable Object met SQLite-opslag (gratis plan).
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RateLimiter"]
+
+# Aanvragen doorsturen: Cloudflare Email Service, alleen naar Gerbens eigen (geverifieerde) adressen en alleen
+# vanaf bern@ginfinai.be. Houd de lijst gelijk met CONTACT_TO hieronder (en met ../wrangler.jsonc).
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["bern@ginfinai.be"]
+allowed_destination_addresses = ["gerben.ceuppens@skynet.be", "gerben@ginfinai.be", "info@ginfinai.be"]
+
+[vars]
+BERN_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"
+CONTACT_TO = "gerben.ceuppens@skynet.be,gerben@ginfinai.be,info@ginfinai.be"
+BERN_FROM = "Bern <bern@ginfinai.be>"
+ALLOWED_ORIGINS = "https://ginfinai.be,https://www.ginfinai.be"
+
+# Geheim (niet in dit bestand): TURNSTILE_SECRET -> `npx wrangler secret put TURNSTILE_SECRET`
+# Alleen voor lokaal testen (in .dev.vars, nooit in productie): TURNSTILE_DISABLED=1

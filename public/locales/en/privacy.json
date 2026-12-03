@@ -5,7 +5,7 @@
   },
   "eyebrow": "Privacy",
   "title": "Privacy statement",
-  "updated": "Last updated: November 2026",
+  "updated": "Last updated: December 2026",
   "sections": [
     {
       "h": "Who is responsible?",
@@ -21,15 +21,25 @@
       ]
     },
     {
+      "h": "Bern, the AI assistant",
+      "p": [
+        "On this website you can chat with Bern, an AI assistant (not a human). What you type in the chat is processed to answer your question. The answer is produced by a language model running on Cloudflare Workers AI. Bern can make mistakes and makes no promises on my behalf. Please avoid typing sensitive data in the chat.",
+        "Purpose: answering your questions and, if you wish, preparing your enquiry. Legal basis: steps taken at your request before a possible contract (Art. 6.1.b GDPR) and my legitimate interest in improving Bern and preventing abuse (Art. 6.1.f GDPR).",
+        "Retention: conversations are stored anonymously for 30 days after the last message, then deleted automatically. I do not store an IP address or browser ID with the conversation. Email addresses, phone numbers, names and bank or national registry numbers are replaced before storage. To limit abuse, Cloudflare briefly keeps count of how many messages one connection sends (at most 1 hour) and Cloudflare Turnstile checks that you are human. Turnstile only loads when you send your first message to Bern.",
+        "Cloudflare does not retain the questions and answers processed by Workers AI and does not use them to train AI models (source: the \"Data usage\" page in the Cloudflare Workers AI documentation). The anonymous conversation log above is my own storage and is separate from this.",
+        "Forwarding to me: Bern sends nothing without your explicit agreement to the summary shown. If you agree, your details (name, email or phone, summary) are emailed to me, under the same rules as the contact form above, including the retention period. Bern can also fill in the contact form for you; you then send it yourself."
+      ]
+    },
+    {
       "h": "How long",
       "p": [
-        "Messages that don't lead to an assignment are deleted no later than 12 months after the last contact. If you become a client, I keep the data as long as the law requires, for example for accounting."
+        "Messages that do not lead to an assignment are deleted at the latest 12 months after the last contact. If you become a client, I keep the data for as long as the law requires, for example for accounting. Chat conversations with Bern are stored anonymously for 30 days (see Bern)."
       ]
     },
     {
       "h": "Who processes data for me",
       "p": [
-        "Cloudflare (website hosting) and Resend (delivering the form to my mailbox). Standard contractual clauses apply to transfers outside the EU."
+        "Cloudflare (website hosting, sending email via Cloudflare Email Service, Workers AI for Bern, storage of anonymous conversations, Turnstile). Standard contractual clauses apply to transfers outside the EU."
       ]
     },
     {

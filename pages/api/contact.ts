@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
+import { EMAIL_RE, leadMail, oneLine, parseFrom, parseRecipients, str } from '../../lib/leadMail'
 
 /**
  * Contactformulier -> e-mail naar Gerben.
@@ -37,24 +38,6 @@ function cloudflareEmail(): EmailBinding | null {
     return null
   }
 }
-
-/** "Naam <adres>" of "adres" -> { email, name } */
-function parseFrom(v: string): { email: string; name: string } {
-  const m = v.match(/^\s*(.*?)\s*<([^>]+)>\s*$/)
-  return m ? { name: m[1] || 'GinfinAI', email: m[2].trim() } : { name: 'GinfinAI website', email: v.trim() }
-}
-
-/** Belgisch gsm-nummer (04xx of +32 4xx) -> wa.me-link, anders null */
-function whatsappLink(phone: string): string | null {
-  const d = phone.replace(/[^\d+]/g, '').replace(/^00/, '+')
-  const intl = d.startsWith('+32') ? d.slice(1) : d.startsWith('0') ? '32' + d.slice(1) : ''
-  return /^324\d{8}$/.test(intl) ? `https://wa.me/${intl}` : null
-}
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
-// Voor velden die in een e-mailkop (onderwerp) terechtkomen: geen regeleinden toelaten
-const oneLine = (v: string) => v.replace(/[\r\n]+/g, ' ')
 
 // Eenvoudige rate limit per IP (in het geheugen van één serverinstantie: remt misbruik, is geen harde garantie).
 // Voor een harde limiet: Vercel Firewall rate limiting of Upstash Ratelimit.
@@ -103,35 +86,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const subject = oneLine(str(b.subject, 80))
   const budget = str(b.budget, 40)
 
-  if (!name || !EMAIL.test(email) || !message) {
+  if (!name || !EMAIL_RE.test(email) || !message) {
     return res.status(400).json({ error: 'invalid' })
   }
 
-  const to = (process.env.CONTACT_TO || 'info@ginfinai.be')
-    .split(',')
-    .map((a) => a.trim())
-    .filter(Boolean)
+  const to = parseRecipients(process.env.CONTACT_TO)
   const from = process.env.CONTACT_FROM || 'GinfinAI website <formulier@ginfinai.be>'
-  const mailSubject = `GinfinAI · ${subject || 'nieuw bericht'} · ${name}`
-
-  // Bovenaan: alles om meteen te antwoorden
-  const wa = phone ? whatsappLink(phone) : null
-  const text = [
-    `Naam: ${name}`,
-    `E-mail: ${email} (mailto:${email})`,
-    phone ? `Telefoon: ${phone} (tel:${phone.replace(/[^\d+]/g, '')})` : null,
-    wa ? `Antwoord via WhatsApp: ${wa}` : null,
-    company ? `Bedrijf: ${company}` : null,
-    subject ? `Onderwerp: ${subject}` : null,
-    budget ? `Budget: ${budget}` : null,
-    '',
-    message,
-    '',
-    '—',
-    'Verstuurd via het contactformulier op ginfinai.be. "Beantwoorden" gaat rechtstreeks naar de bezoeker.',
-  ]
-    .filter((l): l is string => typeof l === 'string')
-    .join('\n')
+  // Opmaak van de mail staat in lib/leadMail.ts (gedeeld met Bern)
+  const { subject: mailSubject, text } = leadMail({ source: 'form', name, email, phone, company, subject, budget, message })
 
   // 1. Cloudflare Email Service
   const binding = cloudflareEmail()

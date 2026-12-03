@@ -26,6 +26,7 @@
         "Op deze website kunt u chatten met Bern, een AI-assistent (geen mens). Wat u in de chat typt, wordt verwerkt om uw vraag te beantwoorden. Het antwoord wordt gemaakt door een taalmodel dat draait op Cloudflare Workers AI. Bern kan fouten maken en doet geen beloftes namens mij. Typ liever geen gevoelige gegevens in de chat.",
         "Doel: uw vragen beantwoorden en, als u dat wilt, uw aanvraag voorbereiden. Rechtsgrond: stappen op uw verzoek vóór een mogelijke overeenkomst (art. 6.1.b AVG) en mijn gerechtvaardigd belang om Bern te verbeteren en misbruik te voorkomen (art. 6.1.f AVG).",
         "Bewaring: gesprekken worden anoniem bewaard, 30 dagen na het laatste bericht, en daarna automatisch verwijderd. Ik bewaar geen IP-adres en geen browser-ID bij het gesprek. E-mailadressen, telefoonnummers, naam en rekening- of rijksregisternummers worden vóór het bewaren vervangen. Voor het beperken van misbruik houdt Cloudflare kortstondig bij hoeveel berichten één verbinding stuurt (hoogstens 1 uur) en controleert Cloudflare Turnstile of u een mens bent. Turnstile wordt pas geladen als u uw eerste bericht naar Bern stuurt.",
+        "Cloudflare bewaart de vragen en antwoorden van Workers AI niet en gebruikt ze niet om AI-modellen te trainen (bron: de pagina \"Data usage\" in de documentatie van Cloudflare Workers AI). De anonieme gesprekslog hierboven is mijn eigen opslag en valt daar los van.",
         "Doorsturen naar mij: Bern stuurt niets door zonder uw uitdrukkelijk akkoord op de getoonde samenvatting. Geeft u dat akkoord, dan gaan uw gegevens (naam, e-mail of telefoon, samenvatting) per e-mail naar mij, met dezelfde regels als bij het contactformulier hierboven, inclusief de bewaartermijn. Bern kan ook het contactformulier voor u invullen; u verstuurt het dan zelf."
       ]
     },
@@ -38,7 +39,7 @@
     {
       "h": "Wie verwerkt gegevens voor mij",
       "p": [
-        "Cloudflare (hosting van de website, verzenden van e-mail, Workers AI voor Bern, opslag van de anonieme gesprekken, Turnstile) en Resend (verzenden van het formulier naar mijn mailbox, enkel als terugval). Met beide gelden standaardcontractbepalingen voor doorgifte buiten de EU."
+        "Cloudflare (hosting van de website, verzenden van e-mail via Cloudflare Email Service, Workers AI voor Bern, opslag van de anonieme gesprekken, Turnstile). Met Cloudflare gelden standaardcontractbepalingen voor doorgifte buiten de EU."
       ]
     },
     {

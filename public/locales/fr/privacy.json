@@ -26,6 +26,7 @@
         "Sur ce site, vous pouvez discuter avec Bern, un assistant IA (pas un humain). Ce que vous écrivez dans le chat est traité pour répondre à votre question. La réponse est produite par un modèle de langage qui tourne sur Cloudflare Workers AI. Bern peut se tromper et ne fait aucune promesse en mon nom. Évitez d'écrire des données sensibles dans le chat.",
         "Finalité : répondre à vos questions et, si vous le souhaitez, préparer votre demande. Base légale : mesures précontractuelles prises à votre demande (art. 6.1.b RGPD) et mon intérêt légitime à améliorer Bern et à prévenir les abus (art. 6.1.f RGPD).",
         "Conservation : les conversations sont conservées de façon anonyme pendant 30 jours après le dernier message, puis supprimées automatiquement. Je ne conserve ni adresse IP ni identifiant de navigateur avec la conversation. Les adresses e-mail, numéros de téléphone, noms et numéros de compte ou de registre national sont remplacés avant la conservation. Pour limiter les abus, Cloudflare compte brièvement les messages envoyés par une connexion (1 heure au plus) et Cloudflare Turnstile vérifie que vous êtes humain. Turnstile ne se charge que lorsque vous envoyez votre premier message à Bern.",
+        "Cloudflare ne conserve pas les questions et réponses traitées par Workers AI et ne les utilise pas pour entraîner des modèles d'IA (source : la page « Data usage » de la documentation Cloudflare Workers AI). Le journal anonyme des conversations ci-dessus est mon propre stockage et en est distinct.",
         "Transmission à moi : Bern n'envoie rien sans votre accord explicite sur le résumé affiché. Si vous acceptez, vos données (nom, e-mail ou téléphone, résumé) me sont envoyées par e-mail, selon les mêmes règles que pour le formulaire de contact ci-dessus, y compris la durée de conservation. Bern peut aussi remplir le formulaire de contact pour vous ; vous l'envoyez alors vous-même."
       ]
     },
@@ -38,7 +39,7 @@
     {
       "h": "Qui traite des données pour moi",
       "p": [
-        "Cloudflare (hébergement du site, envoi d'e-mails, Workers AI pour Bern, stockage des conversations anonymes, Turnstile) et Resend (envoi du formulaire vers ma boîte mail, uniquement en secours). Des clauses contractuelles types s'appliquent aux transferts hors UE."
+        "Cloudflare (hébergement du site, envoi d'e-mails via Cloudflare Email Service, Workers AI pour Bern, stockage des conversations anonymes, Turnstile). Des clauses contractuelles types s'appliquent aux transferts hors UE."
       ]
     },
     {

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
  * Korte knooppuntketen van "u" naar "Gerben", in dezelfde stijl als de aanpaklijn: de lijn tekent zich
  * van links naar rechts, de knooppunten verschijnen als de lijn ze bereikt. Totaal ±600 ms.
  * Alleen transform en opacity; bij prefers-reduced-motion staat meteen de eindtoestand.
- * Decoratief (aria-hidden): de bevestigingstekst ernaast zegt hetzelfde.
+ * Het eindpunt ("Gerben") is oker (token accent): het resultaat. Decoratief (aria-hidden): de bevestigingstekst ernaast zegt hetzelfde.
  */
 const DRAW = [
   { line: [0, 200], node: [200, 100] }, // lijn 1: 0-200 ms, middenknoop: 200-300 ms
@@ -43,7 +43,7 @@ export default function NodeChain({ from, to }: { from: string; to: string }) {
       />
       <span className={line + (drawn ? 'scale-x-100' : 'scale-x-0')} style={{ left: 94, width: 54, ...timing(...DRAW[1].line) }} />
       <span
-        className={node + 'border-brand-deep bg-brand-light ' + (drawn ? 'scale-100 opacity-100' : 'scale-50 opacity-0')}
+        className={node + 'border-brand-deep bg-accent ' + (drawn ? 'scale-100 opacity-100' : 'scale-50 opacity-0')}
         style={{ left: 148, ...timing(...DRAW[1].node) }}
       />
       <span className="absolute left-0 top-full mt-1 whitespace-nowrap text-xs text-muted">{from}</span>

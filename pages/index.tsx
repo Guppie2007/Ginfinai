@@ -103,7 +103,7 @@ function WorkMedia({ image, title, frame }: { image: string; title: string; fram
       </svg>
       <div className="absolute inset-[9%_8%] flex flex-col overflow-hidden rounded-xl border border-[#D9D3F5] bg-white shadow-[0_8px_24px_rgba(19,14,40,0.08)]">
         <div aria-hidden="true" className="flex flex-none items-center gap-1.5 border-b border-[#D9D3F5] px-3 py-2">
-          <span className="h-2 w-2 rounded-full bg-[#D9D3F5]" />
+          <span className="h-2 w-2 rounded-full bg-accent" />
           <span className="h-2 w-2 rounded-full bg-[#D9D3F5]" />
           <span className="h-2 w-2 rounded-full bg-[#D9D3F5]" />
         </div>
@@ -456,7 +456,7 @@ export default function Home() {
                       aria-hidden="true"
                       className={
                         'absolute left-0 top-0 z-[1] box-border h-8 w-8 rounded-full border-[7px] nav:static ' +
-                        (last ? 'border-brand-deep bg-brand-light ' : 'border-brand bg-white ') +
+                        (last ? 'border-brand-deep bg-accent ' : 'border-brand bg-white ') +
                         (shown ? 'transition-[opacity,transform] duration-300 ease-out ' : '') +
                         (armed ? 'scale-50 opacity-0' : 'scale-100 opacity-100')
                       }
@@ -500,7 +500,7 @@ export default function Home() {
                       <li key={j.text} className="relative flex flex-col gap-2 pl-8">
                         <span
                           aria-hidden="true"
-                          className="absolute left-0 top-[0.35em] box-border h-[14px] w-[14px] rounded-full border-[3px] border-brand-accent bg-ink"
+                          className="absolute left-0 top-[0.35em] box-border h-[14px] w-[14px] rounded-full border-[3px] border-accent bg-ink"
                         />
                         <span className="text-base leading-relaxed text-ondark">{j.text}</span>
                         {asArray<string>(j.tags).length > 0 && (

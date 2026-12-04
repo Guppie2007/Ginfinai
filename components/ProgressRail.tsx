@@ -381,7 +381,13 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
                 borderColor: on ? (last ? '#3F31B8' : '#5B4BD6') : '#B9B1E0',
                 background: on && last ? '#C9C0FF' : '#FFFFFF',
               }}
-            />
+            >
+              {/* "U bent hier": okeren kern (±40% van de knoop) in het knooppunt waar de lijnvulling nu is; alleen opacity, 150 ms */}
+              <span
+                className="absolute left-1/2 top-1/2 h-[9px] w-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent transition-opacity duration-150 motion-reduce:transition-none"
+                style={{ opacity: i === rail.lit - 1 ? 1 : 0 }}
+              />
+            </span>
           )
         })}
       </div>

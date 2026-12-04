@@ -20,7 +20,7 @@ binding = "AI"
 # daarna het id hieronder invullen.
 [[kv_namespaces]]
 binding = "BERN_LOGS"
-id = "VERVANG_DOOR_KV_ID"
+id = "2bf5755458cb4b3ab9275bafc49b5163"
 
 # Rate limit per IP (20 berichten per 10 min): een Durable Object met SQLite-opslag (gratis plan).
 [[durable_objects.bindings]]

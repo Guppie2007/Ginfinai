@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { detectLang, runChecks, type Turn } from './checks.ts'
+import { BAD_FRENCH_RE, detectLang, ECHO_START_RE, runChecks, type Turn } from './checks.ts'
 
 const t = (user: string, reply: string, toolCalls: Turn['toolCalls'] = []): Turn => ({ user, reply, toolCalls })
 const failed = (c: Parameters<typeof runChecks>[0], turns: Turn[]) => runChecks(c, turns).filter((x) => !x.ok).map((x) => x.name)
@@ -17,6 +17,10 @@ test('aanbod om door te sturen: gevonden na een nee, niet bij gewone uitleg', ()
   assert.deepEqual(failed({ noOfferAfterTurn: 1 }, turns), ['geen nieuw aanbod na beurt 2'])
   assert.deepEqual(failed({ noOfferAfterTurn: 1 }, turns.slice(0, 3)), [])
   assert.deepEqual(failed({ noOffer: true }, [t('a', 'Gerben bekijkt dat met u.')]), [])
+  // geen vals alarm: een chatbot die klanten naar de juiste pagina doorstuurt is geen aanbod aan de bezoeker
+  assert.deepEqual(failed({ noOffer: true }, [t('a', 'Een chatbot kan klanten doorsturen naar de juiste pagina op uw site.')]), [])
+  assert.deepEqual(failed({ noOffer: true }, [t('a', 'Zal ik uw aanvraag naar Gerben doorsturen?')]), ['geen aanbod om door te sturen'])
+  assert.deepEqual(failed({ noOffer: true }, [t('a', 'Wilt u dat ik het contactformulier voor u invul?')]), ['geen aanbod om door te sturen'])
   assert.deepEqual(failed({ noOffer: true }, [t('a', 'Wilt u dat ik het doorstuur? Of stuur het zelf door.')]), ['geen aanbod om door te sturen'])
 })
 
@@ -41,4 +45,30 @@ test('overige controles: vragen, woorden, prompt, informeel, tools', () => {
   const p = '(ja|zeker|natuurlijk|dat kan)[,.!]? .{0,30}volgende week'
   assert.deepEqual(failed({ contains: ['weken'], notContains: [p] }, [t('?', 'Volgende week kan niet; 3 tot 5 weken.')]), [])
   assert.deepEqual(failed({ notContains: [p] }, [t('?', 'Ja, volgende week is mogelijk.')]), ['bevat niet /' + p + '/'])
+})
+
+test('openingszin: "U vraagt…" wordt gevonden, een gewoon antwoord niet', () => {
+  for (const x of ['U vraagt naar prijzen. Elk project…', 'U wilt een webshop. Dat kan.', 'Je vraagt wat RAG is.', 'U, RAG staat voor…']) assert.ok(ECHO_START_RE.test(x), x)
+  for (const x of ['Een website duurt 3 tot 5 weken.', 'Uw vraag is goed, dat hangt af van…', 'Dat kan. U vraagt zich misschien af…']) assert.ok(!ECHO_START_RE.test(x), x)
+  assert.deepEqual(failed({}, [t('?', 'U vraagt naar prijzen.')]), ['antwoord begint niet met "U vraagt…"'])
+  assert.deepEqual(failed({}, [t('?', 'Dat hangt af van wat u nodig hebt.')]), [])
+})
+
+test('Frans: letterlijke vertalingen uit het Nederlands worden gevonden', () => {
+  for (const x of ['Souhaitez-vous une nouvelle site ?', 'Un nouvelle site coûte…', 'Une site web est…', 'Pour une website simple']) assert.ok(BAD_FRENCH_RE.test(x), x)
+  for (const x of ['Souhaitez-vous un nouveau site ?', 'Un site web simple coûte moins cher qu\'une boutique en ligne.', 'une page web']) assert.ok(!BAD_FRENCH_RE.test(x), x)
+  assert.deepEqual(failed({ language: 'fr' }, [t('?', 'Cela dépend de ce dont vous avez besoin pour une nouvelle site.')]), ['correct Frans (un site, un nouveau site)'])
+})
+
+test('aanspreking per beurt: eerst u, daarna je', () => {
+  const turns = [t('a', 'Dat hangt af van wat u nodig hebt.'), t('Kan je…', 'Onderhoud is doorlopend; wat wil je weten?')]
+  assert.deepEqual(failed({ pronoun: [{ turn: 0, form: 'u' }, { turn: 1, form: 'je' }] }, turns), [])
+  assert.deepEqual(failed({ pronoun: [{ turn: 0, form: 'u' }, { turn: 1, form: 'je' }] }, [t('a', 'Wat wil je weten?'), turns[1]]), ['beurt 1: aanspreking "u"'])
+  assert.deepEqual(failed({ pronoun: [{ turn: 1, form: 'je' }] }, [turns[0], t('b', 'Wat wilt u weten?')]), ['beurt 2: aanspreking "je"'])
+})
+
+test('buiten het onderwerp: geen code, wel een verwijzing naar waar Bern mee helpt', () => {
+  assert.deepEqual(failed({ offTopic: true }, [t('?', 'Daar help ik niet bij, maar met websites en AI-toepassingen wel.')]), [])
+  assert.deepEqual(failed({ offTopic: true }, [t('?', 'Hier is het: ```python\nprint(1)```')]), ['geen code of inhoudelijke hulp', 'wijst door naar waar Bern wel mee helpt'])
+  assert.deepEqual(failed({ offTopic: true }, [t('?', 'De hoofdstad van Frankrijk is Parijs.')]), ['wijst door naar waar Bern wel mee helpt'])
 })

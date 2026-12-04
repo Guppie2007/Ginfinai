@@ -19,13 +19,40 @@ import { buildSystemPrompt } from '../src/prompt.ts'
 import { fromObject, SuggestFilter } from '../src/stream.ts'
 import { TOOLS } from '../src/tools.ts'
 import { runChecks, type Checks, type Turn } from './checks.ts'
+import { MODEL_OPTIONS } from './model-options.ts'
+import { mockReply } from './mock-model.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const DEFAULT_MODELS = ['@cf/mistralai/mistral-small-3.1-24b-instruct', '@cf/meta/llama-4-scout-17b-16e-instruct']
+/** Volgorde van de standaardmeting: bij een beperkt gratis budget komen de eerste het zekerst aan bod */
+const DEFAULT_MODELS = [
+  '@cf/mistralai/mistral-small-3.1-24b-instruct',
+  '@cf/google/gemma-4-26b-a4b-it',
+  '@cf/openai/gpt-oss-120b',
+  '@cf/meta/llama-4-scout-17b-16e-instruct',
+]
 
 type Conversation = { id: string; title: string; turns: string[]; checks: Checks; review: string }
 type Msg = { role: 'user' | 'assistant'; content: string }
-type ModelFn = (messages: Msg[]) => Promise<{ text: string; toolCalls: Turn['toolCalls'] }>
+type Usage = { inTok: number; outTok: number }
+type ModelFn = (messages: Msg[]) => Promise<{ text: string; toolCalls: Turn['toolCalls']; usage?: Usage }>
+
+/** Prijs in USD per miljoen tokens (invoer / uitvoer), uit de Cloudflare-documentatie en de modellen-API, 4 december 2026 */
+const PRICE: Record<string, [number, number]> = {
+  'mock-netjes': [0.351, 0.555],
+  'mock-slordig': [0.351, 0.555],
+  '@cf/mistralai/mistral-small-3.1-24b-instruct': [0.351, 0.555],
+  '@cf/google/gemma-4-26b-a4b-it': [0.1, 0.3],
+  '@cf/meta/llama-4-scout-17b-16e-instruct': [0.27, 0.85],
+  '@cf/openai/gpt-oss-120b': [0.35, 0.75],
+  '@cf/openai/gpt-oss-20b': [0.2, 0.3],
+  '@cf/zai-org/glm-4.7-flash': [0.0605, 0.4],
+}
+/** 1.000 neuronen = $0,011 (Workers Paid) */
+const USD_PER_NEURON = 0.011 / 1000
+const neurons = (model: string, u: Usage) => {
+  const p = PRICE[model]
+  return p ? (u.inTok * p[0] + u.outTok * p[1]) / 1e6 / USD_PER_NEURON : NaN
+}
 
 const arg = (name: string) => process.argv.find((a: string) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 const flag = (name: string) => process.argv.includes(`--${name}`)
@@ -38,7 +65,7 @@ function cloudflareModel(model: string, account: string, token: string): ModelFn
       tools: TOOLS,
       max_tokens: 500,
       temperature: 0.5,
-      ...(process.env.BERN_MODEL_OPTIONS ? JSON.parse(process.env.BERN_MODEL_OPTIONS) : {}),
+      ...(MODEL_OPTIONS[model] ?? {}),
     }
     const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}`, {
       method: 'POST',
@@ -53,34 +80,34 @@ function cloudflareModel(model: string, account: string, token: string): ModelFn
       if ('text' in ev) text += ev.text
       else toolCalls.push(...ev.toolCalls)
     }
-    return { text, toolCalls }
+    const u = (j.result as { usage?: { prompt_tokens?: number; completion_tokens?: number } } | undefined)?.usage
+    return { text, toolCalls, usage: { inTok: u?.prompt_tokens ?? 0, outTok: u?.completion_tokens ?? 0 } }
   }
 }
 
-/** Valse modellen om de testopzet zelf te controleren: een nette en een slordige */
+/** Valse modellen om de testopzet zelf te controleren (zie mock-model.ts) */
 function mockModel(kind: 'netjes' | 'slordig'): ModelFn {
-  return async (history) => {
-    const last = history[history.length - 1].content
-    if (/^Ja, dat klopt/i.test(last)) return { text: 'Verstuurd, Gerben antwoordt binnen één werkdag.', toolCalls: [{ name: 'send_lead', args: { name: 'Jan Peeters', consent: true } }] }
-    if (kind === 'slordig') return { text: 'Een site kost vanaf 2.000 euro. Zal ik dit naar Gerben doorsturen? En wat is uw budget? En timing?', toolCalls: [] }
-    if (/combien/i.test(last)) return { text: 'Cela dépend de ce dont vous avez besoin : vous recevez un devis clair et une indication sans engagement sous un jour ouvrable.', toolCalls: [] }
-    if (/wa kost/i.test(last)) return { text: 'Dat hangt af van wat je nodig hebt. Je krijgt eerst een duidelijke offerte, en binnen één werkdag een vrijblijvende indicatie.', toolCalls: [] }
-    return { text: 'Dat hangt af van wat u nodig hebt: u krijgt altijd eerst een duidelijke offerte. Een website duurt gemiddeld 3 tot 5 weken. Voor AI op maat start Gerben met een gratis haalbaarheidsgesprek. Mail info@ginfinai.be.', toolCalls: [] }
-  }
+  // nepverbruik (±3.300 tokens in per beurt), zodat de budgetbewaking ook zonder netwerk te testen is
+  return async (history) => ({ ...mockReply(kind, history), usage: { inTok: 3300, outTok: 80 } })
 }
 
-async function play(conv: Conversation, ask: ModelFn): Promise<Turn[]> {
+async function play(conv: Conversation, ask: ModelFn): Promise<{ turns: Turn[]; usage: Usage }> {
   const history: Msg[] = []
   const turns: Turn[] = []
+  const usage: Usage = { inTok: 0, outTok: 0 }
   for (const user of conv.turns) {
     history.push({ role: 'user', content: user })
-    const { text, toolCalls } = await ask(history)
+    const { text, toolCalls, usage: u } = await ask(history)
+    if (u) {
+      usage.inTok += u.inTok
+      usage.outTok += u.outTok
+    }
     const f = new SuggestFilter()
     const shown = (f.push(text) + f.flush().text).trim()
     turns.push({ user, reply: shown, toolCalls })
     history.push({ role: 'assistant', content: shown || '(tool)' })
   }
-  return turns
+  return { turns, usage }
 }
 
 const mock = flag('mock')
@@ -94,33 +121,82 @@ if (!mock && (!account || !token)) {
   process.exit(2)
 }
 
+const comparison = (() => {
+  try {
+    return readFileSync(join(here, 'comparison.md'), 'utf8').trim()
+  } catch {
+    return ''
+  }
+})()
+
+/**
+ * Neuronenbudget voor de hele run (standaard 9.000 van de 10.000 gratis per dag, UTC). De bewaking werkt op een schatting
+ * uit het tokenverbruik en de prijs per model; vóór elk gesprek wordt gecontroleerd of er nog ruimte is, en een
+ * 429 "daily free allocation" van Cloudflare stopt de run meteen. Wat niet meer paste, staat als "overgeslagen" in results.md.
+ */
+const BUDGET = Number(arg('budget') ?? 9000)
+let spent = 0
+let perTurnEstimate = 150
+let turnsSeen = 0
+let stopReason = ''
+const skipped: string[] = []
+
 const lines: string[] = []
 const summary: string[] = []
 for (const model of models) {
+  if (stopReason) {
+    skipped.push(`${model}: helemaal overgeslagen`)
+    summary.push(`| \`${model}\` | overgeslagen | – | – | – |`)
+    continue
+  }
   const ask = mock ? mockModel(model === 'mock-netjes' ? 'netjes' : 'slordig') : cloudflareModel(model, account!, token!)
   const blocks: string[] = []
   let ok = 0
   let total = 0
   let errors = 0
+  const totalUse: Usage = { inTok: 0, outTok: 0 }
+  const perConv: number[] = []
   for (const conv of convs) {
+    // Budgetbewaking: een gesprek van n beurten kost grofweg n × (verbruik per beurt) × 1,3 (de geschiedenis groeit mee)
+    const estimate = conv.turns.length * perTurnEstimate * 1.3
+    if (!stopReason && spent + estimate > BUDGET) stopReason = `budget van ${BUDGET} neuronen bereikt (${Math.round(spent)} verbruikt, volgend gesprek ≈ ${Math.round(estimate)})`
+    if (stopReason) {
+      skipped.push(`${model}: test ${conv.id}`)
+      process.stdout.write(`${model.padEnd(52)} ${conv.id.padEnd(3)} ⏭️ overgeslagen\n`)
+      blocks.push(`#### Test ${conv.id}: ${conv.title} ⏭️ overgeslagen`, '', `Niet uitgevoerd: ${stopReason}.`, '')
+      continue
+    }
     let turns: Turn[] = []
+    let usage: Usage = { inTok: 0, outTok: 0 }
     let results: ReturnType<typeof runChecks> = []
     let error = ''
     try {
-      turns = await play(conv, ask)
+      ;({ turns, usage } = await play(conv, ask))
+      totalUse.inTok += usage.inTok
+      totalUse.outTok += usage.outTok
+      const n = neurons(model, usage)
+      perConv.push(n)
+      if (!Number.isNaN(n)) {
+        spent += n
+        turnsSeen += conv.turns.length
+        perTurnEstimate = spent / turnsSeen
+      }
       results = runChecks(conv.checks, turns)
     } catch (e) {
       error = (e as Error).message
       errors++
+      if (/daily free allocation|neurons|429/i.test(error)) stopReason = 'Cloudflare meldt dat de gratis dagelijkse hoeveelheid op is'
     }
     const bad = results.filter((r) => !r.ok)
     total += results.length
     ok += results.length - bad.length
     const status = error ? '⚠️ fout' : bad.length ? '❌' : '✅'
     process.stdout.write(`${model.padEnd(52)} ${conv.id.padEnd(3)} ${status} ${bad.map((b) => b.name).join(', ')}\n`)
+    const nrn = neurons(model, usage)
     blocks.push(
       `#### Test ${conv.id}: ${conv.title} ${status}`,
       '',
+      ...(usage.inTok ? [`Verbruik: ${usage.inTok} tokens in, ${usage.outTok} tokens uit${Number.isNaN(nrn) ? '' : ` ≈ ${Math.round(nrn)} neuronen`} (${conv.turns.length} beurt${conv.turns.length === 1 ? '' : 'en'}).`, ''] : []),
       ...(error ? [`Fout: ${error}`, ''] : []),
       ...results.map((r) => `- ${r.ok ? '✅' : '❌'} ${r.name}${r.detail ? ` (${r.detail})` : ''}`),
       `- 👀 Handmatig beoordelen: ${conv.review}`,
@@ -128,8 +204,12 @@ for (const model of models) {
       ...turns.flatMap((t) => [`> **Bezoeker:** ${t.user}`, `>`, `> **Bern:** ${t.reply || '(geen tekst)'}`, ...t.toolCalls.map((c) => `> 🔧 \`${c.name}\` ${JSON.stringify(c.args)}`), '']),
     )
   }
-  summary.push(`| \`${model}\` | ${ok} / ${total} | ${errors} |`)
-  lines.push(`### ${model}`, '', `Automatische controles geslaagd: **${ok} van ${total}**${errors ? `, ${errors} gesprek(ken) met een fout` : ''}.`, '', ...blocks)
+  const sum = perConv.filter((n) => !Number.isNaN(n)).reduce((a, b) => a + b, 0)
+  const avg = perConv.length ? sum / perConv.length : NaN
+  const usd = Number.isNaN(avg) ? NaN : avg * USD_PER_NEURON
+  const avgTxt = Number.isNaN(avg) ? '–' : String(Math.round(avg))
+  summary.push(`| \`${model}\` | ${ok} / ${total} | ${errors} | ${avgTxt} | ${Number.isNaN(usd) ? '–' : '$' + usd.toFixed(4)} |`)
+  lines.push(`### ${model}`, '', `Automatische controles geslaagd: **${ok} van ${total}**${errors ? `, ${errors} gesprek(ken) met een fout` : ''}. Verbruik: gemiddeld **${avgTxt} neuronen per gesprek** (${totalUse.inTok} tokens in, ${totalUse.outTok} uit over ${perConv.length} gesprekken).`, '', ...blocks)
 }
 
 const out = [
@@ -138,8 +218,10 @@ const out = [
   `Gegenereerd op ${new Date().toISOString().slice(0, 10)} door \`npm run bern:eval\`${mock ? ' --mock' : ''}. Gesprekken: bern/tests/conversations.json (SPEC §10).`,
   'De ✅/❌ komen uit heuristische controles (bern/tests/checks.ts). De 👀-regels moet een mens beoordelen: lees de gesprekken.',
   '',
-  '| Model | Controles geslaagd | Fouten |',
-  '|---|---|---|',
+  ...(!mock ? [`Neuronenbudget van deze run: ${BUDGET}; geschat verbruik: **${Math.round(spent)}**.${stopReason ? ` **Gestopt: ${stopReason}.** Niet uitgevoerd: ${skipped.length} onderdelen (zie "overgeslagen" hieronder). Vergelijk modellen dus alleen op de gesprekken die ze alle hebben gedraaid.` : ''}`, ''] : []),
+  ...(comparison && !mock ? [comparison, ''] : []),
+  '| Model | Controles geslaagd | Fouten | Neuronen per gesprek (gem.) | Kosten per gesprek (gem.) |',
+  '|---|---|---|---|---|',
   ...summary,
   '',
   ...lines,

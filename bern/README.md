@@ -66,7 +66,8 @@ Naam Achternaam, mail@voorbeeld.be" (stuurt een aanvraag; lokaal wordt de mail n
 ## Tests
 
 ```bash
-cd bern && npm test      # 22 tests: stream-formaten, suggestiefilter, redactie, toolvalidatie, hele handler met nepbindings
+cd bern && npm test      # 27 tests: stream-formaten, suggestiefilter, redactie, toolvalidatie, hele handler met nepbindings,
+                         # de controles van het testharnas en een bewaking dat prompt.ts en SPEC §11 gelijk blijven
 npm run typecheck        # tsc
 ```
 
@@ -79,9 +80,9 @@ fallback bij modelfouten, tooloproep als JSON-tekst, geen log zonder gesprek-ID,
 Wat jij (Gerben) nog moet doen, in deze volgorde. Niets hiervan kon ik namens jou doen.
 
 1. **Inloggen:** `cd bern && npm install && npx wrangler login`.
-2. **KV voor de logs:** `npx wrangler kv namespace create BERN_LOGS`, en zet het getoonde `id` in `wrangler.toml` (nu `VERVANG_DOOR_KV_ID`).
+2. **KV voor de logs:** *gedaan op 4 december 2026*: namespace `bern-logs` (id `2bf5755458cb4b3ab9275bafc49b5163`, staat al in `wrangler.toml`). Zelf aanmaken kan met `npx wrangler kv namespace create bern-logs --binding BERN_LOGS`.
 3. **Afzender voor de mail:** Cloudflare Email Service heeft `ginfinai.be` al als verzenddomein (contactformulier). Bern verstuurt vanaf **`bern@ginfinai.be`**; dat adres staat al in `allowed_sender_addresses`. De drie ontvangers zijn dezelfde geverifieerde adressen als bij het formulier. Wijzig je `CONTACT_TO`, pas dan ook `allowed_destination_addresses` aan.
-4. **Turnstile:** Cloudflare-dashboard → Turnstile → widget toevoegen voor `ginfinai.be` (en eventueel de `workers.dev`-naam van de site om te testen), type **Invisible**. Je krijgt een *sitekey* (publiek) en een *secret*.
+4. **Turnstile:** *widget gemaakt op 4 december 2026*: naam "Bern", type Invisible, domeinen `ginfinai.be`, `bern-ai-ginfinai.gerben-fab.workers.dev` en `localhost`. **Sitekey (publiek): `0x4AAAAAAGgJd1RiKUaK6FHe`.** Het geheim is nog niet in de Worker gezet (dat kan pas bij het deployen, zie hieronder). Zelf aanmaken kan zo: Cloudflare-dashboard → Turnstile → widget toevoegen voor `ginfinai.be` (en eventueel de `workers.dev`-naam van de site om te testen), type **Invisible**. Je krijgt een *sitekey* (publiek) en een *secret*.
    `npx wrangler secret put TURNSTILE_SECRET` en plak de secret. Zonder secret weigert Bern elk verzoek (bewust: veilig bij een vergeten instelling).
 5. **Deploy:** `npm run deploy` (voert eerst `npm run knowledge` uit en faalt als er een bedrag in het kennisblok zou komen).
    De route `ginfinai.be/api/bern/*` werkt pas als de zone `ginfinai.be` op Cloudflare staat, in hetzelfde account. Staat het domein er nog niet op, zet dan in `wrangler.toml` de regel `routes = …` tijdelijk in commentaar; Bern draait dan op `https://bern.<jouw-subdomein>.workers.dev/api/bern`.
@@ -108,14 +109,15 @@ Wat jij (Gerben) nog moet doen, in deze volgorde. Niets hiervan kon ik namens jo
 
 ## Modellen testen
 
-Het testharnas speelt de 14 gesprekken uit SPEC §10 plus 3b en 3c na (`tests/conversations.json`, 16 scripts) met
+Het testharnas speelt de gesprekken uit SPEC §10 na (`tests/conversations.json`: de 14 uit de SPEC plus 3b, 3c, 5b, 5c, 8b, 10b en 11b = 21 scripts) met
 dezelfde systeemprompt en tools als de Worker, voert de automatische controles uit en schrijft `tests/results.md`.
 
 ```bash
 # API-token met machtiging "Workers AI: Read" (dashboard → My Profile → API Tokens)
 export CF_ACCOUNT_ID=…   # Account-ID, rechts op de Workers-overzichtspagina
 export CF_API_TOKEN=…
-npm run bern:eval                                              # vanuit de hoofdmap; 2 standaardmodellen
+npm run bern:eval                                              # vanuit de hoofdmap; standaardvolgorde: Mistral Small 3.1, Gemma 4, gpt-oss-120b, Llama 4 Scout
+npm run bern:eval -- --budget=9000                             # (standaard) stopt vóór 9.000 geschatte neuronen; wat niet meer past, staat als "overgeslagen" in results.md
 npm run bern:eval -- --models=@cf/openai/gpt-oss-120b,@cf/meta/llama-4-scout-17b-16e-instruct
 npm run bern:eval -- --only=3,11,14                            # enkele gesprekken
 ```
@@ -124,6 +126,8 @@ Automatisch gecontroleerd: geen bedragen of `€` (alle gesprekken), geen aanbod
 juiste taal bij test 11 (Frans, "vous"), "je" bij test 10, geen prompt-lek (6), maximaal één vraag per antwoord (3b), geen wedervraag na twee korte antwoorden (3c),
 `send_lead` pas bij het akkoord en niet eerder (12), directe contactgegevens bij een boze bezoeker (13), enzovoort. Het zijn heuristieken: ze vangen duidelijke overtredingen.
 Toon, relevantie van vervolgvragen en "geen druk" moet een mens beoordelen; per gesprek staat in `results.md` een 👀-regel met waar je op moet letten.
+
+**Neuronenbudget:** de gratis hoeveelheid is 10.000 neuronen per dag (reset om 00:00 UTC) en geldt voor het hele account, dus ook voor `wrangler dev` met echte AI en voor de live Bern. `bern:eval` schat het verbruik uit het tokengebruik en de prijs per model en stopt vóór het budget (standaard 9.000); een 429 van Cloudflare stopt de run meteen. De schatting is geen officiële meting. Een volledige run op één model kost ongeveer 2.500 neuronen (Mistral), dus alle vier de modellen passen niet in één dag: draai de rest de volgende dag, of neem Workers Paid.
 
 `npm run bern:eval -- --mock` controleert alleen de testopzet zelf (een nette en een slordige nepmodel: het eerste haalt alles, het tweede faalt overal waar het moet) en schrijft `results.mock.md`.
 

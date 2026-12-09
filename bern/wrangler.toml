@@ -43,6 +43,10 @@ allowed_destination_addresses = ["gerben.ceuppens@skynet.be", "gerben@ginfinai.b
 # en geeft dan lege antwoorden: BERN_MODEL_OPTIONS zet dat uit en hoort bij dit model. Bij een ander model dit aanpassen of weglaten.
 BERN_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 BERN_MODEL_OPTIONS = '{"chat_template_kwargs":{"enable_thinking":false}}'
+# Reservemodel: één keer geprobeerd als het hoofdmodel faalt of niets teruggeeft vóór het eerste woord (storing, model uit de catalogus gehaald,
+# leeg antwoord). Helpt NIET als het gratis dagbudget op is: dat is gedeeld over alle modellen, dan valt de chat terug op de vaste vragen.
+# Mistral: ander merk dan Gemma, geen denkmodus, sterkste Frans; kost ±3× meer per beurt maar komt alleen aan bod bij een storing.
+BERN_FALLBACK_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"
 # Kostenplafond: maximaal zoveel beurten (berichten van bezoekers) per 24 uur voor de héle Worker, daarboven schakelt de chat over
 # op de vaste vragen. Met Gemma kost een beurt ±35 neuronen: 500 beurten ≈ 17.500 neuronen ≈ $0,19 per dag (≈ $0,08 na de 10.000 gratis).
 DAILY_MAX_TURNS = "500"

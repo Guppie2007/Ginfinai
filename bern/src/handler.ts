@@ -149,12 +149,21 @@ export async function handle(req: Request, env: Env, ctx: { waitUntil(p: Promise
   })
 }
 
-function modelInputs(env: Env, messages: Msg[]) {
+/** Standaardmodel als BERN_MODEL ontbreekt */
+const DEFAULT_MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct'
+
+/**
+ * Fouten die voor elk model gelden (het gratis dagbudget van het account is op, of een limiet is bereikt): een tweede model
+ * proberen heeft dan geen zin, want het budget is gedeeld over alle modellen van het account.
+ */
+export const SHARED_FAILURE = /daily free allocation|used up|neurons|quota|rate limit|too many requests|\b429\b/i
+
+function modelInputs(env: Env, messages: Msg[], optionsJson?: string) {
   let extra: Record<string, unknown> = {}
   try {
-    if (env.BERN_MODEL_OPTIONS) extra = JSON.parse(env.BERN_MODEL_OPTIONS)
+    if (optionsJson) extra = JSON.parse(optionsJson)
   } catch {
-    console.error('bern: BERN_MODEL_OPTIONS is geen geldige JSON, genegeerd')
+    console.error('bern: modelopties zijn geen geldige JSON, genegeerd')
   }
   return {
     messages: [{ role: 'system', content: buildSystemPrompt(KNOWLEDGE) }, ...messages],
@@ -166,11 +175,23 @@ function modelInputs(env: Env, messages: Msg[]) {
   }
 }
 
+/**
+ * Het hoofdmodel, en eventueel een reservemodel (BERN_FALLBACK_MODEL met eigen BERN_FALLBACK_MODEL_OPTIONS). Het reservemodel
+ * komt alleen aan bod als het hoofdmodel faalt of niets teruggeeft vóór er één woord naar de bezoeker is gestuurd.
+ */
+export function modelChain(env: Env): { model: string; options?: string }[] {
+  const main = { model: env.BERN_MODEL || DEFAULT_MODEL, options: env.BERN_MODEL_OPTIONS }
+  const reserve = env.BERN_FALLBACK_MODEL?.trim()
+  return reserve && reserve !== main.model ? [main, { model: reserve, options: env.BERN_FALLBACK_MODEL_OPTIONS }] : [main]
+}
+
 async function converse(env: Env, ctx: { waitUntil(p: Promise<unknown>): void }, ip: string, messages: Msg[], convId: string | null, knownNames: string[], send: (o: Out) => Promise<void>) {
-  const model = env.BERN_MODEL ?? '@cf/mistralai/mistral-small-3.1-24b-instruct'
-  const filter = new SuggestFilter()
-  const calls: ToolCall[] = []
+  const chain = modelChain(env)
+  let used = chain[0].model
+  let filter = new SuggestFilter()
+  let calls: ToolCall[] = []
   let reply = ''
+  let suggestions: string[] = []
   let started = false
   let holdJson = false
   let jsonBuf = ''
@@ -190,28 +211,57 @@ async function converse(env: Env, ctx: { waitUntil(p: Promise<unknown>): void },
     else await emit(filter.push(text))
   }
 
-  try {
-    const out = await env.AI.run(model, modelInputs(env, messages))
-    const events: AsyncIterable<ModelEvent> | Iterable<ModelEvent> = out instanceof ReadableStream ? readModel(out) : fromObject(out)
-    for await (const ev of events) {
-      if ('toolCalls' in ev) calls.push(...ev.toolCalls)
-      else await onText(ev.text)
+  for (let i = 0; i < chain.length; i++) {
+    const { model, options } = chain[i]
+    used = model
+    // Elke poging begint schoon: er is (nog) niets naar de bezoeker gestuurd, anders was de vorige poging al klaar
+    filter = new SuggestFilter()
+    calls = []
+    reply = ''
+    suggestions = []
+    started = false
+    holdJson = false
+    jsonBuf = ''
+    let failure = ''
+
+    try {
+      const out = await env.AI.run(model, modelInputs(env, messages, options))
+      const events: AsyncIterable<ModelEvent> | Iterable<ModelEvent> = out instanceof ReadableStream ? readModel(out) : fromObject(out)
+      for await (const ev of events) {
+        if ('toolCalls' in ev) calls.push(...ev.toolCalls)
+        else await onText(ev.text)
+      }
+      if (holdJson) {
+        const call = textToolCall(jsonBuf)
+        if (call) calls.push(call)
+        else await emit(filter.push(jsonBuf))
+      }
+      const rest = filter.flush()
+      await emit(rest.text)
+      suggestions = rest.suggestions
+    } catch (e) {
+      failure = (e as Error)?.message ?? String(e)
+      console.error('bern: model', model, failure)
     }
-  } catch (e) {
-    console.error('bern: model', model, (e as Error).message)
-    // Nog niets getoond: de browser schakelt over op de vaste vragen. Anders het gesprek netjes afbreken.
-    await send({ t: reply ? 'error' : 'fallback' })
-    return
+
+    // Er is al tekst getoond: niet opnieuw beginnen met een ander model, het gesprek netjes afbreken
+    if (failure && reply) {
+      await send({ t: 'error' })
+      return
+    }
+    // Fout of leeg antwoord zonder dat de bezoeker iets zag: het reservemodel proberen, behalve bij een fout die voor elk model geldt
+    if (failure || (!reply.trim() && calls.length === 0)) {
+      if (i < chain.length - 1 && !SHARED_FAILURE.test(failure)) {
+        console.error('bern: reservemodel', chain[i + 1].model, 'na', failure ? 'fout' : 'leeg antwoord', 'bij', model)
+        continue
+      }
+      await send({ t: 'fallback' })
+      return
+    }
+    break
   }
 
-  if (holdJson) {
-    const call = textToolCall(jsonBuf)
-    if (call) calls.push(call)
-    else await emit(filter.push(jsonBuf))
-  }
-  const rest = filter.flush()
-  await emit(rest.text)
-  if (rest.suggestions.length) await send({ t: 'suggest', items: rest.suggestions })
+  if (suggestions.length) await send({ t: 'suggest', items: suggestions })
 
   const visitorText = messages.filter((m) => m.role === 'user').map((m) => m.content).join('\n')
   let leadName = ''
@@ -248,7 +298,7 @@ async function converse(env: Env, ctx: { waitUntil(p: Promise<unknown>): void },
   }
   await send({ t: 'done' })
 
-  if (convId) ctx.waitUntil(logConversation(env, convId, messages, reply, leadName ? [...knownNames, leadName] : knownNames, leadSent))
+  if (convId) ctx.waitUntil(logConversation(env, convId, messages, reply, leadName ? [...knownNames, leadName] : knownNames, leadSent, used))
 }
 
 async function sendLead(env: Env, ip: string, l: LeadArgs): Promise<'sent' | 'rate_limited' | 'send_failed'> {
@@ -286,10 +336,10 @@ async function sendLead(env: Env, ip: string, l: LeadArgs): Promise<'sent' | 'ra
  * Anoniem gesprek bewaren (SPEC §8): geen IP, geen browser-ID, persoonsgegevens vervangen, 30 dagen TTL.
  * `convId` is een willekeurige sleutel die de browser per geopende chat maakt en nergens bewaart.
  */
-async function logConversation(env: Env, convId: string, messages: Msg[], reply: string, names: string[], lead: boolean) {
+async function logConversation(env: Env, convId: string, messages: Msg[], reply: string, names: string[], lead: boolean, model: string) {
   try {
     const turns = [...messages, { role: 'assistant' as const, content: reply }].map((m) => ({ r: m.role === 'user' ? 'u' : 'a', c: redact(m.content, names) }))
-    await env.BERN_LOGS.put(`c:${convId}`, JSON.stringify({ d: new Date().toISOString().slice(0, 10), lead, turns }), { expirationTtl: LIMITS.logTtlSeconds })
+    await env.BERN_LOGS.put(`c:${convId}`, JSON.stringify({ d: new Date().toISOString().slice(0, 10), lead, model, turns }), { expirationTtl: LIMITS.logTtlSeconds })
   } catch (e) {
     console.error('bern: log', (e as Error).message)
   }

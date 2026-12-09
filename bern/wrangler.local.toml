@@ -21,6 +21,7 @@ name = "EMAIL"
 
 [vars]
 BERN_MODEL = "nepmodel"
+BERN_FALLBACK_MODEL = "nepmodel-reserve"
 CONTACT_TO = "gerben@ginfinai.be"
 BERN_FROM = "Bern <bern@ginfinai.be>"
 ALLOWED_ORIGINS = "http://localhost:3000,https://ginfinai.be"

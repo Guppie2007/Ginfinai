@@ -4,6 +4,8 @@ Bern is een aparte Cloudflare Worker (`bern/`), los van de site. De site (map hi
 OpenNext-Worker. Gedrag, toon en grenzen van Bern staan in [`docs/bern/SPEC.md`](../docs/bern/SPEC.md) (v4); dit
 bestand beschrijft alleen hoe je de Worker bouwt, test en in productie zet.
 
+> **Status (9 december 2026, bijgewerkt):** prompt v4.2 (alleen `3c`) en een reservemodel zijn doorgevoerd; de meting hieronder is van vóór die wijziging.
+>
 > **Status (9 december 2026):** de Worker, de chat in de site, de tests en het testharnas zijn klaar. Gesprekken zijn gespeeld op
 > drie echte Workers AI-modellen en de streamparsers zijn tegen echte uitvoer gecontroleerd. **Nog niet gedaan:** de Worker is niet
 > gedeployed, Turnstile en echte mailverzending zijn niet end-to-end getest, de aanvraagroute (test 12) is voor geen model betrouwbaar gemeten
@@ -63,7 +65,7 @@ npm run dev:local        # Worker met nepmodel op http://localhost:8789/api/bern
 Start de site met `NEXT_PUBLIC_BERN_URL=http://localhost:8789/api/bern npm run dev` (of `build` + `start`). Het
 nepmodel streamt een vast antwoord. Trefwoorden: *formulier* (vult het formulier in), *doorsturen* met "ik ben
 Naam Achternaam, mail@voorbeeld.be" (stuurt een aanvraag; lokaal wordt de mail naar `bern/.wrangler/tmp/email/` geschreven),
-*stuk* (modelfout, dus de terugvaloptie).
+*stuk* (het hoofdmodel faalt en het reservemodel antwoordt), *allesstuk* (beide falen, dus de terugvaloptie).
 
 ## Tests
 
@@ -102,6 +104,9 @@ Wat jij (Gerben) nog moet doen, in deze volgorde. Niets hiervan kon ik namens jo
 | Naam | Soort | Betekenis |
 |---|---|---|
 | `BERN_MODEL` | var | Workers AI-model; nu `@cf/google/gemma-4-26b-a4b-it` (voorlopige keuze, zie "Resultaten"). Wisselen kan zonder code. |
+| `BERN_FALLBACK_MODEL` | var, optioneel | Reservemodel, nu `@cf/mistralai/mistral-small-3.1-24b-instruct`: één keer geprobeerd als `BERN_MODEL` faalt of niets teruggeeft vóór het eerste woord. Niet bij een fout die voor elk model geldt (dagbudget op, 429). Leeg of gelijk aan `BERN_MODEL` = uit. |
+| `BERN_FALLBACK_MODEL_OPTIONS` | var, optioneel | Modelopties (JSON) die bij het reservemodel horen (apart van die van het hoofdmodel; Mistral heeft er geen nodig). |
+| `DAILY_MAX_TURNS` | var | Kostenplafond voor de hele Worker per 24 uur (standaard 500). |
 | `BERN_MODEL_OPTIONS` | var, optioneel | JSON met extra modelparameters die bij het model horen. Gemma 4: `{"chat_template_kwargs":{"enable_thinking":false}}` (**verplicht**, anders lege antwoorden). gpt-oss: `{"reasoning":{"effort":"low"},"max_tokens":1200}`. Een test (`tests/config.test.ts`) controleert dat dit klopt met `tests/model-options.ts`. |
 | `CONTACT_TO` | var | Ontvangers, komma-gescheiden. |
 | `BERN_FROM` | var | `Bern <bern@ginfinai.be>`. |
@@ -210,9 +215,9 @@ Kort: **de gratis limiet verandert er niet door, de kwaliteit kan er beter van w
 - **Kosten:** een beurt kost met Gemma ±35 neuronen en met gpt-oss of Mistral ±110 tot ±120. Gebruik je het duurdere model alleen op de beurten die het nodig hebben (bijvoorbeeld 5% van de beurten), dan stijgt het gemiddelde van 35 naar ±40 per beurt: bijna gratis.
 - **Kwaliteit, waar het zou helpen:** (a) de samenvatting- en akkoordbeurt voor `send_lead` (gpt-oss deed dat het best), en (b) Frans (Mistral het vlotst). Een eenvoudige regel op de server volstaat (bv. "bevat het bericht een e-mailadres of telefoonnummer, of vroeg Bern net om akkoord"), geen tweede model dat het eerste controleert.
 - **Wat ik afraad:** een tweede model dat het antwoord van het eerste nakijkt (verdubbelt latentie en kosten, want de systeeminstructie van ±3.200 tokens gaat twee keer mee), of twee modellen laten stemmen. Dat lost de gemeten fouten niet op; die zijn promptproblemen.
-- **Wat wel zinvol is:** een **reservemodel bij storing** (`BERN_FALLBACK_MODEL`): faalt het hoofdmodel vóór het eerste woord (storing, model uit de catalogus gehaald), probeer één keer een ander. Dat beschermt tegen uitval, niet tegen het dagbudget (dat is gedeeld). Is nog niet gebouwd.
+- **Wat wel zinvol is, en gebouwd:** een **reservemodel bij storing** (`BERN_FALLBACK_MODEL`, nu Mistral). Faalt het hoofdmodel vóór het eerste woord (fout, model uit de catalogus gehaald) of geeft het niets terug (bv. Gemma met denkmodus aan), dan probeert de Worker één keer het reservemodel, met zijn eigen opties. Dat beschermt tegen uitval, niet tegen het dagbudget (dat is gedeeld): bij zo'n fout valt de chat meteen terug op de vaste vragen. Is er al tekst getoond, dan wisselt Bern niet meer van model maar breekt het gesprek netjes af. Een reservegesprek kost per beurt ongeveer 3× zo veel als bij Gemma. In de Worker-log staat welk model antwoordde (`model`), zodat je ziet hoe vaak het reservemodel nodig was.
 
-**Advies:** eerst één model, met de prompt die je goedkeurt. Pas als de herstelde test 12 bij Gemma faalt, schakel dan voor die beurten gpt-oss in. Zeg het als je dat of het reservemodel gebouwd wilt zien.
+**Advies:** één hoofdmodel met een reservemodel voor storingen. Pas als de herstelde test 12 bij Gemma faalt, schakel dan voor die beurten gpt-oss in; dat is nog niet gebouwd.
 
 ## Privacy en logging
 

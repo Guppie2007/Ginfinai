@@ -32,6 +32,10 @@ export interface Env {
   BERN_MODEL?: string
   /** Optioneel: JSON met extra modelparameters (bv. {"reasoning":{"effort":"low"}}) */
   BERN_MODEL_OPTIONS?: string
+  /** Reservemodel: wordt één keer geprobeerd als BERN_MODEL faalt of niets teruggeeft vóór het eerste woord */
+  BERN_FALLBACK_MODEL?: string
+  /** Modelopties (JSON) die bij het reservemodel horen */
+  BERN_FALLBACK_MODEL_OPTIONS?: string
   /** Kostenplafond: maximaal zoveel beurten per 24 uur voor de hele Worker (standaard 500) */
   DAILY_MAX_TURNS?: string
   CONTACT_TO?: string

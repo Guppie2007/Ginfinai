@@ -1,6 +1,9 @@
 # Promptvoorstel v4.2: stoppen met doorvragen (3c) en AI-uitleg met vaste slotzin (8b)
 
-**Status: voorstel.** Er is niets doorgevoerd in `src/prompt.ts` of in SPEC §11. Pas na jouw akkoord gaat het erin.
+**Status (9 december 2026): deels doorgevoerd.**
+- ✅ **`3c` doorgevoerd** in `src/prompt.ts` en SPEC §11 (SPEC nu v4.2; §2 punt 4 en testrij 3c zijn meegenomen). Nog niet opnieuw gemeten op alle 21 gesprekken.
+- ❌ **`8b` afgewezen** door de eigenaar (de slotzin kan bij elke AI-uitleg als reclame voelen). De prompt houdt de oorspronkelijke regel; de gemeten tekortkoming bij 8b (geen model sluit af met "AI op maat") blijft dus bestaan en test 8b zal blijven falen.
+- ⏸ **Optionele onderdelen** (`3c-keuzevraag`, `fr-vous`, `je-schakelen`) niet doorgevoerd en niet gemeten.
 Het voorstel staat ook machineleesbaar in [`prompt-proposals/v4.2-doorvragen-en-ai-uitleg.json`](prompt-proposals/v4.2-doorvragen-en-ai-uitleg.json), zodat het testharnas het kan meten zonder de echte prompt te wijzigen.
 
 ## Wat er misging (meting van 9 december, `tests/results.md`)
@@ -73,7 +76,5 @@ node bern/tests/eval.ts --only=3c,8,8b --models=@cf/google/gemma-4-26b-a4b-it \
 ```
 `tests/proef-*.md` blijft buiten git; `results.md` wordt niet overschreven.
 
-## Overnemen (na akkoord)
-1. De `replace`-teksten uit het JSON-bestand in `src/prompt.ts` én in SPEC §11 zetten (een test, `tests/spec-sync.test.ts`, bewaakt dat die twee gelijk blijven).
-2. SPEC §10: test 3c en 8 aanpassen aan de nieuwe tekst.
-3. `npm test` in `bern/`, daarna de 21 gesprekken opnieuw meten.
+## Overnemen
+Gedaan voor `3c`. Elk onderdeel in het JSON-bestand heeft een `status` (`doorgevoerd` of `afgewezen`); een test controleert dat doorgevoerde tekst echt in `src/prompt.ts` staat en afgewezen tekst niet. Voor de optionele onderdelen: de `replace`-tekst in `src/prompt.ts` én SPEC §11 zetten (`tests/spec-sync.test.ts` bewaakt dat die twee gelijk blijven), de status op `doorgevoerd` zetten, en de 21 gesprekken opnieuw meten.

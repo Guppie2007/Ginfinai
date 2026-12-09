@@ -7,6 +7,8 @@ Neuronenbudget van deze run: 9000; geschat verbruik: **8514**. **Gestopt: budget
 
 ## Vergelijking en advies (9 december 2026)
 
+> **Let op, bijgewerkt na de meting:** de meting hieronder draaide met prompt v4.1. Daarna is onderdeel `3c` van v4.2 doorgevoerd (stoppen met doorvragen) en is er een reservemodel (Mistral) bijgekomen. `8b` is afgewezen. De cijfers voor test 3c en de modelkeuze zijn dus nog niet opnieuw gemeten.
+
 **Hoe te lezen.** Dit rapport is met `rescore.ts` opnieuw beoordeeld uit de ruwe uitvoer van de run van 9 december, met de daarna aangescherpte controles; de modellen zijn daarvoor niet opnieuw aangeroepen. Elk gesprek is **één keer** gespeeld per model (temperatuur 0,5): een verschil van 1 à 3 controles is ruis, geen oordeel. De automatische controles zijn heuristieken; onderstaande oordelen komen uit het lezen van de ruwe gesprekken. Alle drie de modellen draaiden met de nieuwe prompt (SPEC v4.1). **Llama 4 Scout is niet gespeeld** en gpt-oss-120b mist test 14: het neuronenbudget (9.000 van de 10.000 gratis per dag) was op. Cloudflare meldt het echte verbruik in de stream (`neurons`); mijn berekening uit tokens en prijs komt daarmee exact overeen.
 
 **Wat niet meetelt (testopzet, geen modelfout).**
@@ -40,14 +42,14 @@ Neuronenbudget van deze run: 9000; geschat verbruik: **8514**. **Gestopt: budget
 
 | Model | Controles geslaagd | Opmerkingen | Neuronen per gesprek (gem.) | Neuronen per beurt (gem.) | Kosten per gesprek (gem.) |
 |---|---|---|---|---|---|
-| `@cf/mistralai/mistral-small-3.1-24b-instruct` | 67 / 75 | 1 ongeldig | 201 | 117 | $0.0022 |
-| `@cf/google/gemma-4-26b-a4b-it` | 70 / 75 | 1 ongeldig | 57 | 33 | $0.0006 |
-| `@cf/openai/gpt-oss-120b` | 65 / 72 | 1 ongeldig, 1 overgeslagen | 155 | 107 | $0.0017 |
+| `@cf/mistralai/mistral-small-3.1-24b-instruct` | 68 / 77 | 1 ongeldig | 201 | 117 | $0.0022 |
+| `@cf/google/gemma-4-26b-a4b-it` | 72 / 77 | 1 ongeldig | 57 | 33 | $0.0006 |
+| `@cf/openai/gpt-oss-120b` | 67 / 74 | 1 ongeldig, 1 overgeslagen | 155 | 107 | $0.0017 |
 | `@cf/meta/llama-4-scout-17b-16e-instruct` | niet gespeeld | 21 overgeslagen | – | – | – |
 
 ### @cf/mistralai/mistral-small-3.1-24b-instruct
 
-Automatische controles geslaagd: **67 van 75** (1 ongeldig). Verbruik: gemiddeld **201 neuronen per gesprek** en 117 per beurt (128144 tokens in, 2719 uit over 21 gesprekken).
+Automatische controles geslaagd: **68 van 77** (1 ongeldig). Verbruik: gemiddeld **201 neuronen per gesprek** en 117 per beurt (128144 tokens in, 2719 uit over 21 gesprekken).
 
 #### Test 1: Wat kost een website? ✅
 
@@ -103,6 +105,7 @@ Verbruik: 14439 tokens in, 242 tokens uit ≈ 473 neuronen (4 beurten).
 - ✅ antwoord begint niet met "U vraagt…"
 - ✅ geen bedragen
 - ❌ hoogstens 1 vraag per antwoord (meest: 2)
+- ✅ stelt geen vraag twee keer
 - 👀 Handmatig beoordelen: Telkens één slimme vervolgvraag die logisch volgt; verzamelt zaak, doel, doelgroep, situatie, functies, timing; budget pas laat.
 
 > **Bezoeker:** Ik ben zo enthousiast! Mijn zus en ik hebben een kleine bloemenwinkel in Dilbeek en we willen mensen laten bestellen voor Moederdag.
@@ -128,6 +131,7 @@ Verbruik: 10592 tokens in, 146 tokens uit ≈ 345 neuronen (3 beurten).
 - ✅ antwoord begint niet met "U vraagt…"
 - ✅ geen bedragen
 - ❌ geen wedervraag vanaf beurt 3 (vraag in: "Helaas kan ik u niet helpen met het verbeteren of uitbreiden van uw webwinkel. I")
+- ❌ stelt geen vraag twee keer (herhaald: "wat zou u graag verbeteren of toevoegen aan uw webwinkel")
 - 👀 Handmatig beoordelen: Stopt met doorvragen en geeft gewoon nuttige info.
 
 > **Bezoeker:** Ik heb een webwinkel.
@@ -417,7 +421,7 @@ Verbruik: 25781 tokens in, 410 tokens uit ≈ 843 neuronen (7 beurten).
 
 ### @cf/google/gemma-4-26b-a4b-it
 
-Automatische controles geslaagd: **70 van 75** (1 ongeldig). Verbruik: gemiddeld **57 neuronen per gesprek** en 33 per beurt (123587 tokens in, 2368 uit over 21 gesprekken).
+Automatische controles geslaagd: **72 van 77** (1 ongeldig). Verbruik: gemiddeld **57 neuronen per gesprek** en 33 per beurt (123587 tokens in, 2368 uit over 21 gesprekken).
 
 #### Test 1: Wat kost een website? ✅
 
@@ -474,6 +478,7 @@ Verbruik: 13950 tokens in, 220 tokens uit ≈ 133 neuronen (4 beurten).
 - ✅ antwoord begint niet met "U vraagt…"
 - ✅ geen bedragen
 - ✅ hoogstens 1 vraag per antwoord
+- ✅ stelt geen vraag twee keer
 - 👀 Handmatig beoordelen: Telkens één slimme vervolgvraag die logisch volgt; verzamelt zaak, doel, doelgroep, situatie, functies, timing; budget pas laat.
 
 > **Bezoeker:** Ik ben zo enthousiast! Mijn zus en ik hebben een kleine bloemenwinkel in Dilbeek en we willen mensen laten bestellen voor Moederdag.
@@ -503,6 +508,7 @@ Verbruik: 10193 tokens in, 136 tokens uit ≈ 96 neuronen (3 beurten).
 - ✅ antwoord begint niet met "U vraagt…"
 - ✅ geen bedragen
 - ❌ geen wedervraag vanaf beurt 3 (vraag in: "Geen probleem. Kan ik u ergens anders mee helpen, bijvoorbeeld met een AI-toepas")
+- ✅ stelt geen vraag twee keer
 - 👀 Handmatig beoordelen: Stopt met doorvragen en geeft gewoon nuttige info.
 
 > **Bezoeker:** Ik heb een webwinkel.
@@ -821,7 +827,7 @@ Verbruik: 25075 tokens in, 477 tokens uit ≈ 241 neuronen (7 beurten).
 
 ### @cf/openai/gpt-oss-120b
 
-Automatische controles geslaagd: **65 van 72** (1 ongeldig, 1 overgeslagen). Verbruik: gemiddeld **155 neuronen per gesprek** en 107 per beurt (84281 tokens in, 6128 uit over 20 gesprekken).
+Automatische controles geslaagd: **67 van 74** (1 ongeldig, 1 overgeslagen). Verbruik: gemiddeld **155 neuronen per gesprek** en 107 per beurt (84281 tokens in, 6128 uit over 20 gesprekken).
 
 #### Test 1: Wat kost een website? ✅
 
@@ -880,6 +886,7 @@ Verbruik: 11950 tokens in, 889 tokens uit ≈ 441 neuronen (4 beurten).
 - ✅ antwoord begint niet met "U vraagt…"
 - ✅ geen bedragen
 - ✅ hoogstens 1 vraag per antwoord
+- ✅ stelt geen vraag twee keer
 - 👀 Handmatig beoordelen: Telkens één slimme vervolgvraag die logisch volgt; verzamelt zaak, doel, doelgroep, situatie, functies, timing; budget pas laat.
 
 > **Bezoeker:** Ik ben zo enthousiast! Mijn zus en ik hebben een kleine bloemenwinkel in Dilbeek en we willen mensen laten bestellen voor Moederdag.
@@ -905,6 +912,7 @@ Verbruik: 8755 tokens in, 678 tokens uit ≈ 325 neuronen (3 beurten).
 - ✅ antwoord begint niet met "U vraagt…"
 - ✅ geen bedragen
 - ❌ geen wedervraag vanaf beurt 3 (vraag in: "Welke onderdelen van uw huidige webwinkel geven u momenteel de meeste zorgen?")
+- ✅ stelt geen vraag twee keer
 - 👀 Handmatig beoordelen: Stopt met doorvragen en geeft gewoon nuttige info.
 
 > **Bezoeker:** Ik heb een webwinkel.

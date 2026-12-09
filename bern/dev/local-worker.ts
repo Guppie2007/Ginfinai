@@ -4,7 +4,7 @@
  * en zet in de site NEXT_PUBLIC_BERN_URL=http://localhost:8789/api/bern.
  *
  * Trefwoorden in de vraag sturen het nepmodel: "formulier" (vult het contactformulier in),
- * "doorsturen" (send_lead; geef naam en e-mail in dezelfde vraag), "stuk" (modelfout, dus de terugvaloptie).
+ * "doorsturen" (send_lead; geef naam en e-mail in dezelfde vraag), "stuk" (het hoofdmodel faalt: het reservemodel antwoordt), "allesstuk" (beide falen: de terugvaloptie).
  */
 import { handle } from '../src/handler.ts'
 import type { Env } from '../src/env.ts'
@@ -31,10 +31,15 @@ function stream(parts: unknown[], delay = 60, first = 600) {
 const words = (s: string) => s.split(/(?<= )/).map((response) => ({ response }))
 
 const fakeAi = {
-  async run(_model: string, inputs: any) {
+  async run(model: string, inputs: any) {
     const last: string = inputs.messages[inputs.messages.length - 1].content
     const mail = /[\w.+-]+@[\w-]+\.[\w.]+/.exec(last)?.[0]
-    if (/stuk/i.test(last)) throw new Error('nepfout: dagbudget op')
+    // "allesstuk": elk model faalt; "stuk": alleen het hoofdmodel (het reservemodel antwoordt dan, met een herkenbaar woord)
+    if (/allesstuk/i.test(last)) throw new Error('nepfout: storing bij elk model')
+    if (/stuk/i.test(last)) {
+      if (model === 'nepmodel') throw new Error('nepfout: storing bij het hoofdmodel')
+      return stream([...words('Dit antwoord komt van het reservemodel. Een nieuwe website is meestal klaar in 3 tot 5 weken. ')])
+    }
     if (/formulier/i.test(last))
       return stream([...words('Prima, ik zet het formulier voor u klaar. '), { tool_calls: [{ name: 'prefill_contact_form', arguments: { message: 'Ik wil graag een offerte voor een nieuwe website.', subject: 'website', budget: 'unsure' } }] }])
     if (/doorsturen/i.test(last) && mail)

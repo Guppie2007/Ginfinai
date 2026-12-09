@@ -10,7 +10,8 @@
  */
 import { readFileSync } from 'node:fs'
 
-export type ProposalItem = { id: string; find: string; replace: string; optional?: boolean }
+/** status: 'doorgevoerd' = staat al in src/prompt.ts, 'afgewezen' = niet doorvoeren; zonder status = nog open */
+export type ProposalItem = { id: string; find: string; replace: string; optional?: boolean; status?: 'doorgevoerd' | 'afgewezen'; reden?: string; note?: string }
 export type Proposal = { name: string; status?: string; items: ProposalItem[] }
 
 export function loadProposal(path: string): Proposal {
@@ -21,6 +22,8 @@ export function applyProposal(prompt: string, proposal: Proposal, includeOptiona
   let out = prompt
   const applied: string[] = []
   for (const item of proposal.items) {
+    // Reeds doorgevoerde onderdelen staan al in de prompt; afgewezen onderdelen worden nooit toegepast; optionele alleen op verzoek
+    if (item.status === 'doorgevoerd' || item.status === 'afgewezen') continue
     if (item.optional && !includeOptional) continue
     if (!out.includes(item.find)) throw new Error(`voorstel "${item.id}": de tekst die vervangen moet worden staat niet (meer) in de prompt`)
     out = out.replace(item.find, () => item.replace)

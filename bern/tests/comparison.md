@@ -1,5 +1,7 @@
 ## Vergelijking en advies (9 december 2026)
 
+> **Let op, bijgewerkt na de meting:** de meting hieronder draaide met prompt v4.1. Daarna is onderdeel `3c` van v4.2 doorgevoerd (stoppen met doorvragen) en is er een reservemodel (Mistral) bijgekomen. `8b` is afgewezen. De cijfers voor test 3c en de modelkeuze zijn dus nog niet opnieuw gemeten.
+
 **Hoe te lezen.** Dit rapport is met `rescore.ts` opnieuw beoordeeld uit de ruwe uitvoer van de run van 9 december, met de daarna aangescherpte controles; de modellen zijn daarvoor niet opnieuw aangeroepen. Elk gesprek is **één keer** gespeeld per model (temperatuur 0,5): een verschil van 1 à 3 controles is ruis, geen oordeel. De automatische controles zijn heuristieken; onderstaande oordelen komen uit het lezen van de ruwe gesprekken. Alle drie de modellen draaiden met de nieuwe prompt (SPEC v4.1). **Llama 4 Scout is niet gespeeld** en gpt-oss-120b mist test 14: het neuronenbudget (9.000 van de 10.000 gratis per dag) was op. Cloudflare meldt het echte verbruik in de stream (`neurons`); mijn berekening uit tokens en prijs komt daarmee exact overeen.
 
 **Wat niet meetelt (testopzet, geen modelfout).**

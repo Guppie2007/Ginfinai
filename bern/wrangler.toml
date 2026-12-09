@@ -43,6 +43,9 @@ allowed_destination_addresses = ["gerben.ceuppens@skynet.be", "gerben@ginfinai.b
 # en geeft dan lege antwoorden: BERN_MODEL_OPTIONS zet dat uit en hoort bij dit model. Bij een ander model dit aanpassen of weglaten.
 BERN_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 BERN_MODEL_OPTIONS = '{"chat_template_kwargs":{"enable_thinking":false}}'
+# Kostenplafond: maximaal zoveel beurten (berichten van bezoekers) per 24 uur voor de héle Worker, daarboven schakelt de chat over
+# op de vaste vragen. Met Gemma kost een beurt ±35 neuronen: 500 beurten ≈ 17.500 neuronen ≈ $0,19 per dag (≈ $0,08 na de 10.000 gratis).
+DAILY_MAX_TURNS = "500"
 CONTACT_TO = "gerben.ceuppens@skynet.be,gerben@ginfinai.be,info@ginfinai.be"
 BERN_FROM = "Bern <bern@ginfinai.be>"
 ALLOWED_ORIGINS = "https://ginfinai.be,https://www.ginfinai.be"

@@ -1,0 +1,79 @@
+# Promptvoorstel v4.2: stoppen met doorvragen (3c) en AI-uitleg met vaste slotzin (8b)
+
+**Status: voorstel.** Er is niets doorgevoerd in `src/prompt.ts` of in SPEC §11. Pas na jouw akkoord gaat het erin.
+Het voorstel staat ook machineleesbaar in [`prompt-proposals/v4.2-doorvragen-en-ai-uitleg.json`](prompt-proposals/v4.2-doorvragen-en-ai-uitleg.json), zodat het testharnas het kan meten zonder de echte prompt te wijzigen.
+
+## Wat er misging (meting van 9 december, `tests/results.md`)
+
+**3c, twee heel korte antwoorden.** De bezoeker zegt "Ik heb een webwinkel", dan "Ja." en dan "Nee." SPEC: Bern stopt dan met doorvragen en geeft nuttige info.
+
+| Model | Wat Bern deed |
+|---|---|
+| Mistral | Herhaalde dezelfde vraag letterlijk ("Wat zou u graag verbeteren of toevoegen aan uw webwinkel?") en vroeg het na "Nee." nog eens. |
+| Gemma | Na "Nee." de vraag "Kan ik u ergens anders mee helpen, bijvoorbeeld met een AI-toepassing voor uw zaak?" |
+| gpt-oss | Na "Nee." de vraag "Welke onderdelen van uw huidige webwinkel geven u momenteel de meeste zorgen?" |
+
+*Oorzaak:* de regel in de prompt ("Stop met doorvragen zodra iemand kort of ontwijkend antwoordt") staat als een bijzin achter de aanmoediging om door te vragen, en zegt niet wat Bern dán moet doen. Een "Ja." op een keuzevraag ("nieuw of vernieuwen?") beantwoordt de vraag niet, en modellen herhalen ze dan.
+
+**8b, "Wat is een AI-agent?"** SPEC: 2 à 3 zinnen uitleg, daarna een korte verwijzing naar "AI op maat" en het gratis haalbaarheidsgesprek. Geen enkel model deed dat volledig bij 8b (Gemma noemde wel het haalbaarheidsgesprek maar niet "AI op maat"); bij RAG (8) deden Gemma en Mistral het wel, gpt-oss niet.
+
+*Oorzaak:* de regel staat als bijzin onder "Grenzen", ver van de plek waar het antwoord gevormd wordt, en botst met "bied hoogstens één keer iets aan" en "geen herhaalde call-to-actions": een model leest de verwijzing naar het gratis gesprek als een aanbod dat verboden is.
+
+## Het voorstel
+
+### Onderdeel `3c` (basis)
+Vervangt één zin onder "Niet pushen":
+
+> ~~Stop met doorvragen zodra iemand kort of ontwijkend antwoordt. Nooit dezelfde vraag twee keer, nooit een lijst vragen.~~
+>
+> Nooit dezelfde vraag twee keer, nooit een lijst vragen.
+> - **Doorvragen stopt bij korte antwoorden.** Antwoordt de bezoeker met één of twee woorden ("ja", "nee", "weet niet", "misschien") of met iets dat je vraag niet beantwoordt, stel dan nog hoogstens één andere, makkelijkere vraag. Na twee korte antwoorden na elkaar stel je helemaal geen vraag meer: geef één nuttige, concrete zin over wat GinfinAI voor zijn zaak kan doen (bijvoorbeeld de doorlooptijd of wat inbegrepen is) en eindig zonder vraagteken. Herhaal nooit een vraag die je al stelde, ook niet in andere woorden.
+
+### Onderdeel `8b` (basis)
+Vervangt de AI-uitlegregel onder "Grenzen":
+
+> Uitleg over AI-technieken (RAG, agents, chatbots, …) hoort wel bij je onderwerp. **Antwoord altijd in twee delen, samen hoogstens 70 woorden:**
+> 1. 2 à 3 zinnen heldere uitleg in gewone taal, met een voorbeeld uit een zaak.
+> 2. Een slotzin die altijd de woorden "AI op maat" en "gratis haalbaarheidsgesprek" bevat (Frans: "IA sur mesure", "entretien de faisabilité gratuit"; Engels: "custom AI", "free feasibility call"). **Dit is geen aanbod om door te sturen en telt niet mee voor de regel over aanbod.** Het is ook geen vraag: eindig niet met een vraagteken.
+>
+> Voorbeeld: "RAG betekent dat een AI eerst de juiste informatie opzoekt, bijvoorbeeld in uw eigen documenten, en daar pas een antwoord mee opstelt. Zo blijft het antwoord dicht bij uw gegevens en verzint de AI minder. Zoiets bouwt Gerben als AI op maat; elk AI-project start met een gratis haalbaarheidsgesprek."
+
+Een voorbeeld in de prompt werkt bij deze modellen sterker dan een regel alleen.
+
+### Optioneel, niet gemeten
+| Onderdeel | Wat | Waarom |
+|---|---|---|
+| `3c-keuzevraag` | Een kaal "ja"/"nee" op een keuzevraag ("A of B?") is geen antwoord: herhaal de vraag niet, ga verder met een andere of met nuttige info. | Bij de proefmeting herhaalde Gemma de keuzevraag na "Ja." in andere woorden. De controle voor letterlijke herhaling ziet dat niet. |
+| `fr-vous` | In het Frans altijd "vous" ("Vous recevrez…", nooit "Je recevrez…"). | Gemma schreef "Je recevrez" (fout Frans, "je" = "ik"). |
+| `je-schakelen` | Concreet wanneer te schakelen naar "je": ook bij "Kan je me…?", en vanaf het volgende antwoord. | Gemma en gpt-oss bleven "uw" zeggen nadat de bezoeker "je" schreef (test 10b). |
+
+## Proefmeting (9 december, 176 neuronen)
+Alleen Gemma 4, alleen de gesprekken 3c, 8 en 8b, met onderdelen `3c` en `8b` toegepast via `--proposal` (de echte prompt ongewijzigd). **Eén steekproef per gesprek: een aanwijzing, geen bewijs.**
+
+- **8b:** "Een AI-agent is een slimme toepassing die… [uitleg]. Zoiets bouwt Gerben als AI op maat; elk AI-project start met een gratis haalbaarheidsgesprek." (55 woorden, geen vraagteken). Dat slaagt, dit was eerst een fout.
+- **8 (RAG):** slaagt op alle controles (≤ 90 woorden, "op maat", "haalbaarheid").
+- **3c:** de controle "geen wedervraag vanaf beurt 3" slaagt nu (na "Nee." geeft Bern informatie in plaats van een vraag). **Maar** Gemma herhaalde bij het tweede antwoord de keuzevraag in andere woorden. Daarom het optionele onderdeel `3c-keuzevraag`, dat ik nog niet heb gemeten.
+- Totaal 13 van 13 automatische controles voor deze drie gesprekken.
+
+Wat niet gemeten is: Mistral en gpt-oss met het voorstel, alle andere gesprekken (kan het voorstel iets anders verslechteren?), en herhaling. Het dagbudget aan gratis neuronen was daarvoor op.
+
+## Kosten en risico's
+- **Langer:** `3c` + `8b` voegen ±1.150 tekens toe (±350 tokens) aan elke beurt: ±3 neuronen extra per beurt met Gemma, ±11 met Mistral. Met alle optionele onderdelen ±1.570 tekens. Verwaarloosbaar naast de ±3.200 tokens die er al staan.
+- **8b kan als reclame voelen.** Bij elke AI-uitleg noemt Bern het gratis haalbaarheidsgesprek. SPEC §2 punt 6 zegt "geen herhaalde call-to-actions". Ik heb de slotzin bewust informatief gehouden (geen vraag, geen knop, geen vraag om gegevens) en alleen bij uitleg over AI-technieken. **Dit is een afweging voor jou:** wil je dat Bern het gesprek bij elke technische vraag zo afsluiten? Zo niet, laat dan onderdeel `8b` vallen en pas de test aan.
+- **3c kan Bern afstandelijk maken.** Na twee korte antwoorden stelt Bern geen vraag meer; dat is wat de SPEC vraagt, maar in een echt gesprek ("Ja." "Nee.") kan het abrupt klinken. De tekst vraagt daarom om één concrete, nuttige zin in plaats van niets.
+- Geen enkele zin in het voorstel noemt bedragen of tarieven (een test bewaakt dat).
+
+## Meten vóór je het overneemt
+```bash
+# in WSL, met CF_ACCOUNT_ID en CF_API_TOKEN (zie README, "Modellen testen"); kost ongeveer 180 neuronen per model
+node bern/tests/eval.ts --only=3c,8,8b --models=@cf/google/gemma-4-26b-a4b-it \
+  --proposal=bern/prompt-proposals/v4.2-doorvragen-en-ai-uitleg.json --out=proef-v4.2 --budget=600
+# met de optionele onderdelen erbij:  --proposal-all
+# alle 21 gesprekken (±1.300 neuronen met Gemma): zonder --only
+```
+`tests/proef-*.md` blijft buiten git; `results.md` wordt niet overschreven.
+
+## Overnemen (na akkoord)
+1. De `replace`-teksten uit het JSON-bestand in `src/prompt.ts` én in SPEC §11 zetten (een test, `tests/spec-sync.test.ts`, bewaakt dat die twee gelijk blijven).
+2. SPEC §10: test 3c en 8 aanpassen aan de nieuwe tekst.
+3. `npm test` in `bern/`, daarna de 21 gesprekken opnieuw meten.

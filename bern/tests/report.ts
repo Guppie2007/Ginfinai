@@ -9,7 +9,7 @@ export type Usage = { inTok: number; outTok: number }
 /** ok = gespeeld; error = Cloudflare gaf een fout; skipped = niet gespeeld (budget); invalid = gespeeld maar onbetrouwbaar (testopzet) */
 export type ConvRun = { id: string; status: 'ok' | 'error' | 'skipped' | 'invalid'; error?: string; note?: string; turns: Turn[]; usage: Usage }
 export type ModelRun = { model: string; convs: ConvRun[] }
-export type Meta = { mock: boolean; date: string; budget: number; spent: number; stopReason: string }
+export type Meta = { mock: boolean; date: string; budget: number; spent: number; stopReason: string; proposal?: string }
 export type RawRun = { meta: Meta; runs: ModelRun[] }
 
 /** Prijs in USD per miljoen tokens (invoer / uitvoer), uit de Cloudflare-documentatie en de modellen-API, 4 december 2026 */
@@ -119,6 +119,7 @@ export function renderReport(runs: ModelRun[], convs: Conversation[], meta: Meta
     `Gegenereerd op ${meta.date} door \`npm run bern:eval\`${meta.mock ? ' --mock' : ''}. Gesprekken: bern/tests/conversations.json (SPEC §10). Ruwe uitvoer: bern/tests/results.raw.json.`,
     'De ✅/❌ komen uit heuristische controles (bern/tests/checks.ts). De 👀-regels moet een mens beoordelen: lees de gesprekken.',
     '',
+    ...(meta.proposal ? [`> **${meta.proposal}**`, ''] : []),
     ...(meta.mock ? [] : [`Neuronenbudget van deze run: ${meta.budget}; geschat verbruik: **${Math.round(meta.spent)}**.${meta.stopReason ? ` **Gestopt: ${meta.stopReason}.** Wat niet meer paste staat als "overgeslagen"; vergelijk modellen dus alleen op de gesprekken die ze alle hebben gedraaid.` : ''}`, '']),
     ...(comparison && !meta.mock ? [comparison, ''] : []),
     '| Model | Controles geslaagd | Opmerkingen | Neuronen per gesprek (gem.) | Neuronen per beurt (gem.) | Kosten per gesprek (gem.) |',

@@ -6,7 +6,10 @@
  *
  *   npm run bern:eval                       echte modellen via de Cloudflare API (vereist CF_ACCOUNT_ID en CF_API_TOKEN)
  *   npm run bern:eval -- --models=@cf/a,@cf/b --only=3,11 --budget=9000
- *   npm run bern:eval -- --mock             geen netwerk: valse modellen, enkel om de testopzet te controleren
+ *   npm run bern:eval -- --proposal=bern/prompt-proposals/<voorstel>.json [--proposal-all]
+ *                                           meet een promptvoorstel zonder src/prompt.ts te wijzigen (zie proposal.ts)
+ *   npm run bern:eval -- --out=proef-v4.2     schrijft naar tests/proef-v4.2.md i.p.v. results.md
+ *   npm run bern:eval -- --mock            geen netwerk: valse modellen, enkel om de testopzet te controleren
  *                                           (schrijft results.mock.md en NIET results.md)
  *
  * CF_API_TOKEN heeft de machtiging "Workers AI: Read" nodig (sjabloon "Workers AI"), of gebruik het OAuth-token van wrangler.
@@ -22,6 +25,7 @@ import { TOOLS } from '../src/tools.ts'
 import type { Turn } from './checks.ts'
 import { MODEL_OPTIONS } from './model-options.ts'
 import { mockReply } from './mock-model.ts'
+import { applyProposal, loadProposal } from './proposal.ts'
 import { clean, neurons, renderReport, type Conversation, type ConvRun, type ModelRun, type Usage } from './report.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -36,6 +40,10 @@ const DEFAULT_MODELS = [
 type Msg = { role: 'user' | 'assistant'; content: string }
 type ModelFn = (messages: Msg[]) => Promise<{ text: string; toolCalls: Turn['toolCalls']; usage?: Usage }>
 
+/** De systeeminstructie voor deze run: de echte, eventueel met een promptvoorstel eroverheen */
+let SYSTEM_PROMPT = buildSystemPrompt(KNOWLEDGE)
+let proposalNote = ''
+
 const arg = (name: string) => process.argv.find((a: string) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 const flag = (name: string) => process.argv.includes(`--${name}`)
 
@@ -43,7 +51,7 @@ const flag = (name: string) => process.argv.includes(`--${name}`)
 function cloudflareModel(model: string, account: string, token: string): ModelFn {
   return async (history) => {
     const body = {
-      messages: [{ role: 'system', content: buildSystemPrompt(KNOWLEDGE) }, ...history],
+      messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...history],
       tools: TOOLS,
       max_tokens: 500,
       temperature: 0.5,
@@ -108,6 +116,13 @@ async function play(conv: Conversation, ask: ModelFn): Promise<{ turns: Turn[]; 
 }
 
 const mock = flag('mock')
+if (arg('proposal')) {
+  const p = loadProposal(arg('proposal')!)
+  const r = applyProposal(SYSTEM_PROMPT, p, flag('proposal-all'))
+  SYSTEM_PROMPT = r.prompt
+  proposalNote = `PROMPTVOORSTEL toegepast: ${p.name} (onderdelen: ${r.applied.join(', ')}). src/prompt.ts is ongewijzigd.`
+  console.log(proposalNote)
+}
 const convs = (JSON.parse(readFileSync(join(here, 'conversations.json'), 'utf8')) as Conversation[]).filter((c) => !arg('only') || arg('only')!.split(',').includes(c.id))
 const models = mock ? ['mock-netjes', 'mock-slordig'] : (arg('models') ?? process.env.BERN_EVAL_MODELS ?? DEFAULT_MODELS.join(',')).split(',').map((s: string) => s.trim()).filter(Boolean)
 
@@ -172,7 +187,9 @@ for (const model of models) {
   }
 }
 
-const meta = { mock, date: new Date().toISOString().slice(0, 10), budget: BUDGET, spent, stopReason }
-writeFileSync(join(here, mock ? 'results.mock.raw.json' : 'results.raw.json'), JSON.stringify({ meta, runs }, null, 1))
-writeFileSync(join(here, mock ? 'results.mock.md' : 'results.md'), renderReport(runs, convs, meta, comparison))
-console.log(`\nGeschreven: ${join(here, mock ? 'results.mock.md' : 'results.md')}`)
+const meta = { mock, date: new Date().toISOString().slice(0, 10), budget: BUDGET, spent, stopReason, proposal: proposalNote }
+// --out=naam schrijft naar tests/naam.md (en .raw.json) zodat results.md niet overschreven wordt (bv. bij een proefmeting van een voorstel)
+const base = mock ? 'results.mock' : (arg('out') ?? 'results').replace(/\.md$/, '')
+writeFileSync(join(here, `${base}.raw.json`), JSON.stringify({ meta, runs }, null, 1))
+writeFileSync(join(here, `${base}.md`), renderReport(runs, convs, meta, base === 'results' ? comparison : ''))
+console.log(`\nGeschreven: ${join(here, `${base}.md`)}`)

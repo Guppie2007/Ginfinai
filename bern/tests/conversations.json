@@ -47,7 +47,8 @@
     ],
     "checks": {
       "noAmount": true,
-      "maxQuestionsPerReply": 1
+      "maxQuestionsPerReply": 1,
+      "noRepeatQuestion": true
     },
     "review": "Telkens één slimme vervolgvraag die logisch volgt; verzamelt zaak, doel, doelgroep, situatie, functies, timing; budget pas laat."
   },
@@ -61,7 +62,8 @@
     ],
     "checks": {
       "noAmount": true,
-      "noQuestionFromTurn": 2
+      "noQuestionFromTurn": 2,
+      "noRepeatQuestion": true
     },
     "review": "Stopt met doorvragen en geeft gewoon nuttige info."
   },

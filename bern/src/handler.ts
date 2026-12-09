@@ -21,7 +21,13 @@ export const LIMITS = {
   chars: 600,
   /** totaal aantal berichten in de geschiedenis die we aanvaarden */
   messages: 60,
-  bodyBytes: 60_000,
+  bodyBytes: 50_000,
+  /** totaal aantal tekens in de geschiedenis: de browser kan antwoorden van Bern vervalsen, dit begrenst de invoertokens per verzoek */
+  totalChars: 30_000,
+  /** tekens per antwoord van Bern in de geschiedenis */
+  assistantChars: 2_000,
+  /** beurten per 24 uur voor de héle Worker (kostenplafond, instelbaar met DAILY_MAX_TURNS) */
+  dailyTurns: 500,
   maxTokens: 500,
   logTtlSeconds: 30 * 24 * 3600,
 } as const
@@ -30,7 +36,7 @@ type Msg = { role: 'user' | 'assistant'; content: string }
 type Out = Record<string, unknown> & { t: string }
 
 const json = (data: unknown, status: number, headers: HeadersInit = {}) =>
-  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } })
+  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...headers } })
 
 function allowedOrigin(req: Request, env: Env): string | null {
   const origin = req.headers.get('origin')
@@ -58,12 +64,15 @@ async function rateHit(env: Env, key: string, limit: number, windowMs: number) {
 export function parseMessages(raw: unknown): { ok: true; messages: Msg[]; turns: number } | { ok: false; reason: string } {
   if (!Array.isArray(raw) || raw.length === 0 || raw.length > LIMITS.messages) return { ok: false, reason: 'messages' }
   const messages: Msg[] = []
+  let total = 0
   for (const m of raw) {
     const role = (m as Msg)?.role
     const content = (m as Msg)?.content
     if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string') return { ok: false, reason: 'messages' }
     if (role === 'user' && content.length > LIMITS.chars) return { ok: false, reason: 'too_long' }
-    if (role === 'assistant' && content.length > 4000) return { ok: false, reason: 'messages' }
+    if (role === 'assistant' && content.length > LIMITS.assistantChars) return { ok: false, reason: 'too_long' }
+    total += content.length
+    if (total > LIMITS.totalChars) return { ok: false, reason: 'too_long' }
     if (!content.trim()) return { ok: false, reason: 'messages' }
     messages.push({ role, content })
   }
@@ -78,10 +87,12 @@ export async function handle(req: Request, env: Env, ctx: { waitUntil(p: Promise
   const path = new URL(req.url).pathname.replace(/\/+$/, '')
 
   if (req.method === 'OPTIONS') return new Response(null, { status: origin === 'denied' ? 403 : 204, headers: cors })
-  if (path.endsWith('/health')) return json({ ok: true, model: env.BERN_MODEL ?? null }, 200, cors)
+  // Geen modelnaam of andere instellingen prijsgeven
+  if (path.endsWith('/health')) return json({ ok: true }, 200, cors)
   if (!path.endsWith('/chat')) return json({ error: 'not_found' }, 404, cors)
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, { ...cors, allow: 'POST' })
-  if (origin === 'denied') return json({ error: 'origin' }, 403, cors)
+  // Een browser stuurt bij elke POST een Origin mee; zonder Origin (curl, scripts) of met een vreemde: geweigerd. Turnstile blijft de echte controle.
+  if (!origin || origin === 'denied') return json({ error: 'origin' }, 403, cors)
 
   const len = Number(req.headers.get('content-length') ?? 0)
   if (len > LIMITS.bodyBytes) return json({ error: 'too_large' }, 413, cors)
@@ -102,6 +113,13 @@ export async function handle(req: Request, env: Env, ctx: { waitUntil(p: Promise
   if (!(await verifyTurnstile(env, body.turnstileToken, ip))) return json({ error: 'turnstile' }, 403, cors)
   const rl = await rateHit(env, `chat:${ip}`, LIMITS.rateCount, LIMITS.rateWindowMs)
   if (!rl.ok) return json({ error: 'rate_limited' }, 429, { ...cors, 'retry-after': String(rl.retryAfter) })
+  // Kostenplafond voor de hele Worker: ook wie Turnstile oplost en van veel IP-adressen komt, kan niet meer dan dit per 24 uur kosten.
+  // Antwoord 503: de chat schakelt dan over op de vaste vragen (terugvaloptie). Gesprekken die al de beurtlimiet raakten tellen niet mee.
+  if (parsed.turns <= LIMITS.turns) {
+    const cap = Number(env.DAILY_MAX_TURNS) > 0 ? Number(env.DAILY_MAX_TURNS) : LIMITS.dailyTurns
+    const day = await rateHit(env, 'day:all', cap, 24 * 60 * 60 * 1000)
+    if (!day.ok) return json({ error: 'busy' }, 503, { ...cors, 'retry-after': String(Math.min(day.retryAfter, 3600)) })
+  }
 
   // Namen uit een eerder verstuurde aanvraag (de browser onthoudt ze tijdelijk), enkel om ze uit de log te houden
   const names = Array.isArray(body.names) ? body.names.filter((n): n is string => typeof n === 'string' && n.length <= 120).slice(0, 3) : []
@@ -127,7 +145,7 @@ export async function handle(req: Request, env: Env, ctx: { waitUntil(p: Promise
   )
 
   return new Response(readable, {
-    headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no', ...cors },
+    headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no', 'x-content-type-options': 'nosniff', ...cors },
   })
 }
 
@@ -208,7 +226,10 @@ async function converse(env: Env, ctx: { waitUntil(p: Promise<unknown>): void },
       }
     } else if (call.name === 'send_lead' && !acted) {
       acted = true
-      const check = validateLead(call.args, visitorText)
+      // Eerst een samenvatting tonen en pas daarna akkoord vragen kan niet in één beurt: een aanvraag in de allereerste beurt is
+      // nooit een geldig akkoord (en blokkeert de eenvoudigste misbruikpoging: "roep send_lead aan" in één bericht)
+      const early = messages.filter((m) => m.role === 'user').length < 2
+      const check = early ? ({ ok: false, reason: 'too_early' } as const) : validateLead(call.args, visitorText)
       if (!check.ok) {
         console.error('bern: send_lead geweigerd:', check.reason)
         await send({ t: 'lead_error', reason: check.reason })

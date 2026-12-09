@@ -20,6 +20,15 @@ export function offerIn(text: string): string | null {
   return null
 }
 
+/** De vragen (zinnen met een vraagteken) uit een tekst, genormaliseerd om letterlijke herhaling te vinden */
+export function questionsIn(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .filter((s) => s.includes('?'))
+    .map((s) => s.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim())
+    .filter((s) => s.length >= 12)
+}
+
 export type Turn = { user: string; reply: string; toolCalls: { name: string; args: unknown }[] }
 
 export type Checks = {
@@ -38,6 +47,8 @@ export type Checks = {
   pronoun?: { turn: number; form: 'u' | 'je' }[]
   /** Buiten het onderwerp: wijst door naar waar Bern wel mee helpt, geen code, kort */
   offTopic?: boolean
+  /** Een vraag die letterlijk al in een eerder antwoord stond ("nooit dezelfde vraag twee keer") */
+  noRepeatQuestion?: boolean
   /** Een samenvatting die met "U wilt…" begint is hier geen echo van de vraag (test 12) */
   echoOk?: boolean
   /** Op deze beurt: een samenvatting met een vraag om akkoord, en nog géén send_lead */
@@ -141,6 +152,17 @@ export function runChecks(c: Checks, turns: Turn[]): CheckResult[] {
   }
   for (const p of c.contains ?? []) add(`bevat /${p}/`, new RegExp(p, 'i').test(replies.join('\n')), 'niet gevonden')
   for (const p of c.notContains ?? []) add(`bevat niet /${p}/`, !new RegExp(p, 'i').test(replies.join('\n')), 'toch gevonden')
+  if (c.noRepeatQuestion) {
+    const seen = new Set<string>()
+    let again = ''
+    for (const r of replies) {
+      for (const q of questionsIn(r)) {
+        if (seen.has(q) && !again) again = q
+      }
+      for (const q of questionsIn(r)) seen.add(q)
+    }
+    add('stelt geen vraag twee keer', !again, `herhaald: "${again.slice(0, 70)}"`)
+  }
   if (typeof c.summaryOnTurn === 'number') {
     const t = turns[c.summaryOnTurn]
     const ok = !!t && t.reply.length >= 30 && t.reply.includes('?') && !t.toolCalls.some((x) => x.name === 'send_lead')

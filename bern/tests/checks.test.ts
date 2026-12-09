@@ -103,3 +103,10 @@ test('tooloproep als JSON-tekst: ook met (tool)-marker of codeblok', async () =>
   assert.equal(textToolCall('Hallo daar'), null)
   assert.equal(textToolCall('{"name":"andere_tool","arguments":{}}'), null)
 })
+
+test('herhaalde vraag: letterlijk dezelfde vraag in een later antwoord wordt gevonden', () => {
+  const q = 'Wat zou u graag verbeteren of toevoegen aan uw webwinkel?'
+  assert.deepEqual(failed({ noRepeatQuestion: true }, [t('a', 'Ik kan u helpen. ' + q), t('Ja.', q)]), ['stelt geen vraag twee keer'])
+  assert.deepEqual(failed({ noRepeatQuestion: true }, [t('a', q), t('Ja.', 'Helaas heb ik meer info nodig, wat verkoopt u precies?')]), [])
+  assert.deepEqual(failed({ noRepeatQuestion: true }, [t('a', 'Hoe lang?'), t('b', 'Hoe lang?')]), [])
+})

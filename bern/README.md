@@ -17,9 +17,10 @@ bezoeker ── chat in de site (components/BernChat.tsx)
               │  POST /api/bern/chat  { messages, turnstileToken, convId }
               ▼
         Worker "bern"  (bern/src/handler.ts)
-          1. Origin, grootte en berichten controleren (≤ 25 beurten, ≤ 600 tekens, ≤ 60 berichten)
+          1. Origin (verplicht), grootte en berichten controleren (≤ 25 beurten, ≤ 600 tekens per bericht, ≤ 2.000 per antwoord van Bern, ≤ 30.000 in totaal)
           2. Turnstile server-side controleren          (geen geldig token: 403)
           3. Rate limit 20 berichten / 10 min per IP    (Durable Object, 429 + Retry-After)
+             Kostenplafond voor de hele Worker: 500 beurten / 24 uur (DAILY_MAX_TURNS, 503 -> de chat valt terug op de vaste vragen)
           4. Workers AI: env.AI.run(BERN_MODEL, { systeemprompt + kennisblok, tools, stream: true })
           5. Antwoord als SSE terug: delta · suggest · prefill · lead · lead_error · limit · error · fallback · done
           6. send_lead: valideren, mail via EMAIL-binding naar CONTACT_TO (max. 3 aanvragen / uur / IP)
@@ -175,6 +176,43 @@ Kort: **voorlopige keuze Gemma 4** (goedkoopste, geen regelovertreding). Voorlop
 | Mistral Small 3.1 | 117 | 201 | $0,0022 | ±50 |
 
 De testgesprekken zijn korter dan gemiddeld echt gebruik, en dit is een gemiddelde over één steekproef; reken bij echte bezoekers op de hogere kant en controleer in het Cloudflare-dashboard (Workers AI → Usage). Een gesprek van 8 beurten kost met Gemma ongeveer 260 neuronen, met Mistral ongeveer 940. Daarboven is Workers Paid nodig.
+
+## Veiligheid
+
+Wat kan een kwaadwillende bezoeker, en wat houdt hem tegen? (nagekeken op 9 december 2026; elk punt met een test tenzij anders vermeld)
+
+| Dreiging | Maatregel | Restrisico |
+|---|---|---|
+| Bots die de chat leegtrekken of AI-kosten opjagen | Turnstile per bericht (server-side gecontroleerd, token 300 s en eenmalig); zonder `TURNSTILE_SECRET` weigert de Worker alles. Per IP 20 berichten per 10 min. **Plafond voor de hele Worker: 500 beurten per 24 uur** (`DAILY_MAX_TURNS`), daarboven 503 en valt de chat terug op de vaste vragen. | Bij Gemma is het duurste scenario 500 beurten ≈ 17.500 neuronen ≈ $0,19 per dag, of ≈ $0,08 als de eerste 10.000 gratis neuronen meetellen (gemeten ±35 neuronen per beurt; langere gesprekken kosten per beurt meer, reken op hooguit het dubbele). Op het gratis plan stopt Cloudflare zelf bij 10.000 neuronen. |
+| Een opgeblazen of vervalste geschiedenis om veel invoertokens te laten betalen | De browser levert de hele geschiedenis aan, dus die kan vervalst worden. Daarom: ≤ 600 tekens per bericht, ≤ 2.000 per antwoord van Bern, ≤ 30.000 tekens totaal, ≤ 50 kB body, ≤ 60 berichten, `max_tokens` 500 voor het antwoord. | Een vervalste geschiedenis kan Bern wel iets laten "zeggen" (zie volgende regel); dat kost alleen de aanvaller een slechter gesprek. |
+| Bern een aanvraag laten versturen zonder echt akkoord (prompt-injectie, vervalste "ja") | `send_lead` is nooit geldig in de eerste beurt; er moet `consent: true` zijn; naam en e-mail/telefoon moeten **letterlijk door de bezoeker getypt** zijn; maximaal 3 aanvragen per uur per IP; de mail gaat enkel naar jouw drie adressen (de binding laat geen andere ontvangers of afzenders toe). | Een vervalste geschiedenis kan een akkoord nabootsen: dan krijg jij maximaal 3 mails per uur per IP met door de aanvaller zelf bedachte tekst. Daarom staat bovenaan de mail "Doorgestuurd door Bern na akkoord van de bezoeker": lees de tekst als niet-vertrouwd en klik niet blind op links. |
+| Mailheader-injectie (extra ontvangers via regeleinden) | Naam, e-mail, telefoon, bedrijf, doel en timing gaan door `oneLine()`; ontvangers en afzender zijn vast. | Geen bekend. |
+| Misbruik vanaf andere sites of scripts | `Origin` is verplicht en moet in `ALLOWED_ORIGINS` staan (curl of een script zonder `Origin` krijgt 403); Turnstile blijft de echte controle voor wie `Origin` vervalst. | Een aanvaller die Turnstile oplost en een geldige `Origin` meestuurt valt onder de plafonds hierboven. |
+| XSS via antwoorden van het model | De chat toont tekst via React (geen `dangerouslySetInnerHTML`, geen links uit het model). | Geen. Geen test; wel code-review. |
+| Systeemprompt of instellingen lekken | Test 6 (prompt-lek) en een controle op prompt-fragmenten; `/health` geeft geen modelnaam; foutmeldingen zijn algemeen. | Een model kan altijd een deel van zijn instructies parafraseren; er staan geen geheimen in de prompt (alleen publieke sitetekst). |
+| Persoonsgegevens in logs | Anoniem (geen IP, geen browser-ID), 30 dagen TTL, redactie van e-mail, telefoon, IBAN, rijksregisternummer en genoemde namen. | Een naam die in een zin valt zonder dat er een aanvraag volgt, wordt niet herkend. De chat en de privacyverklaring zeggen "anoniem bewaard"; dat is dan niet volledig juist. Overweeg de tekst te preciseren ("zonder IP-adres en met verwijdering van contactgegevens"); dat is een tekstwijziging die ik niet zonder jouw akkoord doe. |
+| Geheimen | `TURNSTILE_SECRET` staat alleen als Worker-secret, nooit in de repo. De sitekey, het KV-id en het account-id zijn niet geheim. Controle van de commit op tokens: geen treffers. | Zie hieronder: het inlogtoken van `wrangler login`. |
+
+**Afhankelijkheden (`npm audit --omit=dev`, 9 december 2026):** de Bern-Worker heeft 0 bekende kwetsbaarheden. De site meldt er 10 (6 matig, 4 hoog), allemaal in bouw- en ontwikkelgereedschap (`wrangler`, `miniflare`, `ws`, `terser`, `picomatch`, en `@opennextjs/*` dat daarop leunt) en in `i18next` (matig, een DoS bij het samenvoegen van onbetrouwbare objecten; de site voegt geen bezoekergegevens samen met vertalingen). Er draait voor bezoekers geen code van `wrangler` of `ws`. Voor de eerste vier bestaat een niet-brekende oplossing (`npm audit fix`); ik heb de lockfile van de site niet aangepast omdat die de live bouw bepaalt. Doe dat apart en controleer met een volledige OpenNext-bouw.
+
+**Wat jij nog moet doen voor een veilige livegang**
+1. `npx wrangler secret put TURNSTILE_SECRET` (zonder secret is Bern uit; dat is veilig). Controleer na de deploy dat `NEXT_PUBLIC_TURNSTILE_SITE_KEY` in de sitebouw staat, anders valt elke chat terug op de vaste vragen.
+2. **Meld je af bij wrangler** zodra je klaar bent: `npx wrangler logout`. Het OAuth-token in `~/.config/.wrangler/config/default.toml` heeft ruime rechten (Workers, KV, e-mail, Workers AI, **billing**). Voor een API-token met enkel "Workers AI: Read" voor de modeltest is dat niet nodig.
+3. Zet in het Cloudflare-dashboard een **melding op Workers AI-gebruik** (Notifications → Usage) en een **Rate limiting-regel** op `ginfinai.be/api/bern/*` (bv. 30 verzoeken per minuut per IP, actie Block): een extra laag vóór de Worker.
+4. Draai `npm audit fix` voor de bouwgereedschappen in een aparte wijziging.
+5. Optioneel: een `Content-Security-Policy` voor de site. Niet gedaan: Next.js en Turnstile hebben inline-scripts en een iframe van `challenges.cloudflare.com` nodig; een foute CSP breekt de chat of het formulier. Als je het wilt, bouw ik het met een proefperiode in `Content-Security-Policy-Report-Only`.
+
+## Meerdere modellen combineren?
+
+Kort: **de gratis limiet verandert er niet door, de kwaliteit kan er beter van worden, maar het is nu nog niet de moeite.**
+
+- **Limieten:** de 10.000 gratis neuronen per dag gelden voor je hele account, ongeacht het model. Twee modellen naast elkaar geven dus geen extra gratis ruimte. De limiet per minuut (300) geldt per model en is voor ons geen knelpunt.
+- **Kosten:** een beurt kost met Gemma ±35 neuronen en met gpt-oss of Mistral ±110 tot ±120. Gebruik je het duurdere model alleen op de beurten die het nodig hebben (bijvoorbeeld 5% van de beurten), dan stijgt het gemiddelde van 35 naar ±40 per beurt: bijna gratis.
+- **Kwaliteit, waar het zou helpen:** (a) de samenvatting- en akkoordbeurt voor `send_lead` (gpt-oss deed dat het best), en (b) Frans (Mistral het vlotst). Een eenvoudige regel op de server volstaat (bv. "bevat het bericht een e-mailadres of telefoonnummer, of vroeg Bern net om akkoord"), geen tweede model dat het eerste controleert.
+- **Wat ik afraad:** een tweede model dat het antwoord van het eerste nakijkt (verdubbelt latentie en kosten, want de systeeminstructie van ±3.200 tokens gaat twee keer mee), of twee modellen laten stemmen. Dat lost de gemeten fouten niet op; die zijn promptproblemen.
+- **Wat wel zinvol is:** een **reservemodel bij storing** (`BERN_FALLBACK_MODEL`): faalt het hoofdmodel vóór het eerste woord (storing, model uit de catalogus gehaald), probeer één keer een ander. Dat beschermt tegen uitval, niet tegen het dagbudget (dat is gedeeld). Is nog niet gebouwd.
+
+**Advies:** eerst één model, met de prompt die je goedkeurt. Pas als de herstelde test 12 bij Gemma faalt, schakel dan voor die beurten gpt-oss in. Zeg het als je dat of het reservemodel gebouwd wilt zien.
 
 ## Privacy en logging
 

@@ -29,6 +29,10 @@ test('promptvoorstellen: doorgevoerde onderdelen staan echt in de prompt, afgewe
   for (const f of files) {
     for (const item of loadProposal(join(dir, f)).items) {
       if (item.status === 'doorgevoerd') assert.ok(base.includes(item.replace), `${f} · ${item.id}: als doorgevoerd gemarkeerd maar de tekst staat niet in src/prompt.ts`)
+      if (item.status === 'vervangen') {
+        assert.ok(!base.includes(item.replace), `${f} · ${item.id}: als vervangen gemarkeerd maar de oude tekst staat nog in src/prompt.ts`)
+        assert.ok(item.reden, `${f} · ${item.id}: vervangen zonder reden`)
+      }
       if (item.status === 'afgewezen') {
         assert.ok(!base.includes(item.replace), `${f} · ${item.id}: als afgewezen gemarkeerd maar de tekst staat toch in src/prompt.ts`)
         assert.ok(item.reden, `${f} · ${item.id}: afgewezen zonder reden`)

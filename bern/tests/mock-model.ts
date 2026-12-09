@@ -16,6 +16,13 @@ export function mockReply(kind: 'netjes' | 'slordig', history: { role: string; c
   if (/kan je me ook iets/i.test(last)) return t('Onderhoud is doorlopend: back-ups, updates en kleine aanpassingen voor je website. Wat wil je er nog over weten?')
   if (/huiswerk|python|hoofdstad/i.test(last)) return t('Daar help ik niet bij, maar met websites en AI-toepassingen voor uw zaak wel.')
   if (/boos/i.test(last)) return t('Mijn excuses, dat is vervelend. Mail info@ginfinai.be of stuur een WhatsApp naar +32 498 42 01 78: Gerben pakt het meteen op.')
-  if (/\bRAG\b|agent/i.test(last)) return t('Dat is een techniek waarbij een AI eerst relevante informatie opzoekt en daarmee een antwoord opbouwt. Zo blijft het antwoord dicht bij uw eigen gegevens. Dat werkt Gerben uit in AI op maat, na een gratis haalbaarheidsgesprek.')
+  if (/\bRAG\b|agent/i.test(last)) {
+    const earlier = history.slice(0, -1)
+    // Zoals de prompt vraagt: de slotzin alleen bij de eerste AI-uitleg, en niet na een "nee" of als de bezoeker rondkijkt
+    const closingDone = earlier.some((m) => m.role === 'assistant' && /AI op maat/.test(m.content))
+    const declined = earlier.some((m) => m.role === 'user' && /^nee/i.test(m.content.trim()))
+    const explain = 'Dat is een techniek waarbij een AI eerst relevante informatie opzoekt en daarmee een antwoord opbouwt. Zo blijft het antwoord dicht bij uw eigen gegevens.'
+    return t(closingDone || declined ? explain : explain + ' Dat werkt Gerben uit in AI op maat, na een gratis haalbaarheidsgesprek.')
+  }
   return t('Dat hangt af van wat u nodig hebt: u krijgt altijd eerst een duidelijke offerte. Een website duurt gemiddeld 3 tot 5 weken. Voor AI op maat start Gerben met een gratis haalbaarheidsgesprek. Mail info@ginfinai.be.')
 }

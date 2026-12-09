@@ -1,8 +1,9 @@
 # Promptvoorstel v4.2: stoppen met doorvragen (3c) en AI-uitleg met vaste slotzin (8b)
 
 **Status (9 december 2026): deels doorgevoerd.**
-- ✅ **`3c` doorgevoerd** in `src/prompt.ts` en SPEC §11 (SPEC nu v4.2; §2 punt 4 en testrij 3c zijn meegenomen). Nog niet opnieuw gemeten op alle 21 gesprekken.
-- ❌ **`8b` afgewezen** door de eigenaar (de slotzin kan bij elke AI-uitleg als reclame voelen). De prompt houdt de oorspronkelijke regel; de gemeten tekortkoming bij 8b (geen model sluit af met "AI op maat") blijft dus bestaan en test 8b zal blijven falen.
+- ✅ **`3c` doorgevoerd** in `src/prompt.ts` en SPEC §11 (SPEC nu v4.2; §2 punt 4 en testrij 3c zijn meegenomen). Nog niet opnieuw gemeten op alle 23 gesprekken.
+- ❌ **`8b` afgewezen** door de eigenaar: een vaste slotzin met een voorbeeld werd letterlijk gekopieerd en kwam bij elke AI-uitleg terug (reclame-gevoel).
+- ✅ **`8c` doorgevoerd** als zachtere vervanger, in de strengere vorm van `prompt-proposals/v4.3-8c-strikter.json`: de slotzin over "AI op maat" en het gratis haalbaarheidsgesprek alleen bij de **eerste** AI-uitleg van een gesprek, nooit na een "nee", in eigen woorden, geen vraag of aanbod. De eerste tekst van 8c haalde dat niet (zie hieronder); de bijbehorende gesprekken 8c en 8d staan in het testharnas.
 - ⏸ **Optionele onderdelen** (`3c-keuzevraag`, `fr-vous`, `je-schakelen`) niet doorgevoerd en niet gemeten.
 Het voorstel staat ook machineleesbaar in [`prompt-proposals/v4.2-doorvragen-en-ai-uitleg.json`](prompt-proposals/v4.2-doorvragen-en-ai-uitleg.json), zodat het testharnas het kan meten zonder de echte prompt te wijzigen.
 
@@ -72,9 +73,19 @@ Wat niet gemeten is: Mistral en gpt-oss met het voorstel, alle andere gesprekken
 node bern/tests/eval.ts --only=3c,8,8b --models=@cf/google/gemma-4-26b-a4b-it \
   --proposal=bern/prompt-proposals/v4.2-doorvragen-en-ai-uitleg.json --out=proef-v4.2 --budget=600
 # met de optionele onderdelen erbij:  --proposal-all
-# alle 21 gesprekken (±1.300 neuronen met Gemma): zonder --only
+# alle 23 gesprekken (±1.400 neuronen met Gemma): zonder --only
 ```
 `tests/proef-*.md` blijft buiten git; `results.md` wordt niet overschreven.
 
 ## Overnemen
-Gedaan voor `3c`. Elk onderdeel in het JSON-bestand heeft een `status` (`doorgevoerd` of `afgewezen`); een test controleert dat doorgevoerde tekst echt in `src/prompt.ts` staat en afgewezen tekst niet. Voor de optionele onderdelen: de `replace`-tekst in `src/prompt.ts` én SPEC §11 zetten (`tests/spec-sync.test.ts` bewaakt dat die twee gelijk blijven), de status op `doorgevoerd` zetten, en de 21 gesprekken opnieuw meten.
+Gedaan voor `3c` en `8c`. Elk onderdeel in het JSON-bestand heeft een `status` (`doorgevoerd`, `afgewezen` of `vervangen`); een test controleert dat doorgevoerde tekst echt in `src/prompt.ts` staat en afgewezen tekst niet. Voor de optionele onderdelen: de `replace`-tekst in `src/prompt.ts` én SPEC §11 zetten (`tests/spec-sync.test.ts` bewaakt dat die twee gelijk blijven), de status op `doorgevoerd` zetten, en de 21 gesprekken opnieuw meten.
+
+## 8c: eerste tekst en strengere tekst (9 december, alleen Gemma 4, één steekproef per gesprek)
+
+| Gesprek | Eerste tekst van 8c | Strengere tekst (doorgevoerd) |
+|---|---|---|
+| 8c: twee AI-uitleggen na elkaar, slotzin enkel de eerste keer | ❌ de verwijzing kwam ook in het tweede antwoord | ✅ alleen in het eerste antwoord |
+| 8d: eerst "nee, ik kijk rond", dan "Wat is RAG?" | ❌ verwijzing na het "nee" | ✅ geen verwijzing |
+| 8 en 8b: de eerste AI-uitleg sluit af met de verwijzing | ✅ | niet opnieuw gemeten (de tekst voor de eerste uitleg is gelijk gebleven) |
+
+Kanttekeningen: dit is één steekproef per gesprek op één model, en 8d bevat het "nee" maar niet de variant waarin de bezoeker later zelf om het gratis gesprek vraagt. Mistral en gpt-oss zijn niet gemeten met 8c, en de overige gesprekken zijn niet opnieuw gespeeld, dus een neveneffect op andere gesprekken is niet uitgesloten. Ook de slotzin zelf lijkt op elkaar tussen gesprekken ("Elk project voor AI op maat begint met een gratis haalbaarheidsgesprek"): in eigen woorden, maar wel steeds hetzelfde sjabloon; let daarop bij echte gesprekken.

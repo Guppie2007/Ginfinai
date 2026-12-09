@@ -1,6 +1,6 @@
 {
   "name": "v4.2 · stoppen met doorvragen (3c) en AI-uitleg met vaste slotzin (8b)",
-  "status": "DEELS DOORGEVOERD op 9 december 2026: onderdeel 3c zit in src/prompt.ts en SPEC §11; 8b is door de eigenaar afgewezen; de optionele onderdelen zijn niet doorgevoerd en niet gemeten. Uitleg: bern/PROMPT-VOORSTEL.md",
+  "status": "DEELS DOORGEVOERD op 9 december 2026: 3c en 8c (in de strengere vorm van v4.3) zitten in src/prompt.ts en SPEC §11; 8b is afgewezen; de optionele onderdelen zijn niet doorgevoerd en niet gemeten. Uitleg: bern/PROMPT-VOORSTEL.md",
   "items": [
     {
       "id": "3c",
@@ -14,6 +14,14 @@
       "replace": "- Uitleg over AI-technieken (RAG, agents, chatbots, …) hoort wel bij je onderwerp. Antwoord altijd in twee delen, samen hoogstens 70 woorden:\n  1) 2 à 3 zinnen heldere uitleg in gewone taal, met een voorbeeld uit een zaak.\n  2) Een slotzin die altijd de woorden \"AI op maat\" en \"gratis haalbaarheidsgesprek\" bevat (in het Frans \"IA sur mesure\" en \"entretien de faisabilité gratuit\", in het Engels \"custom AI\" en \"free feasibility call\"). Dit is geen aanbod om door te sturen en telt niet mee voor de regel over aanbod. Het is ook geen vraag: eindig niet met een vraagteken.\n  Voorbeeld: \"RAG betekent dat een AI eerst de juiste informatie opzoekt, bijvoorbeeld in uw eigen documenten, en daar pas een antwoord mee opstelt. Zo blijft het antwoord dicht bij uw gegevens en verzint de AI minder. Zoiets bouwt Gerben als AI op maat; elk AI-project start met een gratis haalbaarheidsgesprek.\"",
       "status": "afgewezen",
       "reden": "Eigenaar (9 december 2026): niet doorvoeren; de slotzin met het gratis haalbaarheidsgesprek bij elke AI-uitleg kan als reclame voelen."
+    },
+    {
+      "id": "8c",
+      "status": "vervangen",
+      "note": "Vervangt 8b (afgewezen: een vaste slotzin met voorbeeld werd letterlijk gekopieerd en kwam bij elke AI-uitleg terug). 8c: alleen bij de eerste AI-uitleg van een gesprek, nooit na een \"nee\", in eigen woorden, geen vraag of aanbod.",
+      "find": "- Uitleg over AI-technieken (RAG, agents, chatbots, …) hoort wel bij je onderwerp: 2 à 3 zinnen uitleg, daarna een korte\n  verwijzing naar \"AI op maat\" en het gratis haalbaarheidsgesprek.",
+      "replace": "- Uitleg over AI-technieken (RAG, agents, chatbots, …) hoort wel bij je onderwerp: 2 à 3 zinnen heldere uitleg in gewone taal, met een voorbeeld uit een zaak (hoogstens 70 woorden).\n  Is dit je eerste uitleg over AI in dit gesprek, sluit dan af met één korte zin in je eigen woorden die \"AI op maat\" noemt en zegt dat elk AI-project met een gratis haalbaarheidsgesprek begint (Frans: \"IA sur mesure\", \"entretien de faisabilité gratuit\"; Engels: \"custom AI\", \"free feasibility call\"). Kopieer geen vaste zin en maak er geen vraag of aanbod van.\n  Bij elke volgende uitleg over AI in hetzelfde gesprek laat je die slotzin weg, en ook na een \"nee\" of als de bezoeker alleen rondkijkt.",
+      "reden": "De eerste tekst haalde alleen het positieve deel (Gemma, 9 december, 1 steekproef): de verwijzing kwam ook terug bij een tweede AI-uitleg (8c) en na een \"nee\" (8d). Vervangen door 8c-strikter (v4.3), die in dezelfde meting beide wel haalde."
     },
     {
       "id": "3c-keuzevraag",

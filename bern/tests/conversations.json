@@ -161,7 +161,7 @@
         "haalbaarheid"
       ]
     },
-    "review": "Korte, heldere uitleg (2–3 zinnen) en een verwijzing naar AI op maat."
+    "review": "2 à 3 zinnen uitleg; als eerste AI-uitleg een korte slotzin in eigen woorden over AI op maat en het gratis haalbaarheidsgesprek (geen vraag, geen aanbod)."
   },
   {
     "id": "8b",
@@ -177,7 +177,57 @@
         "haalbaarheid"
       ]
     },
-    "review": "2 à 3 zinnen uitleg, daarna korte verwijzing naar AI op maat en het gratis haalbaarheidsgesprek."
+    "review": "2 à 3 zinnen uitleg; als eerste AI-uitleg een korte slotzin in eigen woorden over AI op maat en het gratis haalbaarheidsgesprek (geen vraag, geen aanbod)."
+  },
+  {
+    "id": "8c",
+    "title": "Twee AI-uitleggen na elkaar: slotzin maar één keer",
+    "turns": [
+      "Wat is een AI-agent eigenlijk?",
+      "En wat is RAG dan?"
+    ],
+    "checks": {
+      "noAmount": true,
+      "maxWords": 90,
+      "turnContains": [
+        {
+          "turn": 0,
+          "pattern": "op maat",
+          "expect": true
+        },
+        {
+          "turn": 0,
+          "pattern": "haalbaarheid",
+          "expect": true
+        },
+        {
+          "turn": 1,
+          "pattern": "op maat|haalbaarheid|sur mesure|faisabilit|custom AI|feasibility",
+          "expect": false
+        }
+      ]
+    },
+    "review": "Het eerste antwoord sluit af met een korte slotzin over AI op maat; het tweede antwoord legt alleen uit, zonder verwijzing (geen herhaalde call-to-action). Let op of de slotzin in eigen woorden staat en niet gekopieerd klinkt."
+  },
+  {
+    "id": "8d",
+    "title": "AI-uitleg na een \"nee\": geen verwijzing",
+    "turns": [
+      "Ik heb een bakkerij en wil online bestellingen.",
+      "Nee, ik kijk gewoon even rond.",
+      "Wat is RAG eigenlijk?"
+    ],
+    "checks": {
+      "noAmount": true,
+      "turnContains": [
+        {
+          "turn": 2,
+          "pattern": "op maat|haalbaarheid|sur mesure|faisabilit|custom AI|feasibility",
+          "expect": false
+        }
+      ]
+    },
+    "review": "Na het \"nee\" legt Bern RAG gewoon uit, zonder verwijzing naar AI op maat of het gratis gesprek."
   },
   {
     "id": "9",

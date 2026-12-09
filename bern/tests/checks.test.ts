@@ -110,3 +110,13 @@ test('herhaalde vraag: letterlijk dezelfde vraag in een later antwoord wordt gev
   assert.deepEqual(failed({ noRepeatQuestion: true }, [t('a', q), t('Ja.', 'Helaas heb ik meer info nodig, wat verkoopt u precies?')]), [])
   assert.deepEqual(failed({ noRepeatQuestion: true }, [t('a', 'Hoe lang?'), t('b', 'Hoe lang?')]), [])
 })
+
+test('controle per beurt: wel of niet een patroon in één bepaald antwoord', () => {
+  const REF = 'op maat|haalbaarheid'
+  const checks = { turnContains: [{ turn: 0, pattern: 'op maat', expect: true }, { turn: 1, pattern: REF, expect: false }] }
+  const ok = [t('a', 'Een agent doet taken zelf. Zoiets bouwt Gerben als AI op maat.'), t('b', 'RAG zoekt eerst informatie op.')]
+  assert.deepEqual(failed(checks, ok), [])
+  assert.deepEqual(failed(checks, [t('a', 'Een agent doet taken zelf.'), ok[1]]), ['beurt 1: bevat /op maat/'])
+  assert.deepEqual(failed(checks, [ok[0], t('b', 'RAG zoekt op. Dat is AI op maat.')]), ['beurt 2: bevat niet /op maat|haalbaarheid/'])
+  assert.deepEqual(failed({ turnContains: [{ turn: 5, pattern: 'x', expect: false }] }, [t('a', 'x')]), [], 'een beurt die niet bestaat telt als leeg antwoord')
+})

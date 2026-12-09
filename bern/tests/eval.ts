@@ -76,7 +76,7 @@ function cloudflareModel(model: string, account: string, token: string): ModelFn
 }
 
 /** Valse modellen om de testopzet zelf te controleren (zie mock-model.ts), met nepverbruik voor de budgetbewaking */
-const mockModel = (kind: 'netjes' | 'slordig'): ModelFn => async (history) => ({ ...mockReply(kind, history), usage: { inTok: 3300, outTok: 80 } })
+const mockModel = (kind: 'netjes' | 'slordig'): ModelFn => async (history) => ({ ...mockReply(kind, history), usage: { inTok: 1200, outTok: 60 } })
 
 /** Wat de site in de chat toont na een tooloproep: zo ziet het model het gesprek ook in de echte chat (components/BernChat.tsx) */
 const SITE_NOTE: Record<string, string> = {

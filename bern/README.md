@@ -4,7 +4,7 @@ Bern is een aparte Cloudflare Worker (`bern/`), los van de site. De site (map hi
 OpenNext-Worker. Gedrag, toon en grenzen van Bern staan in [`docs/bern/SPEC.md`](../docs/bern/SPEC.md) (v4); dit
 bestand beschrijft alleen hoe je de Worker bouwt, test en in productie zet.
 
-> **Status (9 december 2026, bijgewerkt):** prompt v4.2 (alleen `3c`) en een reservemodel zijn doorgevoerd; de meting hieronder is van vóór die wijziging.
+> **Status (9 december 2026, bijgewerkt):** prompt v4.2 (`3c` en `8c`, zonder `8b`) en een reservemodel zijn doorgevoerd; de modelmeting hieronder is van vóór die wijzigingen. Alleen 8c en 8d zijn daarna nog op Gemma gemeten (zie `PROMPT-VOORSTEL.md`).
 >
 > **Status (9 december 2026):** de Worker, de chat in de site, de tests en het testharnas zijn klaar. Gesprekken zijn gespeeld op
 > drie echte Workers AI-modellen en de streamparsers zijn tegen echte uitvoer gecontroleerd. **Nog niet gedaan:** de Worker is niet
@@ -116,7 +116,7 @@ Wat jij (Gerben) nog moet doen, in deze volgorde. Niets hiervan kon ik namens jo
 
 ## Modellen testen
 
-Het testharnas speelt de gesprekken uit SPEC §10 na (`tests/conversations.json`: de 14 uit de SPEC plus 3b, 3c, 5b, 5c, 8b, 10b en 11b = 21 scripts) met
+Het testharnas speelt de gesprekken uit SPEC §10 na (`tests/conversations.json`: de 14 uit de SPEC plus 3b, 3c, 5b, 5c, 8b, 8c, 8d, 10b en 11b = 23 scripts) met
 dezelfde systeemprompt en tools als de Worker, voert de automatische controles uit en schrijft `tests/results.md`.
 
 ```bash

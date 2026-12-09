@@ -2,8 +2,8 @@ import type { Env } from './env.ts'
 import { KNOWLEDGE, SERVICE_TITLES } from './knowledge.generated.ts'
 import { buildSystemPrompt } from './prompt.ts'
 import { redact } from './redact.ts'
-import { fromObject, readModel, SuggestFilter, type ModelEvent, type ToolCall } from './stream.ts'
-import { TOOL_NAMES, TOOLS, validateLead, validatePrefill, type LeadArgs } from './tools.ts'
+import { fromObject, readModel, SuggestFilter, textToolCall, type ModelEvent, type ToolCall } from './stream.ts'
+import { TOOLS, validateLead, validatePrefill, type LeadArgs } from './tools.ts'
 import { verifyTurnstile } from './turnstile.ts'
 import { leadMail, parseFrom, parseRecipients } from '../../lib/leadMail.ts'
 
@@ -145,19 +145,6 @@ function modelInputs(env: Env, messages: Msg[]) {
     max_tokens: LIMITS.maxTokens,
     temperature: 0.5,
     ...extra,
-  }
-}
-
-/** Sommige modellen schrijven de tooloproep als JSON-tekst in plaats van via tool_calls */
-function textToolCall(text: string): ToolCall | null {
-  try {
-    const j = JSON.parse(text.trim())
-    const name = j?.name ?? j?.function?.name
-    const args = j?.arguments ?? j?.parameters ?? j?.function?.arguments
-    if (!(TOOL_NAMES as readonly string[]).includes(name)) return null
-    return { name, args: typeof args === 'string' ? JSON.parse(args) : args }
-  } catch {
-    return null
   }
 }
 

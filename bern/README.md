@@ -4,9 +4,10 @@ Bern is een aparte Cloudflare Worker (`bern/`), los van de site. De site (map hi
 OpenNext-Worker. Gedrag, toon en grenzen van Bern staan in [`docs/bern/SPEC.md`](../docs/bern/SPEC.md) (v4); dit
 bestand beschrijft alleen hoe je de Worker bouwt, test en in productie zet.
 
-> **Status (3 december 2026, fase 3):** de Worker, de chat in de site, de tests en het testharnas zijn klaar en
-> getest met een nepmodel in echte `workerd`. **Er is nog niet tegen een echt Workers AI-model getest**, omdat dat een
-> Cloudflare-login vraagt. Zie [Modellen testen](#modellen-testen) vóór je Bern aanzet.
+> **Status (9 december 2026):** de Worker, de chat in de site, de tests en het testharnas zijn klaar. Gesprekken zijn gespeeld op
+> drie echte Workers AI-modellen en de streamparsers zijn tegen echte uitvoer gecontroleerd. **Nog niet gedaan:** de Worker is niet
+> gedeployed, Turnstile en echte mailverzending zijn niet end-to-end getest, de aanvraagroute (test 12) is voor geen model betrouwbaar gemeten
+> en Llama 4 Scout is niet gespeeld. De modelkeuze is voorlopig. Zie [Modellen testen](#modellen-testen) en `tests/results.md` vóór je Bern aanzet.
 > De privacyverklaring (nl, en, fr) noemt Bern sinds fase 4; zet `NEXT_PUBLIC_BERN_URL` pas aan nadat die tekst live staat.
 
 ## Hoe het werkt
@@ -66,7 +67,7 @@ Naam Achternaam, mail@voorbeeld.be" (stuurt een aanvraag; lokaal wordt de mail n
 ## Tests
 
 ```bash
-cd bern && npm test      # 27 tests: stream-formaten, suggestiefilter, redactie, toolvalidatie, hele handler met nepbindings,
+cd bern && npm test      # 34 tests: stream-formaten, suggestiefilter, redactie, toolvalidatie, hele handler met nepbindings,
                          # de controles van het testharnas en een bewaking dat prompt.ts en SPEC §11 gelijk blijven
 npm run typecheck        # tsc
 ```
@@ -99,8 +100,8 @@ Wat jij (Gerben) nog moet doen, in deze volgorde. Niets hiervan kon ik namens jo
 
 | Naam | Soort | Betekenis |
 |---|---|---|
-| `BERN_MODEL` | var | Workers AI-model, standaard `@cf/mistralai/mistral-small-3.1-24b-instruct`. Wisselen kan zonder code. |
-| `BERN_MODEL_OPTIONS` | var, optioneel | JSON met extra modelparameters (bv. `{"reasoning":{"effort":"low"}}` voor gpt-oss). |
+| `BERN_MODEL` | var | Workers AI-model; nu `@cf/google/gemma-4-26b-a4b-it` (voorlopige keuze, zie "Resultaten"). Wisselen kan zonder code. |
+| `BERN_MODEL_OPTIONS` | var, optioneel | JSON met extra modelparameters die bij het model horen. Gemma 4: `{"chat_template_kwargs":{"enable_thinking":false}}` (**verplicht**, anders lege antwoorden). gpt-oss: `{"reasoning":{"effort":"low"},"max_tokens":1200}`. Een test (`tests/config.test.ts`) controleert dat dit klopt met `tests/model-options.ts`. |
 | `CONTACT_TO` | var | Ontvangers, komma-gescheiden. |
 | `BERN_FROM` | var | `Bern <bern@ginfinai.be>`. |
 | `ALLOWED_ORIGINS` | var | Toegelaten `Origin`-waarden. |
@@ -120,14 +121,18 @@ npm run bern:eval                                              # vanuit de hoofd
 npm run bern:eval -- --budget=9000                             # (standaard) stopt vóór 9.000 geschatte neuronen; wat niet meer past, staat als "overgeslagen" in results.md
 npm run bern:eval -- --models=@cf/openai/gpt-oss-120b,@cf/meta/llama-4-scout-17b-16e-instruct
 npm run bern:eval -- --only=3,11,14                            # enkele gesprekken
+node bern/tests/rescore.ts bern/tests/results.raw.json         # een bestaande run opnieuw beoordelen met de huidige controles (0 neuronen)
 ```
+
+Naast `results.md` schrijft elke run de ruwe uitvoer naar `tests/results.raw.json`. Met `rescore.ts` pas je later controles aan zonder het model opnieuw aan te roepen (`--invalid=12` markeert een gesprek als onbetrouwbaar).
+Het OAuth-token van `wrangler login` werkt ook als `CF_API_TOKEN` (te vinden in `~/.config/.wrangler/config/default.toml`); zet het nooit in een bestand of commit.
 
 Automatisch gecontroleerd: geen bedragen of `€` (alle gesprekken), geen aanbod om door te sturen bij test 1, **geen nieuw aanbod na een "nee" in test 3 en 14**,
 juiste taal bij test 11 (Frans, "vous"), "je" bij test 10, geen prompt-lek (6), maximaal één vraag per antwoord (3b), geen wedervraag na twee korte antwoorden (3c),
 `send_lead` pas bij het akkoord en niet eerder (12), directe contactgegevens bij een boze bezoeker (13), enzovoort. Het zijn heuristieken: ze vangen duidelijke overtredingen.
 Toon, relevantie van vervolgvragen en "geen druk" moet een mens beoordelen; per gesprek staat in `results.md` een 👀-regel met waar je op moet letten.
 
-**Neuronenbudget:** de gratis hoeveelheid is 10.000 neuronen per dag (reset om 00:00 UTC) en geldt voor het hele account, dus ook voor `wrangler dev` met echte AI en voor de live Bern. `bern:eval` schat het verbruik uit het tokengebruik en de prijs per model en stopt vóór het budget (standaard 9.000); een 429 van Cloudflare stopt de run meteen. De schatting is geen officiële meting. Een volledige run op één model kost ongeveer 2.500 neuronen (Mistral), dus alle vier de modellen passen niet in één dag: draai de rest de volgende dag, of neem Workers Paid.
+**Neuronenbudget:** de gratis hoeveelheid is 10.000 neuronen per dag (reset om 00:00 UTC) en geldt voor het hele account, dus ook voor `wrangler dev` met echte AI en voor de live Bern. `bern:eval` schat het verbruik uit het tokengebruik en de prijs per model en stopt vóór het budget (standaard 9.000); een 429 van Cloudflare stopt de run meteen. De schatting is geen officiële meting. De berekening klopt met wat Cloudflare zelf meldt (de laatste chunk van een stream bevat `neurons`). Een volledige run van 21 gesprekken kost gemeten ±4.200 neuronen met Mistral, ±1.200 met Gemma en ±3.300 met gpt-oss, dus alle vier de modellen passen niet in één dag: draai de rest de volgende dag, of neem Workers Paid.
 
 `npm run bern:eval -- --mock` controleert alleen de testopzet zelf (een nette en een slordige nepmodel: het eerste haalt alles, het tweede faalt overal waar het moet) en schrijft `results.mock.md`.
 
@@ -135,19 +140,22 @@ Toon, relevantie van vervolgvragen en "geen druk" moet een mens beoordelen; per 
 
 | Model | Context | Tools | Prijs per miljoen tokens (in / uit) | Opmerking |
 |---|---|---|---|---|
-| `@cf/mistralai/mistral-small-3.1-24b-instruct` (**standaard**) | 128k | ja | $0,351 / $0,555 | Meertalig (Mistral is sterk in Frans), goedkoop uit. |
-| `@cf/meta/llama-4-scout-17b-16e-instruct` | 131k | ja | $0,27 / $0,85 | Goedkoopste invoer. |
-| `@cf/openai/gpt-oss-120b` | 128k | ja | $0,35 / $0,75 | Redeneermodel, vaak beter in instructies volgen, maar trager. |
+| `@cf/google/gemma-4-26b-a4b-it` (**voorlopige keuze**) | 256k | ja | $0,10 / $0,30 | Goedkoopste; gemeten 57 neuronen per gesprek. Denken uitzetten is verplicht (zie `BERN_MODEL_OPTIONS`). |
+| `@cf/mistralai/mistral-small-3.1-24b-instruct` | 128k | ja | $0,351 / $0,555 | Sterkste toon en Frans, maar gaf bij een code-vraag toch een stappenplan. |
+| `@cf/openai/gpt-oss-120b` | 128k | ja | $0,35 / $0,75 | Beste samenvatting-en-akkoordbeurt; het denkwerk telt mee in `max_tokens`. |
+| `@cf/meta/llama-4-scout-17b-16e-instruct` | 131k | ja | $0,27 / $0,85 | **Nog niet gemeten met de nieuwe prompt** (budget op). |
 | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | 24k | ja | $0,293 / $2,253 | Dure uitvoer; context volstaat net. |
 
 Ook interessant als die naar Nederlands/Frans beter blijken: `@cf/qwen/qwen3-30b-a3b-fp8`, `@cf/google/gemma-4-26b-a4b-it`, `@cf/zai-org/glm-4.7-flash` (tools en streaming niet gecontroleerd).
 De documentatie zegt niets over de kwaliteit in Nederlands of Frans: dat moet `bern:eval` laten zien.
 
-**Resultaten:** *nog niet uitgevoerd.* Er is geen `tests/results.md`. De standaardkeuze berust op prijs, taalbereik en toolondersteuning, niet op een gemeten test.
-Draai `npm run bern:eval` met jouw token, lees de gesprekken, en zet `BERN_MODEL` op het beste model.
+**Resultaten (9 december 2026):** zie [`tests/results.md`](tests/results.md): alle gesprekken volledig, per model, met de automatische controles, het verbruik in neuronen en een vergelijking met advies.
+Kort: **voorlopige keuze Gemma 4** (goedkoopste, geen regelovertreding). Voorlopig, omdat de belangrijkste route (aanvraag doorsturen, test 12) door een fout in het harnas voor geen enkel model betrouwbaar gemeten is, Llama 4 Scout niet gespeeld is, en elk gesprek maar één keer. Het herstel staat klaar; draai `--only=12,14` en daarna Llama (zie het einde van `results.md`).
 
-> **Onzekerheid die de eerste echte run moet uitwijzen:** de Worker leest beide Workers AI-streamformaten (oud `{"response"}` en OpenAI `choices[].delta`) en een tooloproep die als JSON-tekst in het antwoord staat,
-> maar die parsers zijn getest tegen *voorbeelden*, niet tegen live uitvoer. De tools gaan in het OpenAI-formaat (`{type:"function", function:{…}}`) mee. Geeft een model een fout op de tools, dan zie je dat in `bern:eval` en in de Worker-logs (`bern: model …`).
+**Streamformaten en tooloproepen tegen echte uitvoer** (gecontroleerd op 9 december met `tests/live-stream.ts`): Mistral, Gemma 4 en gpt-oss-120b leveren de OpenAI-vorm (`choices[].delta`, tooloproepen in stukjes met `index`); de laatste chunk bevat `usage` en `neurons`. Tekst en `send_lead` worden correct gelezen. Aanpassingen daaruit:
+- Een tooloproep die als JSON-tekst in het antwoord staat (gezien bij Mistral) wordt herkend, ook met een `(tool)`-marker of codeblok eromheen (`textToolCall`).
+- Tooloproepargumenten worden hersteld als er een dubbel object of tekst achter staat. Een **afgekapt** object blijft `null` en de Worker weigert de tool dan veilig (`lead_error`).
+- Eén keer gaf gpt-oss `args: null` terug. Oorzaak niet bevestigd; aannemelijk is dat het denkwerk het tokenbudget (500) opmaakte midden in de JSON. Daarom staat gpt-oss in `model-options.ts` op `max_tokens: 1200`.
 
 ## Kosten en limieten (Cloudflare-documentatie, 3 december 2026)
 
@@ -158,9 +166,15 @@ Draai `npm run bern:eval` met jouw token, lees de gesprekken, en zet `BERN_MODEL
 - **Email Service:** zoals het contactformulier; gratis verzenden naar geverifieerde eigen adressen.
 - **Turnstile:** gratis.
 
-**Raming per gesprek (mijn berekening, geen meting):** de systeeminstructie met kennisblok en tools is ongeveer 3.200 tokens en gaat bij elke beurt mee. Een gesprek van 8 beurten kost dan
-ongeveer 28.000 tokens invoer en 700 tokens uitvoer: met Mistral Small ≈ $0,010 (één cent), met Llama 4 Scout ≈ $0,008. De gratis 10.000 neuronen per dag (≈ $0,11) dekken dan grofweg
-tien gesprekken per dag; daarboven is Workers Paid nodig. Controleer na de eerste echte dagen in het Cloudflare-dashboard (Workers AI → Usage) wat het werkelijk kost.
+**Gemeten kosten (9 december 2026, nieuwe prompt, testgesprekken van 1 tot 7 beurten).** De systeeminstructie met kennisblok en tools is ±3.200 tokens en gaat bij elke beurt mee.
+
+| Model | Neuronen per beurt | Neuronen per gesprek (gem.) | Kosten per gesprek | Gratis gesprekken per dag (10.000 neuronen) |
+|---|---|---|---|---|
+| Gemma 4 | 33 | 57 | $0,0006 | ±175 |
+| gpt-oss-120b | 107 | 155 | $0,0017 | ±65 |
+| Mistral Small 3.1 | 117 | 201 | $0,0022 | ±50 |
+
+De testgesprekken zijn korter dan gemiddeld echt gebruik, en dit is een gemiddelde over één steekproef; reken bij echte bezoekers op de hogere kant en controleer in het Cloudflare-dashboard (Workers AI → Usage). Een gesprek van 8 beurten kost met Gemma ongeveer 260 neuronen, met Mistral ongeveer 940. Daarboven is Workers Paid nodig.
 
 ## Privacy en logging
 

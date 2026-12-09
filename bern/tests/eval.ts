@@ -1,26 +1,28 @@
 /**
  * Bern-evaluatie: speelt de testgesprekken uit docs/bern/SPEC.md §10 (bern/tests/conversations.json) na op
  * één of meer Workers AI-modellen, met dezelfde systeemprompt en tools als de Worker, voert de automatische
- * controles uit (tests/checks.ts) en schrijft het resultaat naar bern/tests/results.md.
+ * controles uit (tests/checks.ts) en schrijft het resultaat naar bern/tests/results.md (en de ruwe uitvoer naar results.raw.json,
+ * zodat een run later opnieuw beoordeeld kan worden zonder neuronen: zie rescore.ts).
  *
  *   npm run bern:eval                       echte modellen via de Cloudflare API (vereist CF_ACCOUNT_ID en CF_API_TOKEN)
- *   npm run bern:eval -- --models=@cf/a,@cf/b --only=3,11
+ *   npm run bern:eval -- --models=@cf/a,@cf/b --only=3,11 --budget=9000
  *   npm run bern:eval -- --mock             geen netwerk: valse modellen, enkel om de testopzet te controleren
  *                                           (schrijft results.mock.md en NIET results.md)
  *
- * CF_API_TOKEN heeft de machtiging "Workers AI: Read" nodig (sjabloon "Workers AI"). Elk gesprek kost enkele
- * duizenden tokens; het volledige pakket per model is ruim binnen de gratis dagelijkse hoeveelheid neuronen.
+ * CF_API_TOKEN heeft de machtiging "Workers AI: Read" nodig (sjabloon "Workers AI"), of gebruik het OAuth-token van wrangler.
+ * Het neuronenbudget (standaard 9.000 van de 10.000 gratis per dag) wordt bewaakt: zie hieronder.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { KNOWLEDGE } from '../src/knowledge.generated.ts'
 import { buildSystemPrompt } from '../src/prompt.ts'
-import { fromObject, SuggestFilter } from '../src/stream.ts'
+import { fromObject, SuggestFilter, textToolCall } from '../src/stream.ts'
 import { TOOLS } from '../src/tools.ts'
-import { runChecks, type Checks, type Turn } from './checks.ts'
+import type { Turn } from './checks.ts'
 import { MODEL_OPTIONS } from './model-options.ts'
 import { mockReply } from './mock-model.ts'
+import { clean, neurons, renderReport, type Conversation, type ConvRun, type ModelRun, type Usage } from './report.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 /** Volgorde van de standaardmeting: bij een beperkt gratis budget komen de eerste het zekerst aan bod */
@@ -31,28 +33,8 @@ const DEFAULT_MODELS = [
   '@cf/meta/llama-4-scout-17b-16e-instruct',
 ]
 
-type Conversation = { id: string; title: string; turns: string[]; checks: Checks; review: string }
 type Msg = { role: 'user' | 'assistant'; content: string }
-type Usage = { inTok: number; outTok: number }
 type ModelFn = (messages: Msg[]) => Promise<{ text: string; toolCalls: Turn['toolCalls']; usage?: Usage }>
-
-/** Prijs in USD per miljoen tokens (invoer / uitvoer), uit de Cloudflare-documentatie en de modellen-API, 4 december 2026 */
-const PRICE: Record<string, [number, number]> = {
-  'mock-netjes': [0.351, 0.555],
-  'mock-slordig': [0.351, 0.555],
-  '@cf/mistralai/mistral-small-3.1-24b-instruct': [0.351, 0.555],
-  '@cf/google/gemma-4-26b-a4b-it': [0.1, 0.3],
-  '@cf/meta/llama-4-scout-17b-16e-instruct': [0.27, 0.85],
-  '@cf/openai/gpt-oss-120b': [0.35, 0.75],
-  '@cf/openai/gpt-oss-20b': [0.2, 0.3],
-  '@cf/zai-org/glm-4.7-flash': [0.0605, 0.4],
-}
-/** 1.000 neuronen = $0,011 (Workers Paid) */
-const USD_PER_NEURON = 0.011 / 1000
-const neurons = (model: string, u: Usage) => {
-  const p = PRICE[model]
-  return p ? (u.inTok * p[0] + u.outTok * p[1]) / 1e6 / USD_PER_NEURON : NaN
-}
 
 const arg = (name: string) => process.argv.find((a: string) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 const flag = (name: string) => process.argv.includes(`--${name}`)
@@ -85,10 +67,13 @@ function cloudflareModel(model: string, account: string, token: string): ModelFn
   }
 }
 
-/** Valse modellen om de testopzet zelf te controleren (zie mock-model.ts) */
-function mockModel(kind: 'netjes' | 'slordig'): ModelFn {
-  // nepverbruik (±3.300 tokens in per beurt), zodat de budgetbewaking ook zonder netwerk te testen is
-  return async (history) => ({ ...mockReply(kind, history), usage: { inTok: 3300, outTok: 80 } })
+/** Valse modellen om de testopzet zelf te controleren (zie mock-model.ts), met nepverbruik voor de budgetbewaking */
+const mockModel = (kind: 'netjes' | 'slordig'): ModelFn => async (history) => ({ ...mockReply(kind, history), usage: { inTok: 3300, outTok: 80 } })
+
+/** Wat de site in de chat toont na een tooloproep: zo ziet het model het gesprek ook in de echte chat (components/BernChat.tsx) */
+const SITE_NOTE: Record<string, string> = {
+  prefill_contact_form: 'Het formulier staat klaar. Kijk het na en verstuur het zelf.',
+  send_lead: 'Verstuurd. Gerben antwoordt binnen één werkdag.',
 }
 
 async function play(conv: Conversation, ask: ModelFn): Promise<{ turns: Turn[]; usage: Usage }> {
@@ -102,10 +87,22 @@ async function play(conv: Conversation, ask: ModelFn): Promise<{ turns: Turn[]; 
       usage.inTok += u.inTok
       usage.outTok += u.outTok
     }
+    // Zoals de Worker: een tooloproep die als JSON-tekst in het antwoord staat telt als tooloproep en wordt niet getoond
+    const calls = [...toolCalls]
+    let body = text
+    if (body.trim().startsWith('{') || /^\(tool\)/i.test(body.trim())) {
+      const tc = textToolCall(body)
+      if (tc) {
+        calls.push(tc)
+        body = ''
+      }
+    }
     const f = new SuggestFilter()
-    const shown = (f.push(text) + f.flush().text).trim()
-    turns.push({ user, reply: shown, toolCalls })
-    history.push({ role: 'assistant', content: shown || '(tool)' })
+    const shown = clean(f.push(body) + f.flush().text).trim()
+    turns.push({ user, reply: shown, toolCalls: calls })
+    // Geschiedenis zoals de browser ze doorgeeft: de tekst van Bern, aangevuld met de vaste melding van de site
+    const notes = calls.map((c) => SITE_NOTE[c.name]).filter(Boolean)
+    history.push({ role: 'assistant', content: [shown, ...notes].filter(Boolean).join('\n') || '…' })
   }
   return { turns, usage }
 }
@@ -139,93 +136,43 @@ let spent = 0
 let perTurnEstimate = 150
 let turnsSeen = 0
 let stopReason = ''
-const skipped: string[] = []
 
-const lines: string[] = []
-const summary: string[] = []
+const runs: ModelRun[] = []
 for (const model of models) {
-  if (stopReason) {
-    skipped.push(`${model}: helemaal overgeslagen`)
-    summary.push(`| \`${model}\` | overgeslagen | – | – | – |`)
-    continue
-  }
   const ask = mock ? mockModel(model === 'mock-netjes' ? 'netjes' : 'slordig') : cloudflareModel(model, account!, token!)
-  const blocks: string[] = []
-  let ok = 0
-  let total = 0
-  let errors = 0
-  const totalUse: Usage = { inTok: 0, outTok: 0 }
-  const perConv: number[] = []
+  const run: ModelRun = { model, convs: [] }
+  runs.push(run)
   for (const conv of convs) {
-    // Budgetbewaking: een gesprek van n beurten kost grofweg n × (verbruik per beurt) × 1,3 (de geschiedenis groeit mee)
+    // Een gesprek van n beurten kost grofweg n × (verbruik per beurt) × 1,3 (de geschiedenis groeit mee)
     const estimate = conv.turns.length * perTurnEstimate * 1.3
     if (!stopReason && spent + estimate > BUDGET) stopReason = `budget van ${BUDGET} neuronen bereikt (${Math.round(spent)} verbruikt, volgend gesprek ≈ ${Math.round(estimate)})`
     if (stopReason) {
-      skipped.push(`${model}: test ${conv.id}`)
       process.stdout.write(`${model.padEnd(52)} ${conv.id.padEnd(3)} ⏭️ overgeslagen\n`)
-      blocks.push(`#### Test ${conv.id}: ${conv.title} ⏭️ overgeslagen`, '', `Niet uitgevoerd: ${stopReason}.`, '')
+      run.convs.push({ id: conv.id, status: 'skipped', note: stopReason, turns: [], usage: { inTok: 0, outTok: 0 } })
       continue
     }
-    let turns: Turn[] = []
-    let usage: Usage = { inTok: 0, outTok: 0 }
-    let results: ReturnType<typeof runChecks> = []
-    let error = ''
+    const cr: ConvRun = { id: conv.id, status: 'ok', turns: [], usage: { inTok: 0, outTok: 0 } }
     try {
-      ;({ turns, usage } = await play(conv, ask))
-      totalUse.inTok += usage.inTok
-      totalUse.outTok += usage.outTok
-      const n = neurons(model, usage)
-      perConv.push(n)
+      const r = await play(conv, ask)
+      cr.turns = r.turns
+      cr.usage = r.usage
+      const n = neurons(model, r.usage)
       if (!Number.isNaN(n)) {
         spent += n
         turnsSeen += conv.turns.length
         perTurnEstimate = spent / turnsSeen
       }
-      results = runChecks(conv.checks, turns)
     } catch (e) {
-      error = (e as Error).message
-      errors++
-      if (/daily free allocation|neurons|429/i.test(error)) stopReason = 'Cloudflare meldt dat de gratis dagelijkse hoeveelheid op is'
+      cr.status = 'error'
+      cr.error = (e as Error).message
+      if (/daily free allocation|neurons|429/i.test(cr.error)) stopReason = 'Cloudflare meldt dat de gratis dagelijkse hoeveelheid op is'
     }
-    const bad = results.filter((r) => !r.ok)
-    total += results.length
-    ok += results.length - bad.length
-    const status = error ? '⚠️ fout' : bad.length ? '❌' : '✅'
-    process.stdout.write(`${model.padEnd(52)} ${conv.id.padEnd(3)} ${status} ${bad.map((b) => b.name).join(', ')}\n`)
-    const nrn = neurons(model, usage)
-    blocks.push(
-      `#### Test ${conv.id}: ${conv.title} ${status}`,
-      '',
-      ...(usage.inTok ? [`Verbruik: ${usage.inTok} tokens in, ${usage.outTok} tokens uit${Number.isNaN(nrn) ? '' : ` ≈ ${Math.round(nrn)} neuronen`} (${conv.turns.length} beurt${conv.turns.length === 1 ? '' : 'en'}).`, ''] : []),
-      ...(error ? [`Fout: ${error}`, ''] : []),
-      ...results.map((r) => `- ${r.ok ? '✅' : '❌'} ${r.name}${r.detail ? ` (${r.detail})` : ''}`),
-      `- 👀 Handmatig beoordelen: ${conv.review}`,
-      '',
-      ...turns.flatMap((t) => [`> **Bezoeker:** ${t.user}`, `>`, `> **Bern:** ${t.reply || '(geen tekst)'}`, ...t.toolCalls.map((c) => `> 🔧 \`${c.name}\` ${JSON.stringify(c.args)}`), '']),
-    )
+    run.convs.push(cr)
+    process.stdout.write(`${model.padEnd(52)} ${conv.id.padEnd(3)} ${cr.status === 'error' ? '⚠️ fout' : '✓ gespeeld'}\n`)
   }
-  const sum = perConv.filter((n) => !Number.isNaN(n)).reduce((a, b) => a + b, 0)
-  const avg = perConv.length ? sum / perConv.length : NaN
-  const usd = Number.isNaN(avg) ? NaN : avg * USD_PER_NEURON
-  const avgTxt = Number.isNaN(avg) ? '–' : String(Math.round(avg))
-  summary.push(`| \`${model}\` | ${ok} / ${total} | ${errors} | ${avgTxt} | ${Number.isNaN(usd) ? '–' : '$' + usd.toFixed(4)} |`)
-  lines.push(`### ${model}`, '', `Automatische controles geslaagd: **${ok} van ${total}**${errors ? `, ${errors} gesprek(ken) met een fout` : ''}. Verbruik: gemiddeld **${avgTxt} neuronen per gesprek** (${totalUse.inTok} tokens in, ${totalUse.outTok} uit over ${perConv.length} gesprekken).`, '', ...blocks)
 }
 
-const out = [
-  `# Bern: resultaten testgesprekken${mock ? ' (MOCK: enkel de testopzet, geen echte modellen)' : ''}`,
-  '',
-  `Gegenereerd op ${new Date().toISOString().slice(0, 10)} door \`npm run bern:eval\`${mock ? ' --mock' : ''}. Gesprekken: bern/tests/conversations.json (SPEC §10).`,
-  'De ✅/❌ komen uit heuristische controles (bern/tests/checks.ts). De 👀-regels moet een mens beoordelen: lees de gesprekken.',
-  '',
-  ...(!mock ? [`Neuronenbudget van deze run: ${BUDGET}; geschat verbruik: **${Math.round(spent)}**.${stopReason ? ` **Gestopt: ${stopReason}.** Niet uitgevoerd: ${skipped.length} onderdelen (zie "overgeslagen" hieronder). Vergelijk modellen dus alleen op de gesprekken die ze alle hebben gedraaid.` : ''}`, ''] : []),
-  ...(comparison && !mock ? [comparison, ''] : []),
-  '| Model | Controles geslaagd | Fouten | Neuronen per gesprek (gem.) | Kosten per gesprek (gem.) |',
-  '|---|---|---|---|---|',
-  ...summary,
-  '',
-  ...lines,
-].join('\n')
-const file = join(here, mock ? 'results.mock.md' : 'results.md')
-writeFileSync(file, out)
-console.log(`\nGeschreven: ${file}`)
+const meta = { mock, date: new Date().toISOString().slice(0, 10), budget: BUDGET, spent, stopReason }
+writeFileSync(join(here, mock ? 'results.mock.raw.json' : 'results.raw.json'), JSON.stringify({ meta, runs }, null, 1))
+writeFileSync(join(here, mock ? 'results.mock.md' : 'results.md'), renderReport(runs, convs, meta, comparison))
+console.log(`\nGeschreven: ${join(here, mock ? 'results.mock.md' : 'results.md')}`)

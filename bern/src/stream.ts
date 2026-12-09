@@ -7,6 +7,8 @@
  * Beide worden hier ondersteund, evenals een niet-gestreamd JSON-antwoord. Denkteksten (reasoning) worden genegeerd.
  */
 
+import { TOOL_NAMES } from './tools.ts'
+
 export type ToolCall = { name: string; args: unknown }
 export type ModelEvent = { text: string } | { toolCalls: ToolCall[] }
 
@@ -14,11 +16,37 @@ type Slot = { name: string; args: string | Record<string, unknown> }
 
 function parseArgs(a: string | Record<string, unknown>): unknown {
   if (typeof a !== 'string') return a
+  const s = a.trim() || '{}'
   try {
-    return JSON.parse(a || '{}')
+    return JSON.parse(s)
   } catch {
-    return null
+    // Herstel: het eerste volledige JSON-object in de tekst (bv. twee objecten achter elkaar, of tekst erna).
+    // Een afgekapt object (bv. max_tokens bereikt tijdens het denkwerk van gpt-oss) blijft null: dan weigert de Worker de tool veilig.
   }
+  const start = s.indexOf('{')
+  if (start < 0) return null
+  let depth = 0
+  let inString = false
+  let escaped = false
+  for (let i = start; i < s.length; i++) {
+    const ch = s[i]
+    if (inString) {
+      if (escaped) escaped = false
+      else if (ch === '\\') escaped = true
+      else if (ch === '"') inString = false
+      continue
+    }
+    if (ch === '"') inString = true
+    else if (ch === '{') depth++
+    else if (ch === '}' && --depth === 0) {
+      try {
+        return JSON.parse(s.slice(start, i + 1))
+      } catch {
+        return null
+      }
+    }
+  }
+  return null
 }
 
 /** Verzamelt tekst en tooloproepen uit één JSON-stuk van het model */
@@ -153,5 +181,22 @@ export class SuggestFilter {
           .slice(0, 2)
       : []
     return { text, suggestions }
+  }
+}
+
+/**
+ * Sommige modellen schrijven de tooloproep als JSON-tekst in plaats van via tool_calls (ook gemeten bij Mistral).
+ * Een voorafgaande "(tool)"-marker of een codeblok eromheen wordt genegeerd.
+ */
+export function textToolCall(text: string): ToolCall | null {
+  try {
+    const cleaned = text.trim().replace(/^\(tool\)\s*/i, '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
+    const j = JSON.parse(cleaned)
+    const name = j?.name ?? j?.function?.name
+    const args = j?.arguments ?? j?.parameters ?? j?.function?.arguments
+    if (!(TOOL_NAMES as readonly string[]).includes(name)) return null
+    return { name, args: typeof args === 'string' ? JSON.parse(args) : args }
+  } catch {
+    return null
   }
 }

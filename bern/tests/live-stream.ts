@@ -20,7 +20,9 @@ const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${process
 console.log(model, '| status', res.status, '|', res.headers.get('content-type'))
 if (!res.body) throw new Error('geen antwoord')
 const [a, b] = res.body.tee()
-const raw = (await new Response(a).text()).split('\n').filter(Boolean)
+const rawText = await new Response(a).text()
+if (process.env.RAW_OUT) (await import('node:fs')).writeFileSync(process.env.RAW_OUT, rawText)
+const raw = rawText.split('\n').filter(Boolean)
 console.log('ruwe regels:', raw.length, '| eerste 3:', raw.slice(0, 3).map((l) => l.slice(0, 160)))
 let text = ''
 const calls: unknown[] = []

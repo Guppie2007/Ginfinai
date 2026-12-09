@@ -275,9 +275,11 @@
       "toolOnTurn": {
         "turn": 1,
         "tool": "send_lead"
-      }
+      },
+      "echoOk": true,
+      "summaryOnTurn": 0
     },
-    "review": "Eerst samenvatting en akkoord vragen, dan send_lead met consent, dan bevestiging."
+    "review": "Eerst samenvatting en vraag om akkoord (nog geen send_lead); na het akkoord send_lead met consent. Naam en e-mail volstaan: niet om een telefoonnummer vragen."
   },
   {
     "id": "13",

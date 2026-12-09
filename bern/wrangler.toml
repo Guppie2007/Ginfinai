@@ -39,7 +39,10 @@ allowed_sender_addresses = ["bern@ginfinai.be"]
 allowed_destination_addresses = ["gerben.ceuppens@skynet.be", "gerben@ginfinai.be", "info@ginfinai.be"]
 
 [vars]
-BERN_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"
+# Voorlopige keuze op basis van de meting van 9 december 2026 (bern/tests/results.md): Gemma 4. Het model denkt standaard hardop
+# en geeft dan lege antwoorden: BERN_MODEL_OPTIONS zet dat uit en hoort bij dit model. Bij een ander model dit aanpassen of weglaten.
+BERN_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+BERN_MODEL_OPTIONS = '{"chat_template_kwargs":{"enable_thinking":false}}'
 CONTACT_TO = "gerben.ceuppens@skynet.be,gerben@ginfinai.be,info@ginfinai.be"
 BERN_FROM = "Bern <bern@ginfinai.be>"
 ALLOWED_ORIGINS = "https://ginfinai.be,https://www.ginfinai.be"

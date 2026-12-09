@@ -95,3 +95,15 @@ test('validatePrefill: alleen bekende onderwerpen en budgetten, bericht verplich
   assert.equal(validatePrefill({ subject: 'website' }), null)
   assert.deepEqual(validatePrefill({ message: 'Hallo', subject: 'nope', budget: 'unsure' }), { message: 'Hallo', subject: undefined, budget: 'unsure' })
 })
+
+test('stream: tooloproepargumenten herstellen (dubbel object, tekst erna) en afgekapte JSON blijft null', async () => {
+  const run = async (args: string) => {
+    const body = sse({ choices: [{ delta: { tool_calls: [{ index: 0, id: 'c', function: { name: 'send_lead', arguments: args } }] } }] }, '[DONE]')
+    return (await collect(streamOf(body, 17))).calls[0]?.args
+  }
+  assert.deepEqual(await run('{"name":"Jan","consent":true}'), { name: 'Jan', consent: true })
+  assert.deepEqual(await run('{"name":"Jan"}{"name":"Jan"}'), { name: 'Jan' })
+  assert.deepEqual(await run('{"name":"Jan, \\"de\\" {man}"} en nog wat tekst'), { name: 'Jan, "de" {man}' })
+  assert.equal(await run('{"name":"Jan","summary":'), null)
+  assert.equal(await run('geen json'), null)
+})

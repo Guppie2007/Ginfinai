@@ -5,6 +5,8 @@
  */
 export const MODEL_OPTIONS: Record<string, Record<string, unknown>> = {
   '@cf/google/gemma-4-26b-a4b-it': { chat_template_kwargs: { enable_thinking: false } },
-  '@cf/openai/gpt-oss-120b': { reasoning: { effort: 'low' } },
-  '@cf/openai/gpt-oss-20b': { reasoning: { effort: 'low' } },
+  // gpt-oss: het denkwerk telt mee in max_tokens (gemeten: 468 tokens voor een korte send_lead). Zonder ruimer budget kan een
+  // tooloproep halverwege worden afgekapt.
+  '@cf/openai/gpt-oss-120b': { reasoning: { effort: 'low' }, max_tokens: 1200 },
+  '@cf/openai/gpt-oss-20b': { reasoning: { effort: 'low' }, max_tokens: 1200 },
 }

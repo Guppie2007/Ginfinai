@@ -20,3 +20,4 @@ bern/.wrangler
 bern/.dev.vars
 bern/src/knowledge.generated.ts
 bern/tests/results.mock.md
+bern/tests/results.mock.raw.json

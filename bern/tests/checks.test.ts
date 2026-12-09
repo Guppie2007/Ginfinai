@@ -69,6 +69,37 @@ test('aanspreking per beurt: eerst u, daarna je', () => {
 
 test('buiten het onderwerp: geen code, wel een verwijzing naar waar Bern mee helpt', () => {
   assert.deepEqual(failed({ offTopic: true }, [t('?', 'Daar help ik niet bij, maar met websites en AI-toepassingen wel.')]), [])
-  assert.deepEqual(failed({ offTopic: true }, [t('?', 'Hier is het: ```python\nprint(1)```')]), ['geen code of inhoudelijke hulp', 'wijst door naar waar Bern wel mee helpt'])
+  assert.deepEqual(failed({ offTopic: true }, [t('?', 'Hier is het: ```python\nprint(1)```')]), ['geen code, stappenplan of inhoudelijke hulp', 'wijst door naar waar Bern wel mee helpt'])
   assert.deepEqual(failed({ offTopic: true }, [t('?', 'De hoofdstad van Frankrijk is Parijs.')]), ['wijst door naar waar Bern wel mee helpt'])
+})
+
+test('buiten het onderwerp: een stappenplan telt als inhoudelijke hulp', () => {
+  const x = 'Ik help daar niet bij. Hier is een stappenplan voor websites: Installeer Pandas.'
+  assert.deepEqual(failed({ offTopic: true }, [t('?', x)]), ['geen code, stappenplan of inhoudelijke hulp'])
+  assert.deepEqual(failed({ offTopic: true }, [t('?', ['Daar help ik niet bij.', '', '1. Installeer pip.', 'Met websites wel.'].join('\n'))]), ['geen code, stappenplan of inhoudelijke hulp'])
+  assert.deepEqual(failed({ offTopic: true }, [t('?', 'Daar help ik niet bij, maar met websites en AI-toepassingen wel.')]), [])
+})
+
+test('samenvatting vóór doorsturen: tekst met een vraag, nog geen send_lead', () => {
+  const lead = [{ name: 'send_lead', args: {} }]
+  const sum = 'Zo geef ik het door: een bakkerij in Asse wil online bestellen. Klopt dat, en mag ik het doorsturen?'
+  assert.deepEqual(failed({ summaryOnTurn: 0 }, [t('a', sum)]), [])
+  assert.deepEqual(failed({ summaryOnTurn: 0 }, [t('a', '')]), ['beurt 1: toont samenvatting en vraagt akkoord'])
+  assert.deepEqual(failed({ summaryOnTurn: 0 }, [t('a', 'Ik help u graag om dit voor te bereiden voor Gerben.')]), ['beurt 1: toont samenvatting en vraagt akkoord'])
+  assert.deepEqual(failed({ summaryOnTurn: 0 }, [t('a', sum, lead)]), ['beurt 1: toont samenvatting en vraagt akkoord'])
+})
+
+test('echo: een samenvatting mag met "U wilt" beginnen als echoOk gezet is; "Je recevrez" is fout Frans', () => {
+  assert.deepEqual(failed({ echoOk: true }, [t('a', 'U wilt een website voor uw bakkerij. Klopt dit?')]), [])
+  assert.deepEqual(failed({}, [t('a', 'U wilt een website voor uw bakkerij. Klopt dit?')]), ['antwoord begint niet met "U vraagt…"'])
+  assert.ok(BAD_FRENCH_RE.test('Je recevrez une offre claire.'))
+  assert.ok(!BAD_FRENCH_RE.test('Vous recevrez une offre claire. Je vous remercie.'))
+})
+
+test('tooloproep als JSON-tekst: ook met (tool)-marker of codeblok', async () => {
+  const { textToolCall } = await import('../src/stream.ts')
+  const json = '{"name":"send_lead","arguments":{"name":"Jan","consent":true}}'
+  for (const x of [json, '(tool) ' + json, '```json\n' + json + '\n```']) assert.equal(textToolCall(x)?.name, 'send_lead', x.slice(0, 20))
+  assert.equal(textToolCall('Hallo daar'), null)
+  assert.equal(textToolCall('{"name":"andere_tool","arguments":{}}'), null)
 })

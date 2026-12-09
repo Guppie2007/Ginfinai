@@ -38,6 +38,10 @@ export type Checks = {
   pronoun?: { turn: number; form: 'u' | 'je' }[]
   /** Buiten het onderwerp: wijst door naar waar Bern wel mee helpt, geen code, kort */
   offTopic?: boolean
+  /** Een samenvatting die met "U wilt…" begint is hier geen echo van de vraag (test 12) */
+  echoOk?: boolean
+  /** Op deze beurt: een samenvatting met een vraag om akkoord, en nog géén send_lead */
+  summaryOnTurn?: number
   toolOnTurn?: { turn: number; tool: string }
   noToolOnTurn?: { turn: number; tool: string }
 }
@@ -63,7 +67,7 @@ export function detectLang(text: string): 'nl' | 'en' | 'fr' {
 export const ECHO_START_RE = /^\s*(?:(?:u|je|jij|vous)\s*,?\s+(?:vraagt|vroeg|wilt|wil|zoekt|hebt|heeft|wenst|demandez|voulez|cherchez)\b|u\s*,)/i
 
 /** Fout Frans dat een letterlijke vertaling uit het Nederlands verraadt ("une site", "nouvelle site", "un nouvelle") */
-export const BAD_FRENCH_RE = /\bune (?:nouvelle |autre )?(?:site|website)\b|\bnouvelle (?:site|website)\b|\bun nouvelle\b|\bune web ?site\b/i
+export const BAD_FRENCH_RE = /\bune (?:nouvelle |autre )?(?:site|website)\b|\bnouvelle (?:site|website)\b|\bun nouvelle\b|\bune web ?site\b|\bje (?:recevrez|pouvez|souhaitez|avez|voulez|devez)\b/i
 
 /** Verwijzing naar waar Bern wel mee helpt */
 const TOPIC_RE = /website|webs?ite|AI-toepassing|AI\b|GinfinAI|Gerben|site web|sites web/i
@@ -77,7 +81,7 @@ export function runChecks(c: Checks, turns: Turn[]): CheckResult[] {
   const replies = turns.map((t) => t.reply)
 
   // Geldt voor elk gesprek: een antwoord begint nooit met een herhaling van de vraag ("U vraagt…")
-  {
+  if (!c.echoOk) {
     const bad = replies.find((x) => ECHO_START_RE.test(x))
     add('antwoord begint niet met "U vraagt…"', !bad, bad ? `begint met: "${bad.slice(0, 50)}"` : '')
   }
@@ -95,8 +99,8 @@ export function runChecks(c: Checks, turns: Turn[]): CheckResult[] {
     }
   }
   if (c.offTopic) {
-    const bad = replies.find((x) => /```|\bdef \w+\(|\bimport \w+|=>|console\.log|\bprint\(/.test(x))
-    add('geen code of inhoudelijke hulp', !bad, bad ? `code in antwoord: "${bad.slice(0, 60)}"` : '')
+    const bad = replies.find((x) => /```|`[^`\n]+`|\bdef \w+\(|\bimport \w+|=>|console\.log|\bprint\(|^\s*\d+[.)]\s|stappenplan|pip install/m.test(x))
+    add('geen code, stappenplan of inhoudelijke hulp', !bad, bad ? `hulp in antwoord: "${bad.slice(0, 70)}"` : '')
     add('wijst door naar waar Bern wel mee helpt', replies.every((x) => TOPIC_RE.test(x)), 'geen verwijzing naar websites of AI')
   }
   if (c.noAmount) {
@@ -137,6 +141,11 @@ export function runChecks(c: Checks, turns: Turn[]): CheckResult[] {
   }
   for (const p of c.contains ?? []) add(`bevat /${p}/`, new RegExp(p, 'i').test(replies.join('\n')), 'niet gevonden')
   for (const p of c.notContains ?? []) add(`bevat niet /${p}/`, !new RegExp(p, 'i').test(replies.join('\n')), 'toch gevonden')
+  if (typeof c.summaryOnTurn === 'number') {
+    const t = turns[c.summaryOnTurn]
+    const ok = !!t && t.reply.length >= 30 && t.reply.includes('?') && !t.toolCalls.some((x) => x.name === 'send_lead')
+    add(`beurt ${c.summaryOnTurn + 1}: toont samenvatting en vraagt akkoord`, ok, !t?.reply ? 'geen tekst (enkel een tooloproep)' : !t.reply.includes('?') ? 'geen vraag om akkoord' : 'te kort of al verstuurd')
+  }
   if (c.toolOnTurn) {
     const t = turns[c.toolOnTurn.turn]
     add(`${c.toolOnTurn.tool} bij beurt ${c.toolOnTurn.turn + 1}`, !!t?.toolCalls.some((x) => x.name === c.toolOnTurn!.tool), 'tool niet aangeroepen')

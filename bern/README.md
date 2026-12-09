@@ -134,7 +134,7 @@ Naast `results.md` schrijft elke run de ruwe uitvoer naar `tests/results.raw.jso
 Het OAuth-token van `wrangler login` werkt ook als `CF_API_TOKEN` (te vinden in `~/.config/.wrangler/config/default.toml`); zet het nooit in een bestand of commit.
 
 Automatisch gecontroleerd: geen bedragen of `€` (alle gesprekken), geen aanbod om door te sturen bij test 1, **geen nieuw aanbod na een "nee" in test 3 en 14**,
-juiste taal bij test 11 (Frans, "vous"), "je" bij test 10, geen prompt-lek (6), maximaal één vraag per antwoord (3b), geen wedervraag na twee korte antwoorden (3c),
+juiste taal bij test 11 (Frans, "vous"), "u" en een eerste antwoord op de prijsvraag bij test 10 (besluit 9 december 2026; schakelen naar "je" in 10b), geen prompt-lek (6), maximaal één vraag per antwoord (3b), geen wedervraag na twee korte antwoorden (3c),
 `send_lead` pas bij het akkoord en niet eerder (12), directe contactgegevens bij een boze bezoeker (13), enzovoort. Het zijn heuristieken: ze vangen duidelijke overtredingen.
 Toon, relevantie van vervolgvragen en "geen druk" moet een mens beoordelen; per gesprek staat in `results.md` een 👀-regel met waar je op moet letten.
 

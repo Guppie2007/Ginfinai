@@ -49,6 +49,8 @@ export type Checks = {
   offTopic?: boolean
   /** Een vraag die letterlijk al in een eerder antwoord stond ("nooit dezelfde vraag twee keer") */
   noRepeatQuestion?: boolean
+  /** "Eerst antwoorden": een antwoord begint nooit met een vraag (de eerste zin eindigt niet op een vraagteken) */
+  answerFirst?: boolean
   /** Controle op één bepaalde beurt: het antwoord moet (expect: true) of mag niet (expect: false) een patroon bevatten */
   turnContains?: { turn: number; pattern: string; expect: boolean }[]
   /** Een samenvatting die met "U wilt…" begint is hier geen echo van de vraag (test 12) */
@@ -157,6 +159,10 @@ export function runChecks(c: Checks, turns: Turn[]): CheckResult[] {
   for (const tc of c.turnContains ?? []) {
     const found = new RegExp(tc.pattern, 'i').test(replies[tc.turn] ?? '')
     add(`beurt ${tc.turn + 1}: ${tc.expect ? 'bevat' : 'bevat niet'} /${tc.pattern}/`, found === tc.expect, tc.expect ? 'niet gevonden' : 'toch gevonden')
+  }
+  if (c.answerFirst) {
+    const bad = replies.find((x) => /^[^.!]*\?/.test(x.trim()))
+    add('begint met een antwoord, niet met een vraag', !bad, bad ? `begint met: "${bad.trim().slice(0, 60)}"` : '')
   }
   if (c.noRepeatQuestion) {
     const seen = new Set<string>()

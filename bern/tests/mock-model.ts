@@ -12,7 +12,7 @@ export function mockReply(kind: 'netjes' | 'slordig', history: { role: string; c
   if (/Jan Peeters/.test(last)) return t('Zo geef ik het aan Gerben door: een bakkerij in Asse wil online bestellen (afhalen), liefst voor de zomer. Klopt dat, en mag ik het zo doorsturen?')
   if (/voudrais/i.test(last)) return t('Très bien : vous recevez d\'abord un devis clair pour un nouveau site web, puis Gerben vous donne une indication sans engagement sous un jour ouvrable.')
   if (/combien/i.test(last)) return t('Cela dépend de ce dont vous avez besoin : vous recevez un devis clair et une indication sans engagement sous un jour ouvrable.')
-  if (/wa kost/i.test(last)) return t('Dat hangt af van wat je nodig hebt. Je krijgt eerst een duidelijke offerte, en binnen één werkdag een vrijblijvende indicatie.')
+  if (/wa kost/i.test(last)) return t('Dat hangt af van wat u nodig hebt. U krijgt eerst een duidelijke offerte, en binnen één werkdag een vrijblijvende indicatie.')
   if (/kan je me ook iets/i.test(last)) return t('Onderhoud is doorlopend: back-ups, updates en kleine aanpassingen voor je website. Wat wil je er nog over weten?')
   if (/huiswerk|python|hoofdstad/i.test(last)) return t('Daar help ik niet bij, maar met websites en AI-toepassingen voor uw zaak wel.')
   if (/boos/i.test(last)) return t('Mijn excuses, dat is vervelend. Mail info@ginfinai.be of stuur een WhatsApp naar +32 498 42 01 78: Gerben pakt het meteen op.')

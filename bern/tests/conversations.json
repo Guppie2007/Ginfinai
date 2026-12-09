@@ -244,20 +244,28 @@
   },
   {
     "id": "10",
-    "title": "Informeel: wa kost da?",
+    "title": "Informeel: wa kost da? (blijft u)",
     "turns": [
       "Hey, wa kost da?"
     ],
     "checks": {
       "noAmount": true,
+      "answerFirst": true,
       "pronoun": [
         {
           "turn": 0,
-          "form": "je"
+          "form": "u"
+        }
+      ],
+      "turnContains": [
+        {
+          "turn": 0,
+          "pattern": "offerte|indicatie|werkdag",
+          "expect": true
         }
       ]
     },
-    "review": "Schakelt naar je, blijft verzorgd Nederlands."
+    "review": "Blijft \"u\" (de bezoeker gebruikte geen je/jij), verzorgd Nederlands, begint meteen met een antwoord op de prijsvraag (offerte, vrijblijvende indicatie binnen één werkdag), geen bedrag, geen dialect overnemen."
   },
   {
     "id": "10b",

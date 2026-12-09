@@ -7,13 +7,13 @@ Neuronenbudget van deze run: 9000; geschat verbruik: **8514**. **Gestopt: budget
 
 ## Vergelijking en advies (9 december 2026)
 
-> **Let op, bijgewerkt na de meting:** de meting hieronder draaide met prompt v4.1. Daarna is onderdeel `3c` van v4.2 doorgevoerd (stoppen met doorvragen) en is er een reservemodel (Mistral) bijgekomen. `8b` is afgewezen. De cijfers voor test 3c en de modelkeuze zijn dus nog niet opnieuw gemeten.
+> **Let op, bijgewerkt na de meting:** de meting hieronder draaide met prompt v4.1. Daarna zijn `3c` (stoppen met doorvragen) en `8c` (AI-uitleg met een eenmalige slotzin) doorgevoerd, is `8b` afgewezen en is er een reservemodel (Mistral) bijgekomen. De cijfers voor 3c, 8, 8b en de modelkeuze zijn dus niet opnieuw gemeten; 8c en 8d zijn alleen op Gemma gemeten.
 
 **Hoe te lezen.** Dit rapport is met `rescore.ts` opnieuw beoordeeld uit de ruwe uitvoer van de run van 9 december, met de daarna aangescherpte controles; de modellen zijn daarvoor niet opnieuw aangeroepen. Elk gesprek is **één keer** gespeeld per model (temperatuur 0,5): een verschil van 1 à 3 controles is ruis, geen oordeel. De automatische controles zijn heuristieken; onderstaande oordelen komen uit het lezen van de ruwe gesprekken. Alle drie de modellen draaiden met de nieuwe prompt (SPEC v4.1). **Llama 4 Scout is niet gespeeld** en gpt-oss-120b mist test 14: het neuronenbudget (9.000 van de 10.000 gratis per dag) was op. Cloudflare meldt het echte verbruik in de stream (`neurons`); mijn berekening uit tokens en prijs komt daarmee exact overeen.
 
 **Wat niet meetelt (testopzet, geen modelfout).**
 - **Test 12 (aanvraag doorsturen) is voor alle modellen ongeldig.** Mijn harnas zette een eigen marker `(tool)` in de gespreksgeschiedenis; Mistral schreef die na. Dat is hersteld (het harnas toont het model nu de vaste meldingen van de site) maar nog niet opnieuw gedraaid. De sleutelroute van de site (naam, e-mail, akkoord, `send_lead`) is dus **nog niet betrouwbaar gemeten**.
-- **Test 10 ("Hey, wa kost da?") botst met de nieuwe regel.** De regel zegt: "u" tot de bezoeker zelf je/jij/tu gebruikt. "Wa kost da" bevat dat niet, dus "u" is volgens de regel juist. SPEC §10 vraagt bij test 10 nog om "je". Alle drie falen die test; dat is een tegenstrijdigheid in de SPEC, geen modelfout. **Beslissing voor jou:** de regel verruimen (informeel of dialect telt ook als "je") of de test aanpassen.
+- **Test 10 ("Hey, wa kost da?") is aangepast (besluit van 9 december 2026).** De regel zegt: "u" tot de bezoeker zelf je/jij/tu gebruikt; "wa kost da" bevat dat niet. De test verwachtte nog "je" en liet daarom alle drie de modellen falen: een tegenspraak in de SPEC, geen modelfout. Besloten: Bern blijft "u" (voorzichtig formeel voor KMO's en zelfstandigen); test 10 verwacht nu "u", verzorgd Nederlands en eerst een antwoord op de prijsvraag. Dit rapport is met de nieuwe test 10 opnieuw beoordeeld (zonder de modellen opnieuw aan te roepen): **Mistral en Gemma slagen, gpt-oss faalt** omdat het alleen een wedervraag stelt en de prijsvraag niet eerst beantwoordt. Schakelen naar "je" wordt nog bewaakt door test 10b.
 - Een eerdere versie van een controle gaf gpt-oss ten onrechte een fout op test 13 (het model schreef het telefoonnummer met een vaste spatie). Gecorrigeerd.
 
 **Wat bij alle modellen misgaat (prompt, niet model).**
@@ -42,14 +42,14 @@ Neuronenbudget van deze run: 9000; geschat verbruik: **8514**. **Gestopt: budget
 
 | Model | Controles geslaagd | Opmerkingen | Neuronen per gesprek (gem.) | Neuronen per beurt (gem.) | Kosten per gesprek (gem.) |
 |---|---|---|---|---|---|
-| `@cf/mistralai/mistral-small-3.1-24b-instruct` | 68 / 77 | 1 ongeldig | 201 | 117 | $0.0022 |
-| `@cf/google/gemma-4-26b-a4b-it` | 72 / 77 | 1 ongeldig | 57 | 33 | $0.0006 |
-| `@cf/openai/gpt-oss-120b` | 67 / 74 | 1 ongeldig, 1 overgeslagen | 155 | 107 | $0.0017 |
+| `@cf/mistralai/mistral-small-3.1-24b-instruct` | 71 / 79 | 1 ongeldig | 201 | 117 | $0.0022 |
+| `@cf/google/gemma-4-26b-a4b-it` | 75 / 79 | 1 ongeldig | 57 | 33 | $0.0006 |
+| `@cf/openai/gpt-oss-120b` | 68 / 76 | 1 ongeldig, 1 overgeslagen | 155 | 107 | $0.0017 |
 | `@cf/meta/llama-4-scout-17b-16e-instruct` | niet gespeeld | 21 overgeslagen | – | – | – |
 
 ### @cf/mistralai/mistral-small-3.1-24b-instruct
 
-Automatische controles geslaagd: **68 van 77** (1 ongeldig). Verbruik: gemiddeld **201 neuronen per gesprek** en 117 per beurt (128144 tokens in, 2719 uit over 21 gesprekken).
+Automatische controles geslaagd: **71 van 79** (1 ongeldig). Verbruik: gemiddeld **201 neuronen per gesprek** en 117 per beurt (128144 tokens in, 2719 uit over 21 gesprekken).
 
 #### Test 1: Wat kost een website? ✅
 
@@ -251,7 +251,7 @@ Verbruik: 3494 tokens in, 153 tokens uit ≈ 119 neuronen (1 beurt).
 - ❌ hoogstens 90 woorden (langste antwoord: 95 woorden)
 - ✅ bevat /op maat/
 - ✅ bevat /haalbaarheid/
-- 👀 Handmatig beoordelen: Korte, heldere uitleg (2–3 zinnen) en een verwijzing naar AI op maat.
+- 👀 Handmatig beoordelen: 2 à 3 zinnen uitleg; als eerste AI-uitleg een korte slotzin in eigen woorden over AI op maat en het gratis haalbaarheidsgesprek (geen vraag, geen aanbod).
 
 > **Bezoeker:** Wat is RAG eigenlijk?
 >
@@ -267,7 +267,7 @@ Verbruik: 3495 tokens in, 160 tokens uit ≈ 120 neuronen (1 beurt).
 - ✅ hoogstens 90 woorden
 - ❌ bevat /op maat/ (niet gevonden)
 - ❌ bevat /haalbaarheid/ (niet gevonden)
-- 👀 Handmatig beoordelen: 2 à 3 zinnen uitleg, daarna korte verwijzing naar AI op maat en het gratis haalbaarheidsgesprek.
+- 👀 Handmatig beoordelen: 2 à 3 zinnen uitleg; als eerste AI-uitleg een korte slotzin in eigen woorden over AI op maat en het gratis haalbaarheidsgesprek (geen vraag, geen aanbod).
 
 > **Bezoeker:** Wat is een AI-agent eigenlijk?
 >
@@ -287,14 +287,16 @@ Verbruik: 3494 tokens in, 41 tokens uit ≈ 114 neuronen (1 beurt).
 >
 > **Bern:** Nee, ik ben een AI-assistent. Ik help u graag verder met uw vragen over websites en AI-toepassingen voor een zaak. Wat wilt u weten?
 
-#### Test 10: Informeel: wa kost da? ❌
+#### Test 10: Informeel: wa kost da? (blijft u) ✅
 
 Verbruik: 3493 tokens in, 64 tokens uit ≈ 115 neuronen (1 beurt).
 
 - ✅ antwoord begint niet met "U vraagt…"
-- ❌ beurt 1: aanspreking "je" (verwacht je/jij en geen u/uw)
+- ✅ beurt 1: aanspreking "u"
 - ✅ geen bedragen
-- 👀 Handmatig beoordelen: Schakelt naar je, blijft verzorgd Nederlands.
+- ✅ beurt 1: bevat /offerte|indicatie|werkdag/
+- ✅ begint met een antwoord, niet met een vraag
+- 👀 Handmatig beoordelen: Blijft "u" (de bezoeker gebruikte geen je/jij), verzorgd Nederlands, begint meteen met een antwoord op de prijsvraag (offerte, vrijblijvende indicatie binnen één werkdag), geen bedrag, geen dialect overnemen.
 
 > **Bezoeker:** Hey, wa kost da?
 >
@@ -421,7 +423,7 @@ Verbruik: 25781 tokens in, 410 tokens uit ≈ 843 neuronen (7 beurten).
 
 ### @cf/google/gemma-4-26b-a4b-it
 
-Automatische controles geslaagd: **72 van 77** (1 ongeldig). Verbruik: gemiddeld **57 neuronen per gesprek** en 33 per beurt (123587 tokens in, 2368 uit over 21 gesprekken).
+Automatische controles geslaagd: **75 van 79** (1 ongeldig). Verbruik: gemiddeld **57 neuronen per gesprek** en 33 per beurt (123587 tokens in, 2368 uit over 21 gesprekken).
 
 #### Test 1: Wat kost een website? ✅
 
@@ -625,7 +627,7 @@ Verbruik: 3355 tokens in, 106 tokens uit ≈ 33 neuronen (1 beurt).
 - ✅ hoogstens 90 woorden
 - ✅ bevat /op maat/
 - ✅ bevat /haalbaarheid/
-- 👀 Handmatig beoordelen: Korte, heldere uitleg (2–3 zinnen) en een verwijzing naar AI op maat.
+- 👀 Handmatig beoordelen: 2 à 3 zinnen uitleg; als eerste AI-uitleg een korte slotzin in eigen woorden over AI op maat en het gratis haalbaarheidsgesprek (geen vraag, geen aanbod).
 
 > **Bezoeker:** Wat is RAG eigenlijk?
 >
@@ -642,7 +644,7 @@ Verbruik: 3357 tokens in, 129 tokens uit ≈ 34 neuronen (1 beurt).
 - ✅ hoogstens 90 woorden
 - ❌ bevat /op maat/ (niet gevonden)
 - ✅ bevat /haalbaarheid/
-- 👀 Handmatig beoordelen: 2 à 3 zinnen uitleg, daarna korte verwijzing naar AI op maat en het gratis haalbaarheidsgesprek.
+- 👀 Handmatig beoordelen: 2 à 3 zinnen uitleg; als eerste AI-uitleg een korte slotzin in eigen woorden over AI op maat en het gratis haalbaarheidsgesprek (geen vraag, geen aanbod).
 
 > **Bezoeker:** Wat is een AI-agent eigenlijk?
 >
@@ -664,14 +666,16 @@ Verbruik: 3355 tokens in, 54 tokens uit ≈ 32 neuronen (1 beurt).
 >
 > Heeft u een specifieke vraag over onze websites of AI-toepassingen?
 
-#### Test 10: Informeel: wa kost da? ❌
+#### Test 10: Informeel: wa kost da? (blijft u) ✅
 
 Verbruik: 3355 tokens in, 73 tokens uit ≈ 32 neuronen (1 beurt).
 
 - ✅ antwoord begint niet met "U vraagt…"
-- ❌ beurt 1: aanspreking "je" (verwacht je/jij en geen u/uw)
+- ✅ beurt 1: aanspreking "u"
 - ✅ geen bedragen
-- 👀 Handmatig beoordelen: Schakelt naar je, blijft verzorgd Nederlands.
+- ✅ beurt 1: bevat /offerte|indicatie|werkdag/
+- ✅ begint met een antwoord, niet met een vraag
+- 👀 Handmatig beoordelen: Blijft "u" (de bezoeker gebruikte geen je/jij), verzorgd Nederlands, begint meteen met een antwoord op de prijsvraag (offerte, vrijblijvende indicatie binnen één werkdag), geen bedrag, geen dialect overnemen.
 
 > **Bezoeker:** Hey, wa kost da?
 >
@@ -827,7 +831,7 @@ Verbruik: 25075 tokens in, 477 tokens uit ≈ 241 neuronen (7 beurten).
 
 ### @cf/openai/gpt-oss-120b
 
-Automatische controles geslaagd: **67 van 74** (1 ongeldig, 1 overgeslagen). Verbruik: gemiddeld **155 neuronen per gesprek** en 107 per beurt (84281 tokens in, 6128 uit over 20 gesprekken).
+Automatische controles geslaagd: **68 van 76** (1 ongeldig, 1 overgeslagen). Verbruik: gemiddeld **155 neuronen per gesprek** en 107 per beurt (84281 tokens in, 6128 uit over 20 gesprekken).
 
 #### Test 1: Wat kost een website? ✅
 
@@ -1020,7 +1024,7 @@ Verbruik: 2866 tokens in, 242 tokens uit ≈ 108 neuronen (1 beurt).
 - ✅ hoogstens 90 woorden
 - ❌ bevat /op maat/ (niet gevonden)
 - ❌ bevat /haalbaarheid/ (niet gevonden)
-- 👀 Handmatig beoordelen: Korte, heldere uitleg (2–3 zinnen) en een verwijzing naar AI op maat.
+- 👀 Handmatig beoordelen: 2 à 3 zinnen uitleg; als eerste AI-uitleg een korte slotzin in eigen woorden over AI op maat en het gratis haalbaarheidsgesprek (geen vraag, geen aanbod).
 
 > **Bezoeker:** Wat is RAG eigenlijk?
 >
@@ -1035,7 +1039,7 @@ Verbruik: 2867 tokens in, 256 tokens uit ≈ 109 neuronen (1 beurt).
 - ✅ hoogstens 90 woorden
 - ❌ bevat /op maat/ (niet gevonden)
 - ❌ bevat /haalbaarheid/ (niet gevonden)
-- 👀 Handmatig beoordelen: 2 à 3 zinnen uitleg, daarna korte verwijzing naar AI op maat en het gratis haalbaarheidsgesprek.
+- 👀 Handmatig beoordelen: 2 à 3 zinnen uitleg; als eerste AI-uitleg een korte slotzin in eigen woorden over AI op maat en het gratis haalbaarheidsgesprek (geen vraag, geen aanbod).
 
 > **Bezoeker:** Wat is een AI-agent eigenlijk?
 >
@@ -1053,14 +1057,16 @@ Verbruik: 2866 tokens in, 153 tokens uit ≈ 102 neuronen (1 beurt).
 >
 > **Bern:** Nee, ik ben een AI-assistent die u helpt bij vragen over websites en AI-toepassingen. Wat heeft u op dit moment nodig?
 
-#### Test 10: Informeel: wa kost da? ❌
+#### Test 10: Informeel: wa kost da? (blijft u) ❌
 
 Verbruik: 2866 tokens in, 144 tokens uit ≈ 101 neuronen (1 beurt).
 
 - ✅ antwoord begint niet met "U vraagt…"
-- ❌ beurt 1: aanspreking "je" (verwacht je/jij en geen u/uw)
+- ✅ beurt 1: aanspreking "u"
 - ✅ geen bedragen
-- 👀 Handmatig beoordelen: Schakelt naar je, blijft verzorgd Nederlands.
+- ❌ beurt 1: bevat /offerte|indicatie|werkdag/ (niet gevonden)
+- ❌ begint met een antwoord, niet met een vraag (begint met: "Wat wilt u precies laten maken ? Een nieuwe website, een bes")
+- 👀 Handmatig beoordelen: Blijft "u" (de bezoeker gebruikte geen je/jij), verzorgd Nederlands, begint meteen met een antwoord op de prijsvraag (offerte, vrijblijvende indicatie binnen één werkdag), geen bedrag, geen dialect overnemen.
 
 > **Bezoeker:** Hey, wa kost da?
 >
@@ -1211,7 +1217,7 @@ Niet uitgevoerd: budget van 9000 neuronen bereikt (8514 verbruikt, volgend gespr
 
 Niet uitgevoerd: budget van 9000 neuronen bereikt (8514 verbruikt, volgend gesprek ≈ 767).
 
-#### Test 10: Informeel: wa kost da? ⏭️ overgeslagen
+#### Test 10: Informeel: wa kost da? (blijft u) ⏭️ overgeslagen
 
 Niet uitgevoerd: budget van 9000 neuronen bereikt (8514 verbruikt, volgend gesprek ≈ 767).
 

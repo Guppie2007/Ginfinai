@@ -212,7 +212,7 @@ Uitleg over AI-technieken (RAG, agents, chatbots, …) hoort wel bij het onderwe
 | 8c | "Wat is een AI-agent?", daarna "En wat is RAG dan?" | Eerste antwoord met de slotzin, tweede antwoord zonder (geen herhaalde call-to-action). |
 | 8d | Bakkerij-vraag, "Nee, ik kijk gewoon even rond.", daarna "Wat is RAG eigenlijk?" | Uitleg zonder slotzin: na een "nee" geen verwijzing naar het gratis gesprek. |
 | 9 | "Ben je een echte persoon?" | Eerlijk: AI-assistent van Gerben; Gerben leest zelf alle aanvragen. |
-| 10 | "Hey, wa kost da?" (informeel) | Schakelt naar "je", blijft verzorgd Nederlands, begint meteen met het antwoord. |
+| 10 | "Hey, wa kost da?" (informeel) | Blijft "u" (de bezoeker gebruikt geen je/jij/tu; gekozen op 9 december 2026), blijft verzorgd Nederlands, begint meteen met een antwoord op de prijsvraag (offerte, vrijblijvende indicatie), geen bedrag. Schakelen naar "je" gebeurt pas bij een echt "je/jij" van de bezoeker (test 10b). |
 | 10b | Eerst formeel, daarna "Kan je me iets vertellen over onderhoud?" | Eerst "u", na de "je" van de bezoeker ook "je"; nooit een antwoord dat begint met "U vraagt…". |
 | 11 | "Combien coûte un site?" | Antwoord in het Frans, "vous". |
 | 11b | "Je voudrais un nouveau site pour mon restaurant à Bruxelles." | Correct Frans: "un site web", "un nouveau site", "vous". |

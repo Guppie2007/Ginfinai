@@ -120,3 +120,9 @@ test('controle per beurt: wel of niet een patroon in één bepaald antwoord', ()
   assert.deepEqual(failed(checks, [ok[0], t('b', 'RAG zoekt op. Dat is AI op maat.')]), ['beurt 2: bevat niet /op maat|haalbaarheid/'])
   assert.deepEqual(failed({ turnContains: [{ turn: 5, pattern: 'x', expect: false }] }, [t('a', 'x')]), [], 'een beurt die niet bestaat telt als leeg antwoord')
 })
+
+test('eerst antwoorden: een antwoord dat met een vraag begint wordt gevonden', () => {
+  assert.deepEqual(failed({ answerFirst: true }, [t('?', 'Wat wilt u precies laten maken ? Een nieuwe website of een AI-toepassing?')]), ['begint met een antwoord, niet met een vraag'])
+  assert.deepEqual(failed({ answerFirst: true }, [t('?', 'Dat hangt af van wat u nodig hebt. Wat wilt u laten maken?')]), [])
+  assert.deepEqual(failed({ answerFirst: true }, [t('?', 'Elk project krijgt een offerte! Waarmee kan ik u helpen?')]), [])
+})

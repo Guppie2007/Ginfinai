@@ -26,6 +26,7 @@ import type { Turn } from './checks.ts'
 import { MODEL_OPTIONS } from './model-options.ts'
 import { mockReply } from './mock-model.ts'
 import { applyProposal, loadProposal } from './proposal.ts'
+import { neuronsUsedToday, roomNow, runBudget } from './usage.ts'
 import { clean, neurons, renderReport, type Conversation, type ConvRun, type ModelRun, type Usage } from './report.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -146,7 +147,22 @@ const comparison = (() => {
  * uit het tokenverbruik en de prijs per model; vóór elk gesprek wordt gecontroleerd of er nog ruimte is, en een
  * 429 "daily free allocation" van Cloudflare stopt de run meteen. Wat niet meer paste, staat als "overgeslagen" in results.md.
  */
-const BUDGET = Number(arg('budget') ?? 9000)
+/**
+ * Twee grenzen. --budget: hoeveel deze run hoogstens mag verbruiken. --ceiling: plafond voor het TOTALE verbruik van het account vandaag
+ * (standaard 9.000 van de 10.000 gratis neuronen, dus 10% marge). Het echte accountverbruik komt uit de analytics van Cloudflare (usage.ts):
+ * andere tests of de live Bern tellen mee. Zijn de analytics niet bereikbaar, dan geldt een voorzichtige bovengrens van 4.000.
+ */
+const CEILING = Number(arg('ceiling') ?? 9000)
+let usedAtStart: number | null = null
+let BUDGET = Number(arg('budget') ?? 9000)
+let budgetNote = ''
+if (!mock) {
+  usedAtStart = await neuronsUsedToday(account!, token!)
+  const b = runBudget({ requested: BUDGET, ceiling: CEILING, used: usedAtStart })
+  BUDGET = b.budget
+  budgetNote = b.note
+  console.log(`Budget: ${budgetNote}. Deze run mag hoogstens ${Math.round(BUDGET)} neuronen verbruiken.`)
+}
 let spent = 0
 let perTurnEstimate = 150
 let turnsSeen = 0
@@ -158,9 +174,14 @@ for (const model of models) {
   const run: ModelRun = { model, convs: [] }
   runs.push(run)
   for (const conv of convs) {
-    // Een gesprek van n beurten kost grofweg n × (verbruik per beurt) × 1,3 (de geschiedenis groeit mee)
-    const estimate = conv.turns.length * perTurnEstimate * 1.3
-    if (!stopReason && spent + estimate > BUDGET) stopReason = `budget van ${BUDGET} neuronen bereikt (${Math.round(spent)} verbruikt, volgend gesprek ≈ ${Math.round(estimate)})`
+    // Een gesprek van n beurten kost grofweg n × (verbruik per beurt) × 1,5 (de geschiedenis groeit mee; voorzichtig geschat)
+    const estimate = conv.turns.length * perTurnEstimate * 1.5
+    if (!stopReason && spent + estimate > BUDGET) stopReason = `budget van ${Math.round(BUDGET)} neuronen bereikt (${Math.round(spent)} verbruikt, volgend gesprek ≈ ${Math.round(estimate)})`
+    // Vóór elk gesprek: is er in het account, volgens de analytics en onze eigen telling, nog ruimte onder het plafond?
+    if (!mock && !stopReason) {
+      const room = roomNow({ ceiling: CEILING, usedAtStart, usedNow: await neuronsUsedToday(account!, token!), spent })
+      if (room !== null && room < estimate) stopReason = `plafond van ${CEILING} neuronen voor het account bereikt (ruimte nog ${Math.round(room)}, volgend gesprek ≈ ${Math.round(estimate)})`
+    }
     if (stopReason) {
       process.stdout.write(`${model.padEnd(52)} ${conv.id.padEnd(3)} ⏭️ overgeslagen\n`)
       run.convs.push({ id: conv.id, status: 'skipped', note: stopReason, turns: [], usage: { inTok: 0, outTok: 0 } })
@@ -187,7 +208,7 @@ for (const model of models) {
   }
 }
 
-const meta = { mock, date: new Date().toISOString().slice(0, 10), budget: BUDGET, spent, stopReason, proposal: proposalNote }
+const meta = { mock, date: new Date().toISOString().slice(0, 10), budget: Math.round(BUDGET), spent, stopReason, proposal: proposalNote, usedAtStart, ceiling: CEILING, budgetNote }
 // --out=naam schrijft naar tests/naam.md (en .raw.json) zodat results.md niet overschreven wordt (bv. bij een proefmeting van een voorstel)
 const base = mock ? 'results.mock' : (arg('out') ?? 'results').replace(/\.md$/, '')
 writeFileSync(join(here, `${base}.raw.json`), JSON.stringify({ meta, runs }, null, 1))

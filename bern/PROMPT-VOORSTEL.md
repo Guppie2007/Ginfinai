@@ -89,3 +89,14 @@ Gedaan voor `3c` en `8c`. Elk onderdeel in het JSON-bestand heeft een `status` (
 | 8 en 8b: de eerste AI-uitleg sluit af met de verwijzing | ✅ | niet opnieuw gemeten (de tekst voor de eerste uitleg is gelijk gebleven) |
 
 Kanttekeningen: dit is één steekproef per gesprek op één model, en 8d bevat het "nee" maar niet de variant waarin de bezoeker later zelf om het gratis gesprek vraagt. Mistral en gpt-oss zijn niet gemeten met 8c, en de overige gesprekken zijn niet opnieuw gespeeld, dus een neveneffect op andere gesprekken is niet uitgesloten. Ook de slotzin zelf lijkt op elkaar tussen gesprekken ("Elk project voor AI op maat begint met een gratis haalbaarheidsgesprek"): in eigen woorden, maar wel steeds hetzelfde sjabloon; let daarop bij echte gesprekken.
+
+## Volledige meting met de doorgevoerde onderdelen (12 december 2026, één steekproef per gesprek)
+
+| Onderdeel | Gemma 4 | Mistral Small 3.1 | gpt-oss-120b |
+|---|---|---|---|
+| `3c`: geen vraag meer na twee korte antwoorden | ✅ | ✅ (wel een echo "U heeft dus een webwinkel…" in het eerste antwoord) | ✅ |
+| `8c`: slotzin bij de eerste AI-uitleg (gesprek 8, 8b, 8c) | ✅ | ❌ laat de slotzin altijd weg | niet gespeeld |
+| `8c`: geen slotzin bij een tweede AI-uitleg (8c, beurt 2) | ✅ | ✅ (zonder slotzin) | niet gespeeld |
+| `8c`: geen slotzin na een "nee" (8d) | ❌ plakt de slotzin er toch aan | ✅ (laat hem altijd weg) | niet gespeeld |
+
+**Conclusie.** `3c` werkt bij alle drie de modellen die het speelden. `8c` werkt bij Gemma voor twee van de drie deelregels, en bij het "nee"-geval gaf de proefmeting van 9 december nog wel het gewenste resultaat: dat is één keer goed en één keer fout, dus ruis of een regel die niet stevig genoeg is. Voordat je `8c` nog strenger maakt, eerst herhalen (3× op Gemma). Bij Mistral is `8c` niet effectief; Mistral is het reservemodel.

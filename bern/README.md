@@ -4,6 +4,8 @@ Bern is een aparte Cloudflare Worker (`bern/`), los van de site. De site (map hi
 OpenNext-Worker. Gedrag, toon en grenzen van Bern staan in [`docs/bern/SPEC.md`](../docs/bern/SPEC.md) (v4); dit
 bestand beschrijft alleen hoe je de Worker bouwt, test en in productie zet.
 
+> **Status (12 december 2026):** volledige meting met de definitieve prompt (v4.2: `3c` en `8c`) gedraaid op Mistral en Gemma (alle 23 gesprekken) en gedeeltelijk op gpt-oss (11 van 23); Llama niet gespeeld (gratis budget). Gemma 4 blijft het voorlopige hoofdmodel; zie `tests/comparison.md` en `tests/results.md`. De aanvraagroute (test 12) werkt nu bij Gemma, in één steekproef.
+>
 > **Status (9 december 2026, bijgewerkt):** prompt v4.2 (`3c` en `8c`, zonder `8b`) en een reservemodel zijn doorgevoerd; de modelmeting hieronder is van vóór die wijzigingen. Alleen 8c en 8d zijn daarna nog op Gemma gemeten (zie `PROMPT-VOORSTEL.md`).
 >
 > **Status (9 december 2026):** de Worker, de chat in de site, de tests en het testharnas zijn klaar. Gesprekken zijn gespeeld op
@@ -138,7 +140,7 @@ juiste taal bij test 11 (Frans, "vous"), "u" en een eerste antwoord op de prijsv
 `send_lead` pas bij het akkoord en niet eerder (12), directe contactgegevens bij een boze bezoeker (13), enzovoort. Het zijn heuristieken: ze vangen duidelijke overtredingen.
 Toon, relevantie van vervolgvragen en "geen druk" moet een mens beoordelen; per gesprek staat in `results.md` een 👀-regel met waar je op moet letten.
 
-**Neuronenbudget:** de gratis hoeveelheid is 10.000 neuronen per UTC-dag (reset om 00:00 UTC) en geldt voor het hele account, dus ook voor `wrangler dev` met echte AI en voor de live Bern. `bern:eval` vraagt **vóór de start en vóór elk gesprek het echte accountverbruik van vandaag op** uit de analytics van Cloudflare (`tests/usage.ts`, GraphQL-dataset `aiInferenceAdaptiveGroups`, veld `totalNeurons`; het OAuth-token van `wrangler login` volstaat) en blijft onder een plafond voor het *totale* accountverbruik (`--ceiling`, standaard 9.000 van de 10.000: 10% marge). Wat de run zelf mag verbruiken is `--budget` (standaard 9.000), maar nooit meer dan de ruimte onder het plafond. De analytics lopen enkele minuten achter, daarom telt het grootste van "analytics nu" en "analytics bij het begin + eigen verbruik". Zijn de analytics niet bereikbaar, dan geldt een voorzichtige bovengrens van 4.000. Is er geen ruimte, dan slaat het harnas alles over zonder neuronen te verbruiken; een 429 van Cloudflare stopt de run meteen. Het eigen verbruik komt uit tokens en prijs en klopte op 9 december met de teller van Cloudflare (Mistral 4.209, gpt-oss 3.452, Gemma 1.888 neuronen op die dag). De berekening klopt met wat Cloudflare zelf meldt (de laatste chunk van een stream bevat `neurons`). Een volledige run van 21 gesprekken kost gemeten ±4.200 neuronen met Mistral, ±1.200 met Gemma en ±3.300 met gpt-oss, dus alle vier de modellen passen niet in één dag: draai de rest de volgende dag, of neem Workers Paid.
+**Neuronenbudget:** de gratis hoeveelheid is 10.000 neuronen per UTC-dag (reset om 00:00 UTC) en geldt voor het hele account, dus ook voor `wrangler dev` met echte AI en voor de live Bern. `bern:eval` vraagt **vóór de start en vóór elk gesprek het echte accountverbruik van vandaag op** uit de analytics van Cloudflare (`tests/usage.ts`, GraphQL-dataset `aiInferenceAdaptiveGroups`, veld `totalNeurons`; het OAuth-token van `wrangler login` volstaat) en blijft onder een plafond voor het *totale* accountverbruik (`--ceiling`, standaard 9.000 van de 10.000: 10% marge). Wat de run zelf mag verbruiken is `--budget` (standaard 9.000), maar nooit meer dan de ruimte onder het plafond. De analytics lopen enkele minuten achter, daarom telt het grootste van "analytics nu" en "analytics bij het begin + eigen verbruik". Zijn de analytics niet bereikbaar, dan geldt een voorzichtige bovengrens van 4.000. Is er geen ruimte, dan slaat het harnas alles over zonder neuronen te verbruiken; een 429 van Cloudflare stopt de run meteen. Het eigen verbruik komt uit tokens en prijs en klopte op 9 december en 12 december met de teller van Cloudflare (12 december: eigen telling 8.923, analytics 8.852; Gemma 5% te hoog geschat, Mistral en gpt-oss binnen 0,2%). **Let op bij zelf controleren:** de analytics-query op `date` loopt na afloop lang achter (op 12 december minstens een half uur); `tests/usage.ts` gebruikt daarom het grootste van "analytics" en "begin + eigen verbruik". Betrouwbaarder voor controle achteraf is een query op `datetimeFiveMinutes` (`aiInferenceAdaptiveGroups` met `datetime_geq`). De berekening klopt met wat Cloudflare zelf meldt (de laatste chunk van een stream bevat `neurons`). Een volledige run van 21 gesprekken kost gemeten ±4.200 neuronen met Mistral, ±1.200 met Gemma en ±3.300 met gpt-oss, dus alle vier de modellen passen niet in één dag: draai de rest de volgende dag, of neem Workers Paid.
 
 `npm run bern:eval -- --mock` controleert alleen de testopzet zelf (een nette en een slordige nepmodel: het eerste haalt alles, het tweede faalt overal waar het moet) en schrijft `results.mock.md`.
 
@@ -172,13 +174,13 @@ Kort: **voorlopige keuze Gemma 4** (goedkoopste, geen regelovertreding). Voorlop
 - **Email Service:** zoals het contactformulier; gratis verzenden naar geverifieerde eigen adressen.
 - **Turnstile:** gratis.
 
-**Gemeten kosten (9 december 2026, nieuwe prompt, testgesprekken van 1 tot 7 beurten).** De systeeminstructie met kennisblok en tools is ±3.200 tokens en gaat bij elke beurt mee.
+**Gemeten kosten (Gemma en Mistral: 12 december 2026 met prompt v4.2, 23 gesprekken van 1 tot 7 beurten; gpt-oss: 9 december, de meting van 12 december speelde slechts 11 korte gesprekken en is niet vergelijkbaar).** De systeeminstructie met kennisblok en tools is ±3.200 tokens en gaat bij elke beurt mee.
 
 | Model | Neuronen per beurt | Neuronen per gesprek (gem.) | Kosten per gesprek | Gratis gesprekken per dag (10.000 neuronen) |
 |---|---|---|---|---|
-| Gemma 4 | 33 | 57 | $0,0006 | ±175 |
+| Gemma 4 | 35 | 63 | $0,0007 | ±160 |
 | gpt-oss-120b | 107 | 155 | $0,0017 | ±65 |
-| Mistral Small 3.1 | 117 | 201 | $0,0022 | ±50 |
+| Mistral Small 3.1 | 131 | 233 | $0,0026 | ±43 |
 
 De testgesprekken zijn korter dan gemiddeld echt gebruik, en dit is een gemiddelde over één steekproef; reken bij echte bezoekers op de hogere kant en controleer in het Cloudflare-dashboard (Workers AI → Usage). Een gesprek van 8 beurten kost met Gemma ongeveer 260 neuronen, met Mistral ongeveer 940. Daarboven is Workers Paid nodig.
 

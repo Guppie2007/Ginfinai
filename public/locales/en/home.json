@@ -1,41 +1,275 @@
 {
   "meta": {
-    "title": "GinfinAI | Modern Web & AI Solutions",
-    "description": "GinfinAI: Modern web design and AI applications to elevate your business in the digital age.",
-    "keywords": "GinfinAI, web design, AI applications, modern websites, digital solutions, artificial intelligence, web development"
+    "title": "GinfinAI · Custom websites and AI, straight from the engineer",
+    "description": "Websites and AI applications for small businesses and freelancers across Belgium. A clear quote up front, one engineer as your point of contact, and the code is yours."
   },
   "hero": {
-    "animation1": "Web & AI to Infinity and Beyond!",
-    "animation2": "Building the Future with Code and AI.",
-    "animation3": "Your Digital Transformation Starts Here.",
-    "description": "I design modern websites and AI applications that help your business shine in the digital age.",
-    "cta1": "Discover my services",
-    "cta2": "Contact me"
+    "eyebrow": "Web and AI engineer · Ternat",
+    "title1": "Websites and AI.",
+    "title2": "One engineer,",
+    "title3": "one point of contact.",
+    "lead": "I build websites and AI applications for small businesses and freelancers across Belgium. No agency with five middlemen: you talk directly to the engineer who builds it.",
+    "ctaMessage": "Send a message",
+    "ctaWhatsapp": "WhatsApp",
+    "askBern": "Or ask Bern, my AI assistant, first →"
   },
+  "mark": {
+    "label": "GinfinAI mark: web and AI, connected in one point of contact",
+    "web": "WEB",
+    "ai": "AI",
+    "capDefault": "ONE POINT OF CONTACT",
+    "capWeb": "WEBSITES · SEE SERVICES ↓",
+    "capAi": "AI APPLICATIONS · SEE SERVICES ↓",
+    "webLink": "See web services",
+    "aiLink": "See AI services",
+    "hintBefore": "Click or tap",
+    "hintOr": "or",
+    "hintAfter": "to see the services",
+    "pause": "Pause animation",
+    "resume": "Resume animation"
+  },
+  "facts": [
+    "MSc Computer Science Engineering (Ghent University)",
+    "A clear quote, agreed up front",
+    "The code and all access are yours",
+    "Dutch, English, French"
+  ],
   "services": {
-    "title": "What can I do for you?",
-    "webdesign": {
-      "title": "Web Design",
-      "description": "Modern, responsive websites that represent your brand.",
-      "button": "More info"
-    },
-    "update": {
-      "title": "Web Update",
-      "description": "Update and modernize your current site.",
-      "button": "More info"
-    },
-    "ai": {
-      "title": "AI Applications",
-      "description": "Build AI-driven features that add real value.",
-      "button": "Contact me"
-    }
+    "eyebrow": "01 · Services",
+    "title": "Websites that work, AI that saves time",
+    "intro": "Every project starts with a clear quote: scope, price and planning, agreed together up front. Tell me what you need and you'll get a no-obligation estimate within one working day.",
+    "webTitle": "Web",
+    "webIntro": "Custom sites, built to load fast and be found.",
+    "aiTitle": "AI",
+    "aiIntro": "Two examples and custom work. Always a free call first.",
+    "selected": "Selected service",
+    "lead": "Lead time {{lead}}",
+    "cta": "Request a price estimate",
+    "web": [
+      {
+        "id": "w0",
+        "subject": 0,
+        "title": "New website",
+        "lead": "3 to 5 weeks",
+        "desc": "A site tailored to your brand, built to load fast and be found.",
+        "points": [
+          "Custom design",
+          "Multilingual NL / EN / FR possible",
+          "SEO basics and analytics",
+          "Edit the texts yourself, if you want"
+        ]
+      },
+      {
+        "id": "w1",
+        "subject": 1,
+        "title": "Website redesign",
+        "lead": "2 to 4 weeks",
+        "desc": "A more modern, faster site, without losing your place in Google.",
+        "points": [
+          "Speed and SEO audit",
+          "New design",
+          "Migration without losing rankings"
+        ]
+      },
+      {
+        "id": "w2",
+        "subject": 3,
+        "title": "Maintenance and hosting",
+        "lead": "ongoing",
+        "desc": "Backups, updates and a fixed point of contact for small changes.",
+        "points": [
+          "Hosting and backups",
+          "Security updates",
+          "Small changes included every month"
+        ]
+      }
+    ],
+    "ai": [
+      {
+        "id": "a0",
+        "subject": 2,
+        "title": "Quotes on the go",
+        "lead": "after feasibility call",
+        "desc": "Just finished at a client's? Record a short voice memo or take a few photos. By the time you're back at the office, a draft quote is ready with your own prices. You review and send.",
+        "points": [
+          "From your phone",
+          "Uses your own price list",
+          "Nothing goes out without your approval"
+        ],
+        "example": true
+      },
+      {
+        "id": "a1",
+        "subject": 2,
+        "title": "A mailbox that thinks along",
+        "lead": "after feasibility call",
+        "desc": "A tidy inbox every morning: orders, questions and complaints recognised, and a reply ready for every email in your own tone.",
+        "points": [
+          "Replies in your own tone",
+          "Works with Outlook or Gmail",
+          "You decide what gets sent"
+        ],
+        "example": true
+      },
+      {
+        "id": "a2",
+        "subject": 2,
+        "title": "Custom AI",
+        "lead": "after feasibility call",
+        "desc": "An application for your own process. First a short feasibility call, then a working prototype.",
+        "points": [
+          "Free feasibility call",
+          "Working prototype first",
+          "Only then build further"
+        ]
+      }
+    ],
+    "price": "Price on quote",
+    "example": "Example"
+  },
+  "work": {
+    "eyebrow": "02 · Work",
+    "title": "Recent projects",
+    "items": [
+      {
+        "tag": "Web application",
+        "title": "Booking system for Femeli Hoeve",
+        "desc": "Riders book the arena themselves: pick a day, tap a free start time, done. A regular ride repeats weekly, and the schedule installs as an app on their phone. No more phone calls or double bookings.",
+        "result": "",
+        "image": "/work/femeli-hoeve-maand.png",
+        "frame": "phone",
+        "imageAlt": "Monthly overview of arena bookings at Femeli Hoeve on a phone",
+        "draft": false,
+        "metric": "",
+        "tags": [
+          "Web app",
+          "Online booking",
+          "Installable on mobile"
+        ]
+      },
+      {
+        "tag": "Website",
+        "title": "Online shop for Wine-I-Motions",
+        "desc": "A wine merchant from Ternat sells its wines online, by country and by type. Customers sign up for tastings and events through the same site.",
+        "result": "",
+        "image": "/work/wine-i-motions-site.jpg",
+        "frame": "browser",
+        "imageAlt": "Homepage of the Wine-I-Motions online shop",
+        "link": "https://wine-i-motions.be",
+        "linkLabel": "View the site",
+        "draft": false,
+        "metric": "",
+        "tags": [
+          "Website",
+          "Online shop",
+          "WordPress"
+        ]
+      }
+    ]
+  },
+  "approach": {
+    "eyebrow": "03 · Approach",
+    "title": "From first call to delivery",
+    "step": "Step {{n}}",
+    "steps": [
+      {
+        "title": "Free call",
+        "text": "We discuss what you want to achieve. If someone else can help you better, I'll tell you."
+      },
+      {
+        "title": "Price and planning",
+        "text": "You get a clear quote with scope, fixed price and delivery date. I only start once you agree. Extra wishes along the way? We agree on those separately, at the hourly rate."
+      },
+      {
+        "title": "Build and deliver",
+        "text": "You see progress along the way. On delivery, the code, the domain and all access are yours."
+      }
+    ]
   },
   "about": {
-    "title": "About Me",
-    "description1": "I'm <span class='font-semibold text-white'>Gerben Ceuppens</span>, 25 years old, from Ternat and a master's graduate in Computer Science Engineering at Ghent University.",
-    "description2": "During my studies, I specialised in <span class='text-purple-400 font-medium'>Artificial Intelligence</span>. Even when I was still studying, I was eager to put my gained knowledge into practice.",
-    "description3": "This led to <span class='font-semibold text-white'>GinfinAI</span>, with which I can share my expertise and help entrepreneurs.",
-    "description4": "Currently, I work as an AI Engineer at <span class='font-semibold text-white'>Growing pAI</span>, where I can also expand and apply my knowledge.",
-    "cta": "Let's talk about your project"
+    "eyebrow": "04 · About",
+    "title": "I'm Gerben Ceuppens",
+    "photoAlt": "Gerben Ceuppens",
+    "p1": "Computer science engineer (Ghent University), specialised in artificial intelligence. By day I work as an AI Engineer at Growing Pai. With GinfinAI I put that experience to work for businesses across Belgium: a website that brings in customers, or an AI application that saves you hours every week.",
+    "p2": "One point of contact, clear agreements, and code that you own afterwards.",
+    "bern": "Gerben comes from <em>ger</em> (spear) and <em>bern</em> (bear). That's why my AI assistant is called Bern.",
+    "jobsTitle": "In my day job, I've built things like:",
+    "jobs": [
+      {
+        "text": "An AI agent for a travel agency, connected to all their internal systems and administration. Staff ask, the agent looks it up and handles it.",
+        "tags": [
+          "Claude",
+          "AI agent",
+          "Integrations"
+        ]
+      },
+      {
+        "text": "An agent that follows up on files and drafts documents for a financial services firm. What used to be copy-paste is now ready to review.",
+        "tags": [
+          "Claude",
+          "Airtable",
+          "Document generation"
+        ]
+      },
+      {
+        "text": "An assistant that answers customer questions from a technical wholesaler's internal documentation, with a reference to the source.",
+        "tags": [
+          "Copilot Studio",
+          "Azure AI Search",
+          "SharePoint"
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "eyebrow": "05 · Contact",
+    "title": "Tell me briefly what you need",
+    "intro": "Every request comes straight to me. You get an honest estimate within one working day, even for a small project.",
+    "emailLabel": "Email",
+    "phoneLabel": "Phone and WhatsApp",
+    "regionLabel": "Region",
+    "region": "Ternat · across Belgium, online or on site",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "emailHint": "name@company.com",
+      "company": "Company",
+      "phone": "Phone",
+      "subject": "What is it about?",
+      "budget": "Indicative budget",
+      "message": "Your message",
+      "messageHint": "What do you want to achieve, and by when?",
+      "required": "required",
+      "optional": "optional"
+    },
+    "subjects": [
+      "New website",
+      "Redesign",
+      "AI application",
+      "Maintenance",
+      "Advice or support",
+      "Something else"
+    ],
+    "budgets": [
+      "< € 2,000",
+      "€ 2,000 – 5,000",
+      "€ 5,000+",
+      "Not sure yet"
+    ],
+    "errors": {
+      "name": "Enter your name so I know who to reply to.",
+      "email": "Enter an email address like name@company.com.",
+      "message": "Briefly describe what you need, one sentence is enough.",
+      "summary": "{{count}} field(s) still need attention before I can send your message.",
+      "send": "Your message wasn't sent. Something went wrong on my end. Please try again or email info@ginfinai.be directly.",
+      "mailFallback": "Open your email app with this message"
+    },
+    "privacy": "I only use your details to reply to this request.",
+    "privacyLink": "More in the privacy statement",
+    "submit": "Send a message",
+    "sending": "Sending…",
+    "sentTitle": "Thank you, your message has been sent",
+    "sentText": "Gerben will reply within one working day.",
+    "again": "Send another message"
   }
 }

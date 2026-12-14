@@ -1,8 +1,77 @@
 {
   "siteName": "GinfinAI",
-  "contact": "Contact",
-  "home": "Accueil",
-  "services": "Services",
-  "about": "À propos",
-  "contact_button": "Contact"
+  "skip": "Aller au contenu",
+  "nav": {
+    "home": "GinfinAI, retour à l'accueil",
+    "main": "Menu principal",
+    "mobile": "Menu mobile",
+    "services": "Services",
+    "work": "Réalisations",
+    "approach": "Méthode",
+    "about": "À propos",
+    "contact": "Contact",
+    "cta": "Envoyer un message",
+    "ctaShort": "Contact",
+    "menuOpen": "Ouvrir le menu",
+    "menuClose": "Fermer le menu",
+    "language": "Choisir la langue"
+  },
+  "footer": {
+    "tagline": "Sites web et IA pour les entreprises de toute la Belgique.",
+    "services": "Services",
+    "servicesList": [
+      {
+        "label": "Nouveau site web",
+        "id": "w0"
+      },
+      {
+        "label": "Refonte de site",
+        "id": "w1"
+      },
+      {
+        "label": "Applications IA",
+        "id": "a2"
+      },
+      {
+        "label": "Maintenance et hébergement",
+        "id": "w2"
+      }
+    ],
+    "contact": "Contact",
+    "address": "Notestraat 64, 1742 Ternat",
+    "legal": "© {{year}} GinfinAI BV · Notestraat 64, 1742 Ternat · TVA BE 1012.619.721 · RPM Bruxelles, division néerlandophone",
+    "privacy": "Confidentialité",
+    "terms": "Conditions générales"
+  },
+  "bern": {
+    "open": "Ouvrir le chat avec Bern",
+    "close": "Fermer le chat",
+    "dialog": "Chat avec Bern",
+    "name": "Bern",
+    "role": "Assistant IA de GinfinAI",
+    "welcome": "Bonjour ! Je suis Bern. Comment puis-je vous aider ? Choisissez une question ci-dessous, ou transmettez directement votre question à Gerben.",
+    "questions": [
+      {
+        "q": "Combien coûte un site web ?",
+        "a": "Cela dépend de vos besoins. Vous recevez toujours un prix de projet fixe dans un devis, avant de décider quoi que ce soit. Décrivez brièvement ce que vous cherchez, et vous recevez une estimation sans engagement dans un délai d'un jour ouvrable."
+      },
+      {
+        "q": "Que peut faire l'IA pour mon entreprise ?",
+        "a": "Par exemple un projet de devis prêt dès que vous quittez un client, ou une boîte mail qui prépare vos réponses chaque matin. Gerben commence toujours par un entretien de faisabilité gratuit."
+      },
+      {
+        "q": "Quand mon site sera-t-il prêt ?",
+        "a": "Un nouveau site est généralement prêt en 3 à 5 semaines. Vous voyez des résultats intermédiaires."
+      }
+    ],
+    "forward": "Transmettre ma question à Gerben",
+    "whatsapp": "Ouvrir WhatsApp",
+    "thinking": "Bern réfléchit…"
+  },
+  "notFound": {
+    "title": "Je n'ai pas trouvé cette page.",
+    "text": "Le lien est peut-être obsolète. Tout se trouve sur la page d'accueil, ou demandez-moi directement.",
+    "home": "Retour à l'accueil",
+    "ask": "Demander à Bern"
+  }
 }

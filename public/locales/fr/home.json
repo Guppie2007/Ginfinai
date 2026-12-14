@@ -1,41 +1,275 @@
 {
   "meta": {
-    "title": "GinfinAI | Solutions Web & IA Modernes",
-    "description": "GinfinAI : Conception web moderne et applications d'IA pour faire briller votre entreprise à l'ère numérique.",
-    "keywords": "GinfinAI, conception web, applications IA, sites web modernes, solutions numériques, intelligence artificielle, développement web"
+    "title": "GinfinAI · Site web et IA sur mesure, directement par l'ingénieur",
+    "description": "Sites web et applications d'IA pour les PME et indépendants de toute la Belgique. Un devis clair à l'avance, un seul ingénieur comme interlocuteur, et le code vous appartient."
   },
   "hero": {
-    "animation1": "Web & IA à l'infini et au-delà!",
-    "animation2": "Construire l'avenir avec le code et l'IA.",
-    "animation3": "Votre transformation numérique commence ici.",
-    "description": "Je conçois des sites web modernes et des applications d'IA qui font briller votre entreprise à l'ère numérique.",
-    "cta1": "Découvrez mes services",
-    "cta2": "Contactez-moi"
+    "eyebrow": "Ingénieur web et IA · Ternat",
+    "title1": "Site web et IA.",
+    "title2": "Un seul ingénieur,",
+    "title3": "un seul interlocuteur.",
+    "lead": "Je crée des sites web et des applications d'IA pour les PME et indépendants de toute la Belgique. Pas d'agence avec cinq intermédiaires : vous parlez directement à l'ingénieur qui réalise le projet.",
+    "ctaMessage": "Envoyer un message",
+    "ctaWhatsapp": "WhatsApp",
+    "askBern": "Ou posez d'abord la question à Bern, mon assistant IA →"
   },
+  "mark": {
+    "label": "Symbole GinfinAI : web et IA, réunis en un seul interlocuteur",
+    "web": "WEB",
+    "ai": "IA",
+    "capDefault": "UN SEUL INTERLOCUTEUR",
+    "capWeb": "SITES WEB · VOIR LES SERVICES ↓",
+    "capAi": "APPLICATIONS IA · VOIR LES SERVICES ↓",
+    "webLink": "Voir les services web",
+    "aiLink": "Voir les services IA",
+    "hintBefore": "Cliquez ou touchez",
+    "hintOr": "ou",
+    "hintAfter": "pour voir les services",
+    "pause": "Mettre l'animation en pause",
+    "resume": "Reprendre l'animation"
+  },
+  "facts": [
+    "Ingénieur civil en informatique (UGent)",
+    "Un devis clair, convenu à l'avance",
+    "Le code et tous les accès vous appartiennent",
+    "Néerlandais, anglais, français"
+  ],
   "services": {
-    "title": "Que puis-je faire pour vous?",
-    "webdesign": {
-      "title": "Conception Web",
-      "description": "Sites web modernes et réactifs qui représentent votre marque.",
-      "button": "Plus d'infos"
-    },
-    "update": {
-      "title": "Mise à jour Web",
-      "description": "Mettez à jour et modernisez votre site actuel.",
-      "button": "Plus d'infos"
-    },
-    "ai": {
-      "title": "Applications IA",
-      "description": "Construisez des fonctionnalités basées sur l'IA qui ajoutent une réelle valeur.",
-      "button": "Contactez-moi"
-    }
+    "eyebrow": "01 · Services",
+    "title": "Des sites qui fonctionnent, une IA qui fait gagner du temps",
+    "intro": "Chaque projet commence par un devis clair : périmètre, prix et planning, convenus ensemble à l'avance. Dites-moi ce que vous cherchez, et vous recevez une estimation sans engagement dans un délai d'un jour ouvrable.",
+    "webTitle": "Web",
+    "webIntro": "Des sites sur mesure, conçus pour charger vite et être trouvés.",
+    "aiTitle": "IA",
+    "aiIntro": "Deux exemples et du sur-mesure. Toujours un entretien gratuit d'abord.",
+    "selected": "Service choisi",
+    "lead": "Délai {{lead}}",
+    "cta": "Demander une estimation",
+    "web": [
+      {
+        "id": "w0",
+        "subject": 0,
+        "title": "Nouveau site web",
+        "lead": "3 à 5 semaines",
+        "desc": "Un site à l'image de votre marque, conçu pour charger vite et être trouvé.",
+        "points": [
+          "Design sur mesure",
+          "Multilingue NL / EN / FR possible",
+          "Bases SEO et mesure d'audience",
+          "Modifier vous-même les textes, si vous le souhaitez"
+        ]
+      },
+      {
+        "id": "w1",
+        "subject": 1,
+        "title": "Refonte de site",
+        "lead": "2 à 4 semaines",
+        "desc": "Un site plus moderne et plus rapide, sans perdre votre place dans Google.",
+        "points": [
+          "Audit de vitesse et SEO",
+          "Nouveau design",
+          "Migration sans perte de positions"
+        ]
+      },
+      {
+        "id": "w2",
+        "subject": 3,
+        "title": "Maintenance et hébergement",
+        "lead": "en continu",
+        "desc": "Sauvegardes, mises à jour et un interlocuteur fixe pour les petites modifications.",
+        "points": [
+          "Hébergement et sauvegardes",
+          "Mises à jour de sécurité",
+          "Petites modifications incluses chaque mois"
+        ]
+      }
+    ],
+    "ai": [
+      {
+        "id": "a0",
+        "subject": 2,
+        "title": "Devis en déplacement",
+        "lead": "après l'entretien de faisabilité",
+        "desc": "Vous sortez de chez un client ? Enregistrez un court mémo vocal ou prenez quelques photos. Le temps de rentrer au bureau, un projet de devis vous attend, avec vos propres prix. Vous vérifiez et envoyez.",
+        "points": [
+          "Depuis votre smartphone",
+          "Calcule avec votre propre liste de prix",
+          "Rien ne part sans votre accord"
+        ],
+        "example": true
+      },
+      {
+        "id": "a1",
+        "subject": 2,
+        "title": "Une boîte mail qui réfléchit avec vous",
+        "lead": "après l'entretien de faisabilité",
+        "desc": "Chaque matin, une boîte de réception rangée : commandes, questions et réclamations reconnues, et pour chaque e-mail une réponse prête, dans votre propre ton.",
+        "points": [
+          "Réponses dans votre propre ton",
+          "Fonctionne avec Outlook ou Gmail",
+          "Vous décidez de ce qui part"
+        ],
+        "example": true
+      },
+      {
+        "id": "a2",
+        "subject": 2,
+        "title": "IA sur mesure",
+        "lead": "après l'entretien de faisabilité",
+        "desc": "Une application pour votre propre processus. D'abord un court entretien de faisabilité, puis un prototype fonctionnel.",
+        "points": [
+          "Entretien de faisabilité gratuit",
+          "D'abord un prototype fonctionnel",
+          "Ensuite seulement, la suite du développement"
+        ]
+      }
+    ],
+    "price": "Prix sur devis",
+    "example": "Exemple"
+  },
+  "work": {
+    "eyebrow": "02 · Réalisations",
+    "title": "Projets récents",
+    "items": [
+      {
+        "tag": "Application web",
+        "title": "Système de réservation pour Femeli Hoeve",
+        "desc": "Les cavaliers réservent eux-mêmes la piste : choisir un jour, toucher une heure de début libre, c'est fait. Une séance fixe se répète chaque semaine, et le planning s'installe comme une app sur leur smartphone. Fini les appels et les doubles réservations.",
+        "result": "",
+        "image": "/work/femeli-hoeve-maand.png",
+        "frame": "phone",
+        "imageAlt": "Aperçu mensuel des réservations de piste de Femeli Hoeve sur un smartphone",
+        "draft": false,
+        "metric": "",
+        "tags": [
+          "Application web",
+          "Réservation en ligne",
+          "Installable sur smartphone"
+        ]
+      },
+      {
+        "tag": "Site web",
+        "title": "Boutique en ligne pour Wine-I-Motions",
+        "desc": "Un caviste de Ternat vend ses vins en ligne, par pays et par type. Les clients s'inscrivent via le même site aux dégustations et aux événements.",
+        "result": "",
+        "image": "/work/wine-i-motions-site.jpg",
+        "frame": "browser",
+        "imageAlt": "Page d'accueil de la boutique en ligne de Wine-I-Motions",
+        "link": "https://wine-i-motions.be",
+        "linkLabel": "Voir le site",
+        "draft": false,
+        "metric": "",
+        "tags": [
+          "Site web",
+          "Boutique en ligne",
+          "WordPress"
+        ]
+      }
+    ]
+  },
+  "approach": {
+    "eyebrow": "03 · Méthode",
+    "title": "Du premier entretien à la livraison",
+    "step": "Étape {{n}}",
+    "steps": [
+      {
+        "title": "Entretien gratuit",
+        "text": "Nous discutons de ce que vous voulez atteindre. Si quelqu'un d'autre peut mieux vous aider, je vous le dis."
+      },
+      {
+        "title": "Prix et planning",
+        "text": "Vous recevez un devis clair avec périmètre, prix fixe et date de livraison. Je ne commence qu'après votre accord. Des souhaits supplémentaires en cours de route ? Nous les convenons à part, au tarif horaire."
+      },
+      {
+        "title": "Réalisation et livraison",
+        "text": "Vous voyez des résultats intermédiaires. À la livraison, le code, le domaine et tous les accès vous appartiennent."
+      }
+    ]
   },
   "about": {
-    "title": "À propos de moi",
-    "description1": "Je m'appelle <span class='font-semibold text-white'>Gerben Ceuppens</span>, j'ai 25 ans, je viens de Ternat et je suis diplômé en master d'ingénierie informatique à l'Université de Gand.",
-    "description2": "Pendant mes études, je me suis spécialisé dans <span class='text-purple-400 font-medium'>l'intelligence artificielle</span>. Même lorsque j'étais encore étudiant, j'avais hâte de mettre en pratique mes connaissances acquises",
-    "description3": "Cela a conduit à <span class='font-semibold text-white'>GinfinAI</span>, avec lequel je peux partager mon expertise et aider les entrepreneurs.",
-    "description4": "Actuellement, je travaille en tant qu'ingénieur IA chez <span class='font-semibold text-white'>Growing pAI</span>, où je peux également développer et appliquer mes connaissances.",
-    "cta": "Parlons de votre projet"
+    "eyebrow": "04 · À propos",
+    "title": "Je suis Gerben Ceuppens",
+    "photoAlt": "Gerben Ceuppens",
+    "p1": "Ingénieur civil en informatique (UGent), spécialisé en intelligence artificielle. En journée, je travaille comme AI Engineer chez Growing Pai. Avec GinfinAI, je mets cette expérience au service des entrepreneurs de toute la Belgique : un site qui vous amène des clients, ou une application d'IA qui vous fait gagner des heures chaque semaine.",
+    "p2": "Un seul interlocuteur, des accords clairs et un code qui vous appartient ensuite.",
+    "bern": "Gerben vient de <em>ger</em> (lance) et <em>bern</em> (ours). C'est pourquoi mon assistant IA s'appelle Bern.",
+    "jobsTitle": "Dans mon travail quotidien, j'ai notamment réalisé :",
+    "jobs": [
+      {
+        "text": "Un agent IA pour une agence de voyages, connecté à tous leurs systèmes internes et à leur administration. Les collaborateurs demandent, l'agent recherche et traite.",
+        "tags": [
+          "Claude",
+          "Agent IA",
+          "Intégrations"
+        ]
+      },
+      {
+        "text": "Un agent qui assure le suivi des dossiers et rédige les documents pour un prestataire de services financiers. Ce qui était du copier-coller est désormais prêt à être relu.",
+        "tags": [
+          "Claude",
+          "Airtable",
+          "Génération de documents"
+        ]
+      },
+      {
+        "text": "Un assistant qui répond aux questions des clients à partir de la documentation interne d'un grossiste technique, avec renvoi à la source.",
+        "tags": [
+          "Copilot Studio",
+          "Azure AI Search",
+          "SharePoint"
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "eyebrow": "05 · Contact",
+    "title": "Dites-moi brièvement ce que vous cherchez",
+    "intro": "Chaque demande m'arrive directement. Vous recevez une estimation honnête dans un délai d'un jour ouvrable, même pour un petit projet.",
+    "emailLabel": "E-mail",
+    "phoneLabel": "Téléphone et WhatsApp",
+    "regionLabel": "Région",
+    "region": "Ternat · dans toute la Belgique, en ligne ou sur place",
+    "fields": {
+      "name": "Nom",
+      "email": "E-mail",
+      "emailHint": "nom@entreprise.be",
+      "company": "Entreprise",
+      "phone": "Téléphone",
+      "subject": "De quoi s'agit-il ?",
+      "budget": "Budget indicatif",
+      "message": "Votre message",
+      "messageHint": "Que voulez-vous atteindre, et pour quand ?",
+      "required": "obligatoire",
+      "optional": "facultatif"
+    },
+    "subjects": [
+      "Nouveau site",
+      "Refonte",
+      "Application IA",
+      "Maintenance",
+      "Conseil ou support",
+      "Autre chose"
+    ],
+    "budgets": [
+      "< 2 000 €",
+      "2 000 – 5 000 €",
+      "5 000 € +",
+      "Je ne sais pas encore"
+    ],
+    "errors": {
+      "name": "Indiquez votre nom, pour que je sache à qui répondre.",
+      "email": "Indiquez une adresse e-mail comme nom@entreprise.be.",
+      "message": "Décrivez brièvement ce que vous cherchez, une phrase suffit.",
+      "summary": "Encore {{count}} champ(s) à vérifier avant que je puisse envoyer votre message.",
+      "send": "Votre message n'a pas été envoyé. Un problème est survenu de mon côté. Réessayez ou écrivez directement à info@ginfinai.be.",
+      "mailFallback": "Ouvrir votre messagerie avec ce message"
+    },
+    "privacy": "J'utilise vos données uniquement pour répondre à cette demande.",
+    "privacyLink": "Plus d'infos dans la déclaration de confidentialité",
+    "submit": "Envoyer un message",
+    "sending": "Envoi en cours…",
+    "sentTitle": "Merci, votre message a été envoyé",
+    "sentText": "Gerben vous répond dans un délai d'un jour ouvrable.",
+    "again": "Envoyer un autre message"
   }
 }

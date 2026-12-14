@@ -11,7 +11,10 @@
     "lead": "Je crée des sites web et des applications d'IA pour les PME et indépendants de toute la Belgique. Pas d'agence avec cinq intermédiaires : vous parlez directement à l'ingénieur qui réalise le projet.",
     "ctaMessage": "Envoyer un message",
     "ctaWhatsapp": "WhatsApp",
-    "askBern": "Ou posez d'abord la question à Bern, mon assistant IA →"
+    "askBern": "Ou posez d'abord la question à Bern, mon assistant IA →",
+    "askBernLabel": "Posez la question à Bern, mon assistant IA",
+    "askBernPlaceholder": "Ex. : comment se déroule un projet ?",
+    "askBernSend": "Envoyer la question"
   },
   "mark": {
     "label": "Symbole GinfinAI : web et IA, réunis en un seul interlocuteur",
@@ -270,6 +273,65 @@
     "sending": "Envoi en cours…",
     "sentTitle": "Merci, votre message a été envoyé",
     "sentText": "Gerben vous répond dans un délai d'un jour ouvrable.",
-    "again": "Envoyer un autre message"
+    "again": "Envoyer un autre message",
+    "chain": {
+      "from": "Vous",
+      "to": "Gerben"
+    },
+    "intake": {
+      "toggle": "Préparez votre demande en un instant (30 secondes)",
+      "intro": "Cinq questions brèves, toutes facultatives. Vous voyez tout de suite ci-dessous à quoi vous attendre.",
+      "title": "Demande rapide",
+      "need": {
+        "legend": "De quoi avez-vous besoin ?",
+        "options": {
+          "website": "Nouveau site web",
+          "redesign": "Refonte de site",
+          "ai": "Application IA",
+          "maintenance": "Maintenance"
+        }
+      },
+      "languages": {
+        "legend": "Nombre de langues",
+        "options": {
+          "1": "1 langue",
+          "2": "2 langues",
+          "3": "3 langues"
+        }
+      },
+      "extras": {
+        "legend": "Options",
+        "hint": "plusieurs choix possibles",
+        "options": {
+          "booking": "Réservation ou commande en ligne",
+          "shop": "Boutique en ligne",
+          "blog": "Blog ou actualités",
+          "integrations": "Connexion avec des outils"
+        }
+      },
+      "hosting": {
+        "legend": "Maintenance et hébergement",
+        "options": {
+          "yes": "Oui",
+          "no": "Non",
+          "unsure": "Je ne sais pas encore"
+        }
+      },
+      "timing": {
+        "legend": "Délai souhaité",
+        "options": {
+          "asap": "Dès que possible",
+          "3months": "Dans les 3 mois",
+          "later": "Plus tard",
+          "unsure": "Je ne sais pas encore"
+        }
+      },
+      "result": {
+        "title": "À quoi vous attendre",
+        "indication": "Vous recevez sous un jour ouvrable une indication de prix sans engagement.",
+        "ai": "Chaque projet IA commence par un entretien de faisabilité gratuit."
+      },
+      "apply": "Reprendre dans mon message"
+    }
   }
 }

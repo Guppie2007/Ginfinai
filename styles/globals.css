@@ -105,10 +105,10 @@
   .chip[aria-pressed='true'] {
     @apply border-brand bg-brand text-white;
   }
-  /* Ruimte voor de doorlopende lijn tussen 1000 en 1399 px */
+  /* Ruimte voor de doorlopende lijn en het Bern-kopje (32 px) tussen 1000 en 1399 px */
   @media (min-width: 1000px) and (max-width: 1399px) {
     .rp {
-      padding-left: 80px !important;
+      padding-left: 88px !important;
     }
   }
 }

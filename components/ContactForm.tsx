@@ -1,7 +1,10 @@
 import { EMAIL_ADDRESS } from './site'
+import NodeChain from './NodeChain'
+import QuickRequest, { QuickRequestResult } from './QuickRequest'
+import { mergeSummary } from '../lib/intake'
 import Image from 'next/image'
 import Link from 'next/link'
-import { FormEvent, useRef, useState } from 'react'
+import { FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'next-i18next'
 import { asArray } from './asArray'
 
@@ -11,12 +14,16 @@ type Status = 'idle' | 'sending' | 'sent' | 'error'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
+/** Vult het formulier van buitenaf in (bv. Bern); `id` laat een nieuwe vulling herkennen */
+export type ContactPrefill = { id: number; subject?: number; budget?: number; message?: string }
+
 type Props = {
   subject: number
   onSubject: (i: number) => void
+  prefill?: ContactPrefill
 }
 
-export default function ContactForm({ subject, onSubject }: Props) {
+export default function ContactForm({ subject, onSubject, prefill }: Props) {
   const { t } = useTranslation('home')
   const subjects = asArray<string>(t('contact.subjects', { returnObjects: true }))
   const budgets = asArray<string>(t('contact.budgets', { returnObjects: true }))
@@ -31,6 +38,32 @@ export default function ContactForm({ subject, onSubject }: Props) {
     email: useRef<HTMLInputElement>(null),
     message: useRef<HTMLTextAreaElement>(null),
   }
+  // Laatst ingevoegde samenvatting van de snelle aanvraag, zodat een tweede keer die vervangt i.p.v. dubbel te komen
+  const lastSummary = useRef('')
+
+  // Aanvullen, nooit overschrijven: de snelle aanvraag zet het onderwerp en voegt de samenvatting toe
+  const applyQuickRequest = ({ subject: s, summary }: QuickRequestResult) => {
+    if (typeof s === 'number') onSubject(s)
+    setValues((v) => ({ ...v, message: mergeSummary(v.message, summary, lastSummary.current) }))
+    lastSummary.current = summary
+    // Na het bijwerken van het veld: focus op het berichtveld, cursor achteraan
+    requestAnimationFrame(() => {
+      const el = refs.message.current
+      if (!el) return
+      el.focus()
+      el.setSelectionRange(el.value.length, el.value.length)
+    })
+  }
+
+  // Vulling van buitenaf (bv. een vraag die Bern doorstuurt): ook hier aanvullen, niet overschrijven
+  useEffect(() => {
+    if (!prefill) return
+    if (typeof prefill.subject === 'number') onSubject(prefill.subject)
+    if (typeof prefill.budget === 'number' && prefill.budget < budgets.length) setBudget(prefill.budget)
+    const m = prefill.message?.trim()
+    if (m) setValues((v) => ({ ...v, message: mergeSummary(v.message, m, '') }))
+    // alleen reageren op een nieuwe vulling (id), niet op elke nieuwe functie-instantie
+  }, [prefill?.id])
 
   const validate = (v: Values): Record<Field, string> => ({
     name: v.name.trim() ? '' : t('contact.errors.name'),
@@ -91,6 +124,7 @@ export default function ContactForm({ subject, onSubject }: Props) {
     setBudget(-1)
     setTouched({ name: false, email: false, message: false })
     setStatus('idle')
+    lastSummary.current = ''
   }
 
   if (status === 'sent') {
@@ -98,14 +132,8 @@ export default function ContactForm({ subject, onSubject }: Props) {
       <div role="status" className="flex flex-col items-start gap-3.5 py-6">
         <div className="flex items-center gap-3">
           <Image src="/brand/bern-avatar.png" alt="" width={56} height={56} unoptimized className="h-14 w-14" />
-          {/* Knooppuntketen: de aanvraag onderweg naar de eindknoop */}
-          <svg width="92" height="16" viewBox="0 0 92 16" aria-hidden="true" focusable="false">
-            <path d="M8 8h22M38 8h22" stroke="#5B4BD6" strokeWidth="2" strokeLinecap="round" />
-            <circle cx="6" cy="8" r="4" fill="#5B4BD6" />
-            <circle cx="34" cy="8" r="4" fill="#5B4BD6" />
-            <circle cx="76" cy="8" r="6" fill="#C9C0FF" stroke="#3F31B8" strokeWidth="3" />
-            <path d="M60 8h10" stroke="#5B4BD6" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+          {/* Knooppuntketen van u naar Gerben: tekent zich in ±600 ms (zelfde stijl als de aanpaklijn) */}
+          <NodeChain from={t('contact.chain.from')} to={t('contact.chain.to')} />
         </div>
         <h3 className="m-0 text-2xl font-semibold">{t('contact.sentTitle')}</h3>
         <p className="m-0 text-base text-muted">{t('contact.sentText')}</p>
@@ -142,6 +170,7 @@ export default function ContactForm({ subject, onSubject }: Props) {
           {t('contact.errors.summary', { count: errCount })}
         </p>
       )}
+      <QuickRequest onApply={applyQuickRequest} />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4 nav:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="naam" className={label}>

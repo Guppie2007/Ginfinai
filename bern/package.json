@@ -1,0 +1,24 @@
+{
+  "name": "bern-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bern, de AI-assistent van ginfinai.be: een aparte Cloudflare Worker (Workers AI, SSE-streaming).",
+  "scripts": {
+    "knowledge": "node ../scripts/build-bern-knowledge.mjs",
+    "dev": "npm run knowledge && wrangler dev --config wrangler.toml",
+    "dev:local": "npm run knowledge && wrangler dev --config wrangler.local.toml --port 8789",
+    "deploy": "npm run knowledge && wrangler deploy --config wrangler.toml",
+    "typecheck": "npm run knowledge && tsc --noEmit",
+    "test": "npm run knowledge && node --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.170.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

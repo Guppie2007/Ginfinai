@@ -66,7 +66,27 @@
     ],
     "forward": "Stuur mijn vraag door naar Gerben",
     "whatsapp": "Open WhatsApp",
-    "thinking": "Bern denkt na…"
+    "thinking": "Bern denkt na…",
+    "freeAnswer": "Daar kan ik nog niet zelf op antwoorden. Gerben leest elke vraag en antwoordt binnen één werkdag: stuur ze hieronder gerust door, of kies een van de vaste vragen.",
+    "forwardShort": "Stuur door naar Gerben",
+    "welcomeAi": "Hoi! Ik ben Bern, de AI-assistent van Gerben. Stel gerust uw vraag over websites en AI, of kies hieronder een vraag.",
+    "inputLabel": "Uw vraag aan Bern",
+    "inputPlaceholder": "Typ uw vraag…",
+    "send": "Verstuur",
+    "privacy": "Bern is een AI-assistent. Gesprekken worden anoniem 30 dagen bewaard om Bern te verbeteren.",
+    "privacyLink": "Meer in de privacyverklaring.",
+    "prefilled": "Het formulier staat klaar. Kijk het na en verstuur het zelf.",
+    "leadSent": "Verstuurd. Gerben antwoordt binnen één werkdag.",
+    "leadError": "Het doorsturen is niet gelukt. Gebruik gerust het formulier of WhatsApp, dan komt uw vraag zeker bij Gerben terecht.",
+    "limit": "We hebben al veel gesproken. Voor het vervolg kunt u uw vraag het best naar Gerben sturen, via het formulier of WhatsApp.",
+    "fallback": "Bern is nu even niet beschikbaar. Kies hieronder een vaste vraag, of stuur uw vraag door naar Gerben.",
+    "error": "Er ging iets mis, het antwoord is niet volledig. Probeer het gerust opnieuw.",
+    "chainFrom": "U",
+    "chainTo": "Gerben",
+    "rail": {
+      "open": "Chat met Bern",
+      "balloon": "Vragen? Ik help graag."
+    }
   },
   "notFound": {
     "title": "Deze pagina heb ik niet gevonden.",

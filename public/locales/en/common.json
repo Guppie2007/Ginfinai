@@ -66,7 +66,27 @@
     ],
     "forward": "Send my question to Gerben",
     "whatsapp": "Open WhatsApp",
-    "thinking": "Bern is thinking…"
+    "thinking": "Bern is thinking…",
+    "freeAnswer": "I can't answer that myself yet. Gerben reads every question and replies within one working day: feel free to forward it below, or pick one of the fixed questions.",
+    "forwardShort": "Send to Gerben",
+    "welcomeAi": "Hi! I'm Bern, Gerben's AI assistant. Feel free to ask about websites and AI, or pick a question below.",
+    "inputLabel": "Your question for Bern",
+    "inputPlaceholder": "Type your question…",
+    "send": "Send",
+    "privacy": "Bern is an AI assistant. Conversations are stored anonymously for 30 days to improve Bern.",
+    "privacyLink": "More in the privacy statement.",
+    "prefilled": "The form is ready. Check it and send it yourself.",
+    "leadSent": "Sent. Gerben replies within one working day.",
+    "leadError": "Forwarding didn't work. Please use the form or WhatsApp, so your question reaches Gerben.",
+    "limit": "We've talked quite a bit already. For what's next, it's best to send your question to Gerben via the form or WhatsApp.",
+    "fallback": "Bern isn't available right now. Pick a question below, or forward yours to Gerben.",
+    "error": "Something went wrong and the answer is incomplete. Please try again.",
+    "chainFrom": "You",
+    "chainTo": "Gerben",
+    "rail": {
+      "open": "Chat with Bern",
+      "balloon": "Questions? Happy to help."
+    }
   },
   "notFound": {
     "title": "I couldn't find this page.",

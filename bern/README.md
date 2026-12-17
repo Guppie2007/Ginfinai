@@ -4,6 +4,8 @@ Bern is een aparte Cloudflare Worker (`bern/`), los van de site. De site (map hi
 OpenNext-Worker. Gedrag, toon en grenzen van Bern staan in [`docs/bern/SPEC.md`](../docs/bern/SPEC.md) (v4); dit
 bestand beschrijft alleen hoe je de Worker bouwt, test en in productie zet.
 
+> **Status (17 december 2026):** prompt v4.3 (punten 1 en 2 doorgevoerd) gemeten op Gemma (3 runs) en gedeeltelijk op Mistral. Punt 1 (minder vervolgvragen) werkt bij kennisvragen; punt 2 (meeschakelen naar je/tu) werkt bij Gemma niet. **Mistral noemde één keer een bedrag**: een server-side vangnet tegen bedragen is nog niet gebouwd. Zie `PROMPT-VOORSTEL.md` en `tests/runs/2026-12-17/`. Verbruik van die dag volgens de analytics: 7.893 neuronen (onder het plafond van 9.000).
+>
 > **Status (12 december 2026):** volledige meting met de definitieve prompt (v4.2: `3c` en `8c`) gedraaid op Mistral en Gemma (alle 23 gesprekken) en gedeeltelijk op gpt-oss (11 van 23); Llama niet gespeeld (gratis budget). Gemma 4 blijft het voorlopige hoofdmodel; zie `tests/comparison.md` en `tests/results.md`. De aanvraagroute (test 12) werkt nu bij Gemma, in één steekproef.
 >
 > **Status (9 december 2026, bijgewerkt):** prompt v4.2 (`3c` en `8c`, zonder `8b`) en een reservemodel zijn doorgevoerd; de modelmeting hieronder is van vóór die wijzigingen. Alleen 8c en 8d zijn daarna nog op Gemma gemeten (zie `PROMPT-VOORSTEL.md`).

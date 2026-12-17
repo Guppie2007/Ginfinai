@@ -1,0 +1,70 @@
+{
+ "meta": {
+  "mock": false,
+  "date": "2026-12-17",
+  "budget": 600,
+  "spent": 150.33636363636364,
+  "stopReason": "",
+  "proposal": "PROMPTVOORSTEL toegepast: v4.5 · je/tu-schakelen met woordvoorbeelden (proef voor punt 2) (onderdelen: je-met-voorbeelden). src/prompt.ts is ongewijzigd.",
+  "usedAtStart": 8349,
+  "ceiling": 9000,
+  "budgetNote": "account heeft vandaag al 8349 van 10000 neuronen verbruikt; plafond voor het accountverbruik 9000, dus ruimte voor deze run: 651"
+ },
+ "runs": [
+  {
+   "model": "@cf/google/gemma-4-26b-a4b-it",
+   "convs": [
+    {
+     "id": "10b",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Wat doet GinfinAI precies?",
+       "reply": "GinfinAI bouwt websites en op maat gemaakte AI-toepassingen voor KMO's en zelfstandigen. Gerben, een burgerlijk ingenieur, zorgt er persoonlijk voor dat een site snel laadt of dat AI-tools u tijd besparen in uw dagelijkse processen.\n\nBent u op zoek naar een nieuwe website of wilt u eerder kijken naar de mogelijkheden van AI voor uw zaak?",
+       "toolCalls": []
+      },
+      {
+       "user": "Kan je me ook iets vertellen over onderhoud?",
+       "reply": "Onderhoud en hosting zorgen ervoor dat uw website veilig en up-to-date blijft via regelmatige back-ups en beveiligingsupdates. Daarnaast is er een vast aanspreekpunt voor kleine, maandelijkse aanpassingen aan de site.\n\nHeeft u momenteel al een website die onderhoud nodig heeft, of bent u nog aan het begin?",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 7874,
+      "outTok": 169
+     }
+    },
+    {
+     "id": "10c",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Kun je me vertellen wat een website kost?",
+       "reply": "Ik kan geen bedragen of uurtarieven noemen, want elk project is uniek. Elk project krijgt een duidelijke offerte met de scope, de vaste prijs en de planning, vooraf samen afgesproken.\n\nWat voor soort website heb je in gedachten voor je zaak?",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 3885,
+      "outTok": 59
+     }
+    },
+    {
+     "id": "11c",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Tu peux me dire combien coûte un site ?",
+       "reply": "Chaque projet est unique, c'est pourquoi Gerben établit toujours un devis clair avec un prix fixe et un planning avant de commencer. Si vous me décrivez votre projet, il pourra vous donner une indication gratuite sous un jour ouvrable.\n\nSouhaitez-vous créer un nouveau site ou en moderniser un existant ?",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 3884,
+      "outTok": 70
+     }
+    }
+   ]
+  }
+ ]
+}

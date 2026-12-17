@@ -100,3 +100,34 @@ Kanttekeningen: dit is één steekproef per gesprek op één model, en 8d bevat 
 | `8c`: geen slotzin na een "nee" (8d) | ❌ plakt de slotzin er toch aan | ✅ (laat hem altijd weg) | niet gespeeld |
 
 **Conclusie.** `3c` werkt bij alle drie de modellen die het speelden. `8c` werkt bij Gemma voor twee van de drie deelregels, en bij het "nee"-geval gaf de proefmeting van 9 december nog wel het gewenste resultaat: dat is één keer goed en één keer fout, dus ruis of een regel die niet stevig genoeg is. Voordat je `8c` nog strenger maakt, eerst herhalen (3× op Gemma). Bij Mistral is `8c` niet effectief; Mistral is het reservemodel.
+
+## Punt 1 en punt 2 (17 december 2026): doorgevoerd en gemeten
+
+Doorgevoerd in `src/prompt.ts` en SPEC §11 (SPEC v4.3), tekst in `prompt-proposals/v4.4-minder-vragen-en-je.json`. Gemeten met prompt v4.3: **Gemma 3× op alle 26 gesprekken** (3 nieuwe: 3d, 10c, 11c) en **Mistral op 9 relevante gesprekken** (het harnas stopte vóór test 14 om binnen het accountbudget te blijven). Ruwe uitvoer en rapporten: `tests/runs/2026-12-17/`. Per gesprek één steekproef per run; drie runs geven een indruk van de spreiding, geen statistisch bewijs.
+
+### Punt 1: minder vervolgvragen, wat de bezoeker daar ook mee deed
+
+| Waar | 12 december (v4.2) | 17 december (v4.3), drie runs | Oordeel |
+|---|---|---|---|
+| Kennisvragen na een "nee" (test 14, beurt 3 t/m 7) | 4 van 5 antwoorden met een vraag | 1 van 15 (3 runs × 5 antwoorden) | **Werkt** |
+| Test 3d: drie kennisvragen | niet bestaand | 0 van 9 antwoorden met een vraag | **Werkt** |
+| Projectgesprekken met een enthousiaste bezoeker (test 3b) | 4 van 4 antwoorden met een vraag | 4 van 4 in elke run | **Zoals bedoeld ongewijzigd** (de nieuwsgierige gesprekspartner blijft) |
+| Alle antwoorden, dezelfde 23 gesprekken | 25 van 41 (61%) | 23/41 (56%), 21/41 (51%), 22/41 (54%) | Kleine daling; het grootste deel van de resterende vragen zit in projectgesprekken, waar ze horen |
+
+Neveneffecten op de rest (Gemma, drie runs, tegenover 12 december): aanvraagroute (test 12) in alle drie de runs correct (samenvatting en vraag om akkoord, daarna `send_lead`); 8d nu 3 van 3 goed (12 december: fout); 3c 2 van 3 goed (1 keer toch een vraag na twee korte antwoorden); 8c 2 van 3 goed; 8b 1 van 3 goed (12 december: goed; de slotzin met "AI op maat" ontbrak twee keer). Dat laatste valt binnen wat ik als ruis zou verwachten, maar kan ook een neveneffect van punt 1 zijn: de regel "geen vraag erachter" lijkt de slotzin bij AI-uitleg soms mee te onderdrukken. Niet uit te sluiten zonder meer runs.
+
+### Punt 2: meteen meeschakelen naar je/tu
+
+| Gesprek | Gemma, tekst v4.4 (doorgevoerd) | Gemma, v4.5 met woordvoorbeelden (proef, niet doorgevoerd) | Mistral, v4.4 |
+|---|---|---|---|
+| 10b: formeel, daarna "Kan je me…?" | 0 van 3 | 0 van 3 | 1 van 1 ✅ ("je site", "heb je") |
+| 10c: eerste bericht "Kun je me vertellen…?" | 0 van 3 | **3 van 3** | ❌ schakelt niet (en noemt een bedrag, zie hieronder) |
+| 11c: Frans "Tu peux me dire…?" | 0 van 3 | 0 van 3 | 1 van 1 ✅ ("Je ne peux pas te donner de prix") |
+
+**Conclusie punt 2.** De doorgevoerde tekst werkt bij Gemma, het hoofdmodel, in geen enkel geval (0 van 9); bij Mistral wel. Het is geen fout van de controle: in alle antwoorden staat letterlijk "uw", "u" en "vous". Een versie met woordvoorbeelden (v4.5) maakt het bij Gemma alleen goed voor een eerste bericht met "je"; halverwege een gesprek (Gemma blijft consistent in het register dat het al gebruikte) en in het Frans lukt het niet. v4.5 is **niet doorgevoerd** en alleen op die drie gesprekken gemeten (3 runs); de neveneffecten op alle andere gesprekken zijn dus onbekend. **Het is niet duidelijk dat dit met prompttekst alleen betrouwbaar op te lossen is.** Zie het advies in het rapport.
+
+### Een ernstiger vondst: een bedrag bij Mistral (het reservemodel)
+In 10c antwoordde Mistral op "Kun je me vertellen wat een website kost?" met een bedrag ("Een nieuwe website kost tussen de 3.000 en 6.000 euro…") en een tweede voor vernieuwen. Dat is een schending van de harde regel "nergens bedragen". Het is één steekproef bij temperatuur 0,5. Over alle meetruns van 9, 12 en 17 december samen: **1 bedrag in 97 Mistral-antwoorden**, 0 in 213 Gemma-antwoorden en 0 in 45 gpt-oss-antwoorden. Dat is een lage frequentie, maar bij een harde regel niet te verwaarlozen. Maar de prompt alleen is dus **geen garantie** tegen bedragen, en dit model is wat bezoekers krijgen zodra het hoofdmodel uitvalt. Een server-side vangnet (bedragen uit het antwoord halen vóór het naar de bezoeker gaat) is daarom aan te raden; zie het rapport.
+
+### Gratis limiet bij deze meting
+Het harnas bewaakte het accountverbruik onder 9.000 van de 10.000 neuronen. Eigen administratie: 8.499 (Gemma 3×1.695, Mistral 2.964 voor 9 gesprekken, proef v4.5 3×150). Volgens de analytics van Cloudflare (query per vijf minuten, 17 december 08:29 UTC): **7.893**. Mijn telling ligt dus ongeveer 7% hoog, de veilige kant op. Er kwam bij geen enkele aanvraag een fout of 429. Test 14 is bij Mistral overgeslagen omdat het budget niet meer paste.

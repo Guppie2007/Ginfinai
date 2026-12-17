@@ -131,3 +131,23 @@ In 10c antwoordde Mistral op "Kun je me vertellen wat een website kost?" met een
 
 ### Gratis limiet bij deze meting
 Het harnas bewaakte het accountverbruik onder 9.000 van de 10.000 neuronen. Eigen administratie: 8.499 (Gemma 3×1.695, Mistral 2.964 voor 9 gesprekken, proef v4.5 3×150). Volgens de analytics van Cloudflare (query per vijf minuten, 17 december 08:29 UTC): **7.893**. Mijn telling ligt dus ongeveer 7% hoog, de veilige kant op. Er kwam bij geen enkele aanvraag een fout of 429. Test 14 is bij Mistral overgeslagen omdat het budget niet meer paste.
+
+## Voorstel 1 en 2 gebouwd in de Worker (17 december 2026)
+
+Na de meting hierboven heeft de eigenaar gevraagd om (1) een bedragen-vangnet en (2) automatisch meeschakelen naar je/tu in de Worker (voorstel 3, altijd "u", is laten vallen). Beide staan in de Worker-code, niet in de prompt: `src/amounts.ts`, `src/register.ts`, `src/language.ts`.
+
+### 1. Bedragen-vangnet: gebouwd en getest
+Het antwoord loopt zin voor zin door een filter; een zin met een bedrag wordt vervangen door de standaardzin over de offerte, in de taal en het register van de bezoeker. **Getest met het echte Mistral-antwoord waar het bedrag in stond** (3.000 tot 6.000 euro): weg, ook als de tekst in stukjes van 1 teken binnenkomt of het getal over twee stukjes verdeeld is. Eén fout gevonden en opgelost door de tests: een punt aan het einde van een stukje werd als zinseinde gezien en liet het begin van "6.000" door. Gescand op 367 echte modelantwoorden: één treffer (dat Mistral-antwoord), geen valse alarmen. **Beperkingen:** het filter herkent geschreven vormen als "tweeduizend euro" via "euro", maar niet elk denkbaar bedrag zonder valutawoord of prijswoord in de buurt; en een bezoeker die zelf een bedrag noemt ("ik heb 5.000 euro") krijgt dat niet herhaald. In de log staat hoe vaak het filter ingreep (`blocked`), niet het bedrag.
+
+### 2. Meeschakelen naar je/tu: Frans werkt, Nederlands niet (bij Gemma)
+De Worker herkent je/jij/jouw of tu in de berichten van de bezoeker en zet één regel onderaan de systeeminstructie. Gemeten op Gemma, met de volledige Worker-logica:
+
+| | Voor (prompt v4.4) | Regel in de Worker |
+|---|---|---|
+| 11c Frans, "Tu peux me dire…" | 0 van 3 | **2 van 2 ✅** ("tes besoins", "Veux-tu…", "te donner") |
+| 10b Nederlands, "Kan je me…" halverwege | 0 van 3 | 0 van 2 |
+| 10c Nederlands, eerste bericht met "je" | 0 van 3 | 0 van 2 |
+
+**Daarna geprobeerd voor het Nederlands (niet behouden):** een sterkere regel met voorbeeldwoorden ("heb je", "kun je", "jouw website", niet "heeft u") plus een korte herinnering achter het laatste bericht van de bezoeker. Eén run: 10b en 10c nog steeds 0 van 1. Omdat het niets opleverde en de herinnering het bericht van de bezoeker verandert, heb ik dat teruggedraaid naar de gemeten versie. De ruwe uitvoer staat in `tests/runs/2026-12-17/register-sterker-gemma-3.*`.
+
+**Waarom het Nederlands vermoedelijk niet lukt (hypothese, niet bewezen):** de systeeminstructie bevat 33 keer "u/uw" (waarvan het merendeel in het kennisblok), en Gemma neemt die formulering over; voor het Frans is er veel minder "vous" in de prompt. **Wat nog zou kunnen helpen en niet is gebouwd:** (a) een "je-vorm" van het kennisblok voor informele bezoekers, of (b) voor informele bezoekers het model Mistral inzetten (schakelde in de meting 2 van 3 keer mee), of (c) de eis laten vallen. Steekproef: 2 runs op 11c, 3 runs op 10b/10c in totaal over beide varianten; geen statistisch bewijs, wel een consequent patroon.

@@ -171,14 +171,24 @@ if (!mock) {
   console.log(`Budget: ${budgetNote}. Deze run mag hoogstens ${Math.round(BUDGET)} neuronen verbruiken.`)
 }
 let spent = 0
+// Schatting per beurt, per MODEL (een Gemma-beurt kost ±36 neuronen, een Mistral-beurt ±120): eerst uit de prijs bij ±3.800 tokens invoer en ±150 uitvoer
+// (de systeeminstructie met kennisblok en tools is ±3.200 tokens), na een paar beurten uit wat dit model echt verbruikte.
+const initialPerTurn = (model: string) => {
+  const n = neurons(model, { inTok: 3800, outTok: 150 })
+  return Number.isNaN(n) ? 150 : n
+}
 let perTurnEstimate = 150
-let turnsSeen = 0
+let modelSpent = 0
+let modelTurns = 0
 let stopReason = ''
 
 const runs: ModelRun[] = []
 for (const model of models) {
   const ask = mock ? mockModel(model === 'mock-netjes' ? 'netjes' : 'slordig') : cloudflareModel(model, account!, token!)
   const run: ModelRun = { model, convs: [] }
+  perTurnEstimate = initialPerTurn(model)
+  modelSpent = 0
+  modelTurns = 0
   runs.push(run)
   for (const conv of convs) {
     // Een gesprek van n beurten kost grofweg n × (verbruik per beurt) × 1,5 (de geschiedenis groeit mee; voorzichtig geschat)
@@ -202,8 +212,10 @@ for (const model of models) {
       const n = neurons(model, r.usage)
       if (!Number.isNaN(n)) {
         spent += n
-        turnsSeen += conv.turns.length
-        perTurnEstimate = spent / turnsSeen
+        modelSpent += n
+        modelTurns += conv.turns.length
+        // Na drie beurten telt wat dit model echt verbruikt (met 10% marge), nooit minder dan de helft van de prijsschatting
+        if (modelTurns >= 3) perTurnEstimate = Math.max((modelSpent / modelTurns) * 1.1, initialPerTurn(model) * 0.5)
       }
     } catch (e) {
       cr.status = 'error'

@@ -151,3 +151,13 @@ De Worker herkent je/jij/jouw of tu in de berichten van de bezoeker en zet één
 **Daarna geprobeerd voor het Nederlands (niet behouden):** een sterkere regel met voorbeeldwoorden ("heb je", "kun je", "jouw website", niet "heeft u") plus een korte herinnering achter het laatste bericht van de bezoeker. Eén run: 10b en 10c nog steeds 0 van 1. Omdat het niets opleverde en de herinnering het bericht van de bezoeker verandert, heb ik dat teruggedraaid naar de gemeten versie. De ruwe uitvoer staat in `tests/runs/2026-12-17/register-sterker-gemma-3.*`.
 
 **Waarom het Nederlands vermoedelijk niet lukt (hypothese, niet bewezen):** de systeeminstructie bevat 33 keer "u/uw" (waarvan het merendeel in het kennisblok), en Gemma neemt die formulering over; voor het Frans is er veel minder "vous" in de prompt. **Wat nog zou kunnen helpen en niet is gebouwd:** (a) een "je-vorm" van het kennisblok voor informele bezoekers, of (b) voor informele bezoekers het model Mistral inzetten (schakelde in de meting 2 van 3 keer mee), of (c) de eis laten vallen. Steekproef: 2 runs op 11c, 3 runs op 10b/10c in totaal over beide varianten; geen statistisch bewijs, wel een consequent patroon.
+
+### 2 (vervolg): het kennisblok in de je-vorm (17 december 2026): het Nederlands werkt nu
+Oorzaak van het uitblijven (vastgesteld, niet langer een hypothese): het kennisblok in de systeeminstructie stond in de u-vorm (29 keer "u/uw") en Gemma nam die vorm over, ook met een regel die "je" voorschreef. Voor een bezoeker die "je/jij" schrijft geeft de Worker daarom een omgezette versie van het kennisblok (`src/jevorm.ts`, gegenereerd bij de build; elke gewijzigde regel is met de hand nagelezen).
+
+| Gesprek (Gemma) | Regel alleen | Regel + je-kennisblok |
+|---|---|---|
+| 10b: formeel, daarna "Kan je me…?" | 0 van 5 | **3 van 3** (beurt 1 "u", beurt 2 volledig "je") |
+| 10c: eerste bericht met "je" | 0 van 5 | **3 van 3** (vanaf het eerste antwoord "je") |
+
+Eén steekproef per run, drie runs per gesprek; in alle zes antwoorden staat geen enkele "u/uw" meer naast "je" in de je-beurten. Niet gemeten: andere gesprekken (de je-vorm raakt alleen bezoekers met je/jij), het Frans (11c ging al goed met de regel alleen) en Mistral. Een eerdere poging op dezelfde dag is ongeldig en weggegooid: het synchronisatiescript was uit de tijdelijke map verdwenen en de meting draaide stilletjes op verouderde code (alles werd overgeslagen). Sindsdien staat de sync in de repo (`bern/dev/wsl-sync.sh`) en faalt hij luid als de werkkopie niet gelijk is aan de repo.

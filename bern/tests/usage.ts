@@ -48,6 +48,16 @@ export async function neuronsUsedToday(account: string, token: string, date = ne
 export const FREE_DAILY = 10_000
 
 /**
+ * Verbruik van het account vandaag bij de start van een run: de analytics PLUS wat dit harnas in de laatste 45 minuten verbruikte (de administratie).
+ * Optellen en niet het grootste nemen: die recente runs staan nog niet in de analytics. Binnen die 45 minuten kan een run al deels in de analytics
+ * staan en dubbel meetellen; dat is de veilige kant op. Zijn de analytics onbereikbaar, dan telt alleen de administratie (of onbekend als die leeg is).
+ */
+export function usedAtStart(analytics: number | null, ledger: number): number | null {
+  if (analytics === null) return ledger > 0 ? ledger : null
+  return analytics + ledger
+}
+
+/**
  * Eigen administratie: per UTC-dag het verbruik van runs van dit harnas (op deze machine), zodat opeenvolgende runs elkaar meetellen terwijl de analytics
  * nog achterlopen. Een administratie telt maar zolang de analytics het verbruik nog niet kunnen hebben ingehaald (LEDGER_MAX_AGE_MS na de laatste run, gemeten
  * vertraging van de analytics ≤ ±25 minuten): daarna zijn de analytics betrouwbaarder, want onze eigen schatting valt hoger uit dan het echte verbruik

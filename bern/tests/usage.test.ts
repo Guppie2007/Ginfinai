@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { addToLedger, dayRange, LEDGER_MAX_AGE_MS, neuronsUsedToday, readLedger, roomNow, runBudget } from './usage.ts'
+import { addToLedger, dayRange, LEDGER_MAX_AGE_MS, neuronsUsedToday, readLedger, roomNow, runBudget, usedAtStart } from './usage.ts'
 
 const reply = (body: unknown, ok = true) => async () => ({ ok, json: async () => body })
 
@@ -99,4 +99,21 @@ test('administratie: telt maar zolang de analytics hem nog niet kunnen hebben in
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('verbruik bij de start: analytics PLUS de recente administratie (niet het grootste van de twee)', () => {
+  assert.equal(usedAtStart(8304, 112), 8416, 'run 2 na run 1: de analytics lopen achter, run 1 telt bovenop')
+  assert.equal(usedAtStart(8304, 336), 8640)
+  assert.equal(usedAtStart(8304, 0), 8304, 'administratie verlopen of leeg: alleen de analytics')
+  assert.equal(usedAtStart(0, 0), 0)
+  assert.equal(usedAtStart(null, 500), 500, 'analytics onbereikbaar: alleen wat we zelf weten')
+  assert.equal(usedAtStart(null, 0), null, 'helemaal onbekend')
+  // en de ruimte die daaruit volgt, drie runs van ±112 achter elkaar bij analytics die niet bijkomen
+  let ledger = 0
+  const rooms: number[] = []
+  for (let i = 0; i < 3; i++) {
+    rooms.push(runBudget({ requested: 9000, ceiling: 9000, used: usedAtStart(8304, ledger) }).budget)
+    ledger += 112
+  }
+  assert.deepEqual(rooms, [696, 584, 472], 'de ruimte krimpt per run, ook als de analytics niet bijwerken')
 })

@@ -4,6 +4,8 @@ Bern is een aparte Cloudflare Worker (`bern/`), los van de site. De site (map hi
 OpenNext-Worker. Gedrag, toon en grenzen van Bern staan in [`docs/bern/SPEC.md`](../docs/bern/SPEC.md) (v4); dit
 bestand beschrijft alleen hoe je de Worker bouwt, test en in productie zet.
 
+> **Status (17 december 2026, laatst):** de je-vorm van het kennisblok is gebouwd en gemeten: Gemma schakelt nu in het Nederlands mee (10b en 10c: 3 van 3 elk, voorheen 0 van 5). Het Frans werkt via de regel in de Worker. Alles in dit kader hieronder over "Nederlands werkt niet" is daarmee achterhaald. Nog niet gemeten: de volledige set van 26 gesprekken met de nieuwe Worker-logica.
+>
 > **Status (17 december 2026, later):** bedragen-vangnet (`src/amounts.ts`) en automatisch meeschakelen naar je/tu (`src/register.ts`) zijn in de Worker gebouwd. Het vangnet is getest met het echte Mistral-bedrag. Het meeschakelen werkt in het **Frans** (Gemma 2 van 2) maar **niet in het Nederlands** (Gemma 0 van 5, ook met een sterkere regel); zie `PROMPT-VOORSTEL.md`.
 >
 > **Status (17 december 2026):** prompt v4.3 (punten 1 en 2 doorgevoerd) gemeten op Gemma (3 runs) en gedeeltelijk op Mistral. Punt 1 (minder vervolgvragen) werkt bij kennisvragen; punt 2 (meeschakelen naar je/tu) werkt bij Gemma niet. **Mistral noemde één keer een bedrag**: een server-side vangnet tegen bedragen is nog niet gebouwd. Zie `PROMPT-VOORSTEL.md` en `tests/runs/2026-12-17/`. Verbruik van die dag volgens de analytics: 7.893 neuronen (onder het plafond van 9.000).

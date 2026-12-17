@@ -27,7 +27,7 @@ import type { Turn } from './checks.ts'
 import { MODEL_OPTIONS } from './model-options.ts'
 import { mockReply } from './mock-model.ts'
 import { applyProposal, loadProposal } from './proposal.ts'
-import { addToLedger, neuronsUsedToday, readLedger, roomNow, runBudget } from './usage.ts'
+import { addToLedger, neuronsUsedToday, readLedger, roomNow, runBudget, usedAtStart as combineUsage } from './usage.ts'
 import { clean, neurons, renderReport, type Conversation, type ConvRun, type ModelRun, type Usage } from './report.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -161,10 +161,10 @@ const LEDGER = join(here, '.usage-ledger.json')
 let BUDGET = Number(arg('budget') ?? 9000)
 let budgetNote = ''
 if (!mock) {
-  // Het grootste van de analytics en onze eigen administratie: opeenvolgende runs tellen elkaar mee, ook als de analytics achterlopen
+  // De analytics plus wat dit harnas de laatste 45 minuten verbruikte: opeenvolgende runs tellen elkaar mee, ook als de analytics achterlopen
   const analytics = await neuronsUsedToday(account!, token!)
   const ledger = readLedger(LEDGER, TODAY)
-  usedAtStart = analytics === null ? (ledger > 0 ? ledger : null) : Math.max(analytics, ledger)
+  usedAtStart = combineUsage(analytics, ledger)
   const b = runBudget({ requested: BUDGET, ceiling: CEILING, used: usedAtStart })
   BUDGET = b.budget
   budgetNote = b.note

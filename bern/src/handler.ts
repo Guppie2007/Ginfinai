@@ -1,6 +1,8 @@
 import type { Env } from './env.ts'
 import { KNOWLEDGE, SERVICE_TITLES } from './knowledge.generated.ts'
 import { buildSystemPrompt } from './prompt.ts'
+import { AmountGuard, replacementFor } from './amounts.ts'
+import { visitorRegister, withRegister } from './register.ts'
 import { redact } from './redact.ts'
 import { fromObject, readModel, SuggestFilter, textToolCall, type ModelEvent, type ToolCall } from './stream.ts'
 import { TOOLS, validateLead, validatePrefill, type LeadArgs } from './tools.ts'
@@ -166,7 +168,7 @@ function modelInputs(env: Env, messages: Msg[], optionsJson?: string) {
     console.error('bern: modelopties zijn geen geldige JSON, genegeerd')
   }
   return {
-    messages: [{ role: 'system', content: buildSystemPrompt(KNOWLEDGE) }, ...messages],
+    messages: [{ role: 'system', content: withRegister(buildSystemPrompt(KNOWLEDGE), messages) }, ...messages],
     tools: TOOLS,
     stream: true,
     max_tokens: LIMITS.maxTokens,
@@ -189,6 +191,11 @@ async function converse(env: Env, ctx: { waitUntil(p: Promise<unknown>): void },
   const chain = modelChain(env)
   let used = chain[0].model
   let filter = new SuggestFilter()
+  // Vangnet tegen bedragen: de standaardzin in de taal en het register van de bezoeker (zie amounts.ts)
+  const lastVisitor = [...messages].reverse().find((m) => m.role === 'user')?.content ?? ''
+  const replacement = replacementFor(lastVisitor, visitorRegister(messages))
+  let guard = new AmountGuard(replacement)
+  let blockedTotal = 0
   let calls: ToolCall[] = []
   let reply = ''
   let suggestions: string[] = []
@@ -197,9 +204,17 @@ async function converse(env: Env, ctx: { waitUntil(p: Promise<unknown>): void },
   let jsonBuf = ''
 
   const emit = async (text: string) => {
-    if (!text) return
-    reply += text
-    await send({ t: 'delta', v: text })
+    // Alles wat naar de bezoeker gaat loopt door het bedragenfilter: een zin met een bedrag wordt vervangen
+    const safe = guard.push(text)
+    if (!safe) return
+    reply += safe
+    await send({ t: 'delta', v: safe })
+  }
+  const emitRest = async () => {
+    const tail = guard.flush()
+    if (!tail) return
+    reply += tail
+    await send({ t: 'delta', v: tail })
   }
   const onText = async (text: string) => {
     if (!started) {
@@ -216,6 +231,7 @@ async function converse(env: Env, ctx: { waitUntil(p: Promise<unknown>): void },
     used = model
     // Elke poging begint schoon: er is (nog) niets naar de bezoeker gestuurd, anders was de vorige poging al klaar
     filter = new SuggestFilter()
+    guard = new AmountGuard(replacement)
     calls = []
     reply = ''
     suggestions = []
@@ -238,6 +254,9 @@ async function converse(env: Env, ctx: { waitUntil(p: Promise<unknown>): void },
       }
       const rest = filter.flush()
       await emit(rest.text)
+      await emitRest()
+      blockedTotal = guard.blocked
+      if (blockedTotal) console.error('bern: bedrag in antwoord vervangen door de standaardzin', model, blockedTotal)
       suggestions = rest.suggestions
     } catch (e) {
       failure = (e as Error)?.message ?? String(e)
@@ -298,7 +317,7 @@ async function converse(env: Env, ctx: { waitUntil(p: Promise<unknown>): void },
   }
   await send({ t: 'done' })
 
-  if (convId) ctx.waitUntil(logConversation(env, convId, messages, reply, leadName ? [...knownNames, leadName] : knownNames, leadSent, used))
+  if (convId) ctx.waitUntil(logConversation(env, convId, messages, reply, leadName ? [...knownNames, leadName] : knownNames, leadSent, used, blockedTotal))
 }
 
 async function sendLead(env: Env, ip: string, l: LeadArgs): Promise<'sent' | 'rate_limited' | 'send_failed'> {
@@ -336,10 +355,10 @@ async function sendLead(env: Env, ip: string, l: LeadArgs): Promise<'sent' | 'ra
  * Anoniem gesprek bewaren (SPEC §8): geen IP, geen browser-ID, persoonsgegevens vervangen, 30 dagen TTL.
  * `convId` is een willekeurige sleutel die de browser per geopende chat maakt en nergens bewaart.
  */
-async function logConversation(env: Env, convId: string, messages: Msg[], reply: string, names: string[], lead: boolean, model: string) {
+async function logConversation(env: Env, convId: string, messages: Msg[], reply: string, names: string[], lead: boolean, model: string, blocked: number) {
   try {
     const turns = [...messages, { role: 'assistant' as const, content: reply }].map((m) => ({ r: m.role === 'user' ? 'u' : 'a', c: redact(m.content, names) }))
-    await env.BERN_LOGS.put(`c:${convId}`, JSON.stringify({ d: new Date().toISOString().slice(0, 10), lead, model, turns }), { expirationTtl: LIMITS.logTtlSeconds })
+    await env.BERN_LOGS.put(`c:${convId}`, JSON.stringify({ d: new Date().toISOString().slice(0, 10), lead, model, ...(blocked ? { blocked } : {}), turns }), { expirationTtl: LIMITS.logTtlSeconds })
   } catch (e) {
     console.error('bern: log', (e as Error).message)
   }

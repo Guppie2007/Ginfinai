@@ -100,10 +100,10 @@ test('zonder reservemodel gedraagt Bern zich als voorheen: één poging, dan de 
 })
 
 test('er is al tekst getoond en dan valt het model weg: geen nieuw model, het gesprek wordt afgebroken met "error"', async () => {
-  const half = () => new ReadableStream<Uint8Array>({ start(c) { c.enqueue(new TextEncoder().encode(sse({ response: 'Een half antwoord' }))) }, pull() { throw new Error('afgebroken') } })
+  const half = () => new ReadableStream<Uint8Array>({ start(c) { c.enqueue(new TextEncoder().encode(sse({ response: 'Een eerste zin. Een half antwoord' }))) }, pull() { throw new Error('afgebroken') } })
   const { env, aiCalls } = setup({ [MAIN]: half, [RESERVE]: () => ok('mag niet gebeuren') })
   const { events, text } = await chat(env)
-  assert.equal(text, 'Een half antwoord')
+  assert.equal(text, 'Een eerste zin.', 'de volledige zin is getoond, de halve niet (het bedragenfilter houdt een zin vast tot hij af is)')
   assert.equal(events.at(-1).t, 'error')
   assert.deepEqual(aiCalls.map((c) => c.model), [MAIN])
 })
@@ -120,4 +120,13 @@ test('ongeldige JSON in BERN_FALLBACK_MODEL_OPTIONS wordt genegeerd (het model w
   const { text } = await chat(env)
   assert.equal(text, 'ok')
   assert.equal(aiCalls[1].inputs.reasoning, undefined)
+})
+
+test('een halve zin wordt nooit getoond: valt het model weg voordat er één zin af is, dan mag het reservemodel gewoon opnieuw beginnen', async () => {
+  const half = () => new ReadableStream<Uint8Array>({ start(c) { c.enqueue(new TextEncoder().encode(sse({ response: 'Een half antwoord zonder eind' }))) }, pull() { throw new Error('afgebroken') } })
+  const { env, aiCalls } = setup({ [MAIN]: half, [RESERVE]: () => ok('Een volledig antwoord van het reservemodel.') })
+  const { events, text } = await chat(env)
+  assert.equal(text, 'Een volledig antwoord van het reservemodel.')
+  assert.ok(!events.some((e: any) => e.t === 'error' || e.t === 'fallback'))
+  assert.deepEqual(aiCalls.map((c) => c.model), [MAIN, RESERVE])
 })

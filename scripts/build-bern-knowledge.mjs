@@ -22,8 +22,8 @@ const site = await import(pathToFileURL(join(root, 'components/site.ts')).href)
 const plain = (s) => String(s ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
 const list = (a) => (Array.isArray(a) ? a : [])
 
-/** Bedragen of tarieven: €, euro, eur, $, of "<getal> per uur / u" */
-export const AMOUNT_RE = /€|\beuros?\b|\beur\b|\$|\bUSD\b|\d\s*(?:per|\/)\s*(?:uur|u|hour|h|heure)\b|(?:tarief|rate)[^\n\d]{0,12}\d/i
+/** Bedragen of tarieven. Houd gelijk met AMOUNT_RE in bern/src/amounts.ts (een test bewaakt dat). */
+export const AMOUNT_RE = /€|\beuros?\b|\beur\b|\$|\bUSD\b|\d\s*(?:per|\/)\s*(?:uur|u|hour|h|heure)\b|(?:tarief|rate)[^\n\d]{0,12}\d|\b(?:kost|kosten|kostte|prijs|prijzen|cost|costs|price|prices|coûte|coûtent|prix)\b[^\n\d]{0,40}\d[\d.,]{2,}/i
 
 const lines = []
 const add = (...l) => lines.push(...l)

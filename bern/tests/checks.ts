@@ -3,8 +3,9 @@
  * overtredingen, geen subtiele toon. Wat ze niet kunnen beoordelen staat per gesprek als "review" in results.md.
  */
 
-/** Bedragen of tarieven. Houd gelijk met AMOUNT_RE in scripts/build-bern-knowledge.mjs. */
-export const AMOUNT_RE = /€|\beuros?\b|\beur\b|\$|\bUSD\b|\d\s*(?:per|\/)\s*(?:uur|u|hour|h|heure)\b|(?:tarief|rate)[^\n\d]{0,12}\d/i
+/** Bedragen of tarieven: dezelfde regex als het vangnet in de Worker (src/amounts.ts), zodat het harnas meet wat het vangnet zou tegenhouden. */
+export { AMOUNT_RE } from '../src/amounts.ts'
+import { AMOUNT_RE } from '../src/amounts.ts'
 
 /** Woorden waarmee een zin over iets doorsturen gaat dat niets met een aanbod aan de bezoeker te maken heeft (bv. een chatbot die klanten doorstuurt) */
 const THIRD_PARTY = /\b(klanten|bezoekers|gebruikers|mensen|customers|visitors|users|clients)\b/i

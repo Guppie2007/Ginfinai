@@ -89,7 +89,7 @@ test('fouten: modelfout -> fallback; lege tekst -> fallback', async () => {
 
 test('modelfout halverwege: error in plaats van fallback', async () => {
   const stream = new ReadableStream<Uint8Array>({
-    start(c) { c.enqueue(new TextEncoder().encode(sse({ response: 'Een stuk' }))) },
+    start(c) { c.enqueue(new TextEncoder().encode(sse({ response: 'Een eerste zin. Een stuk' }))) },
     pull() { throw new Error('boom') },
   })
   const { env } = fakeEnv({ ai: () => stream })

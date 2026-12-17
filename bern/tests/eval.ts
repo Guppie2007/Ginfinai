@@ -20,6 +20,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { KNOWLEDGE } from '../src/knowledge.generated.ts'
 import { buildSystemPrompt } from '../src/prompt.ts'
+import { withRegister } from '../src/register.ts'
 import { fromObject, SuggestFilter, textToolCall } from '../src/stream.ts'
 import { TOOLS } from '../src/tools.ts'
 import type { Turn } from './checks.ts'
@@ -52,7 +53,8 @@ const flag = (name: string) => process.argv.includes(`--${name}`)
 function cloudflareModel(model: string, account: string, token: string): ModelFn {
   return async (history) => {
     const body = {
-      messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...history],
+      // withRegister: dezelfde regel over je/tu als in de Worker; het bedragenfilter wordt hier bewust NIET toegepast, zodat het harnas het ruwe modelgedrag meet
+      messages: [{ role: 'system', content: withRegister(SYSTEM_PROMPT, history) }, ...history],
       tools: TOOLS,
       max_tokens: 500,
       temperature: 0.5,

@@ -5,6 +5,7 @@
  *   CF_ACCOUNT_ID=… CF_API_TOKEN=… node bern/tests/live-stream.ts [model] [vraag]
  */
 import { buildSystemPrompt } from '../src/prompt.ts'
+import { withRegister } from '../src/register.ts'
 import { KNOWLEDGE } from '../src/knowledge.generated.ts'
 import { TOOLS } from '../src/tools.ts'
 import { readModel } from '../src/stream.ts'
@@ -15,7 +16,7 @@ const question = q.join(' ') || 'Ik ben Jan Peeters, jan@bakkerij.be. Ik heb een
 const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${process.env.CF_ACCOUNT_ID}/ai/run/${model}`, {
   method: 'POST',
   headers: { Authorization: `Bearer ${process.env.CF_API_TOKEN}`, 'Content-Type': 'application/json' },
-  body: JSON.stringify({ messages: [{ role: 'system', content: buildSystemPrompt(KNOWLEDGE) }, { role: 'user', content: question }], tools: TOOLS, stream: true, max_tokens: 500, temperature: 0.5, ...(MODEL_OPTIONS[model] ?? {}) }),
+  body: JSON.stringify({ messages: [{ role: 'system', content: withRegister(buildSystemPrompt(KNOWLEDGE), [{ role: 'user', content: question }]) }, { role: 'user', content: question }], tools: TOOLS, stream: true, max_tokens: 500, temperature: 0.5, ...(MODEL_OPTIONS[model] ?? {}) }),
 })
 console.log(model, '| status', res.status, '|', res.headers.get('content-type'))
 if (!res.body) throw new Error('geen antwoord')

@@ -11,7 +11,9 @@
 import { readFileSync } from 'node:fs'
 
 /** status: 'doorgevoerd' = staat al in src/prompt.ts, 'afgewezen' = niet doorvoeren, 'vervangen' = was doorgevoerd en is door een nieuwere tekst vervangen; zonder status = nog open */
-export type ProposalItem = { id: string; find: string; replace: string; optional?: boolean; status?: 'doorgevoerd' | 'afgewezen' | 'vervangen'; reden?: string; note?: string }
+export type ProposalItem = { id: string; find: string; replace: string; optional?: boolean; status?: 'doorgevoerd' | 'afgewezen' | 'vervangen'; reden?: string; note?: string; anker?: string }
+// anker: een herkenningszin uit `replace` waarmee de test controleert dat een doorgevoerd onderdeel nog in de prompt staat, ook als er later
+// een andere regel midden in is bijgekomen (dan staat `replace` niet meer als aaneengesloten tekst in de prompt)
 export type Proposal = { name: string; status?: string; items: ProposalItem[] }
 
 export function loadProposal(path: string): Proposal {

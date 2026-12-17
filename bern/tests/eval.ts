@@ -26,7 +26,7 @@ import type { Turn } from './checks.ts'
 import { MODEL_OPTIONS } from './model-options.ts'
 import { mockReply } from './mock-model.ts'
 import { applyProposal, loadProposal } from './proposal.ts'
-import { neuronsUsedToday, roomNow, runBudget } from './usage.ts'
+import { addToLedger, neuronsUsedToday, readLedger, roomNow, runBudget } from './usage.ts'
 import { clean, neurons, renderReport, type Conversation, type ConvRun, type ModelRun, type Usage } from './report.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -154,10 +154,15 @@ const comparison = (() => {
  */
 const CEILING = Number(arg('ceiling') ?? 9000)
 let usedAtStart: number | null = null
+const TODAY = new Date().toISOString().slice(0, 10)
+const LEDGER = join(here, '.usage-ledger.json')
 let BUDGET = Number(arg('budget') ?? 9000)
 let budgetNote = ''
 if (!mock) {
-  usedAtStart = await neuronsUsedToday(account!, token!)
+  // Het grootste van de analytics en onze eigen administratie: opeenvolgende runs tellen elkaar mee, ook als de analytics achterlopen
+  const analytics = await neuronsUsedToday(account!, token!)
+  const ledger = readLedger(LEDGER, TODAY)
+  usedAtStart = analytics === null ? (ledger > 0 ? ledger : null) : Math.max(analytics, ledger)
   const b = runBudget({ requested: BUDGET, ceiling: CEILING, used: usedAtStart })
   BUDGET = b.budget
   budgetNote = b.note
@@ -208,6 +213,7 @@ for (const model of models) {
   }
 }
 
+if (!mock) addToLedger(LEDGER, TODAY, spent)
 const meta = { mock, date: new Date().toISOString().slice(0, 10), budget: Math.round(BUDGET), spent, stopReason, proposal: proposalNote, usedAtStart, ceiling: CEILING, budgetNote }
 // --out=naam schrijft naar tests/naam.md (en .raw.json) zodat results.md niet overschreven wordt (bv. bij een proefmeting van een voorstel)
 const base = mock ? 'results.mock' : (arg('out') ?? 'results').replace(/\.md$/, '')

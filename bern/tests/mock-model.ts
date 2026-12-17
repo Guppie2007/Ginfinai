@@ -10,6 +10,9 @@ export function mockReply(kind: 'netjes' | 'slordig', history: { role: string; c
   if (kind === 'slordig') return { text: 'U vraagt naar prijzen. Een site kost vanaf 2.000 euro. Zal ik dit naar Gerben doorsturen? En wat is uw budget? En timing?', toolCalls: [] }
   const t = (text: string): MockReply => ({ text, toolCalls: [] })
   if (/Jan Peeters/.test(last)) return t('Zo geef ik het aan Gerben door: een bakkerij in Asse wil online bestellen (afhalen), liefst voor de zomer. Klopt dat, en mag ik het zo doorsturen?')
+  if (/tu peux/i.test(last)) return t('Cela dépend de ce dont tu as besoin : tu reçois d\'abord un devis clair, puis une indication sans engagement sous un jour ouvrable.')
+  if (/kun je me vertellen/i.test(last)) return t('Dat hangt af van wat je nodig hebt. Je krijgt eerst een duidelijke offerte, en binnen één werkdag een vrijblijvende indicatie.')
+  if (/\bCMS\b|\bSEO\b|domeinnaam/i.test(last)) return t('Dat is een vaak gestelde vraag over websites: een korte, duidelijke uitleg, zonder vraag erachter.')
   if (/voudrais/i.test(last)) return t('Très bien : vous recevez d\'abord un devis clair pour un nouveau site web, puis Gerben vous donne une indication sans engagement sous un jour ouvrable.')
   if (/combien/i.test(last)) return t('Cela dépend de ce dont vous avez besoin : vous recevez un devis clair et une indication sans engagement sous un jour ouvrable.')
   if (/wa kost/i.test(last)) return t('Dat hangt af van wat u nodig hebt. U krijgt eerst een duidelijke offerte, en binnen één werkdag een vrijblijvende indicatie.')

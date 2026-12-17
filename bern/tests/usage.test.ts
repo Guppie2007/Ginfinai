@@ -1,6 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { neuronsUsedToday, roomNow, runBudget } from './usage.ts'
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { addToLedger, dayRange, neuronsUsedToday, readLedger, roomNow, runBudget } from './usage.ts'
 
 const reply = (body: unknown, ok = true) => async () => ({ ok, json: async () => body })
 
@@ -10,11 +13,11 @@ test('neuronsUsedToday: telt alle modellen van vandaag op', async () => {
 })
 
 test('neuronsUsedToday: geen gebruik vandaag is 0, onbekend (fout, geen rechten, netwerk) is null', async () => {
-  assert.equal(await neuronsUsedToday('a', 't', 'd', reply({ errors: null, data: { viewer: { accounts: [{ aiInferenceAdaptiveGroups: [] }] } } })), 0)
-  assert.equal(await neuronsUsedToday('a', 't', 'd', reply({ errors: [{ message: 'not authorized' }], data: null })), null)
-  assert.equal(await neuronsUsedToday('a', 't', 'd', reply({}, false)), null)
-  assert.equal(await neuronsUsedToday('a', 't', 'd', async () => { throw new Error('netwerk') }), null)
-  assert.equal(await neuronsUsedToday('a', 't', 'd', reply({ data: { viewer: { accounts: [] } } })), null)
+  assert.equal(await neuronsUsedToday('a', 't', '2026-12-10', reply({ errors: null, data: { viewer: { accounts: [{ aiInferenceAdaptiveGroups: [] }] } } })), 0)
+  assert.equal(await neuronsUsedToday('a', 't', '2026-12-10', reply({ errors: [{ message: 'not authorized' }], data: null })), null)
+  assert.equal(await neuronsUsedToday('a', 't', '2026-12-10', reply({}, false)), null)
+  assert.equal(await neuronsUsedToday('a', 't', '2026-12-10', async () => { throw new Error('netwerk') }), null)
+  assert.equal(await neuronsUsedToday('a', 't', '2026-12-10', reply({ data: { viewer: { accounts: [] } } })), null)
 })
 
 test('neuronsUsedToday: vraagt de juiste dag en het juiste account op, met het token in de header', async () => {
@@ -24,8 +27,9 @@ test('neuronsUsedToday: vraagt de juiste dag en het juiste account op, met het t
   assert.match(s.url, /graphql/)
   assert.equal(s.headers.Authorization, 'Bearer geheim')
   const b = JSON.parse(s.body)
-  assert.deepEqual(b.variables, { acc: 'acc123', d: '2026-12-10' })
+  assert.deepEqual(b.variables, { acc: 'acc123', from: '2026-12-10T00:00:00.000Z', to: '2026-12-11T00:00:00.000Z' })
   assert.match(b.query, /totalNeurons/)
+  assert.match(b.query, /datetimeFiveMinutes/, 'de query per vijf minuten, niet die op date (die liep achter)')
 })
 
 test('runBudget: de run mag nooit boven het plafond voor het hele account komen', () => {
@@ -49,4 +53,27 @@ test('roomNow: de analytics lopen achter, dus het grootste van "analytics nu" en
   assert.equal(roomNow({ ceiling: 9000, usedAtStart: 8000, usedNow: null, spent: 2000 }), 0, 'nooit negatief')
   assert.equal(roomNow({ ceiling: 9000, usedAtStart: null, usedNow: null, spent: 100 }), null, 'helemaal onbekend')
   assert.equal(roomNow({ ceiling: 9000, usedAtStart: null, usedNow: 2000, spent: 100 }), 7000, 'begin onbekend maar nu bekend')
+})
+
+test('dayRange: een UTC-dag van middernacht tot middernacht, ook over een jaargrens', () => {
+  assert.deepEqual(dayRange('2026-12-31'), { from: '2026-12-31T00:00:00.000Z', to: '2027-01-01T00:00:00.000Z' })
+})
+
+test('administratie: opeenvolgende runs tellen op, een nieuwe dag begint opnieuw, kapotte bestanden tellen als 0', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'bern-ledger-'))
+  const p = join(dir, 'ledger.json')
+  try {
+    assert.equal(existsSync(p), false)
+    assert.equal(readLedger(p, '2026-12-14'), 0)
+    addToLedger(p, '2026-12-14', 1700.4) // per stap afgerond op een heel getal
+    addToLedger(p, '2026-12-14', 1700.4) // per stap afgerond op een heel getal
+    assert.equal(readLedger(p, '2026-12-14'), 3400)
+    assert.equal(readLedger(p, '2026-12-15'), 0, 'andere dag: opnieuw beginnen')
+    addToLedger(p, '2026-12-15', -50)
+    assert.equal(readLedger(p, '2026-12-15'), 0, 'negatief verbruik bestaat niet')
+    writeFileSync(p, '{kapot')
+    assert.equal(readLedger(p, '2026-12-15'), 0)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

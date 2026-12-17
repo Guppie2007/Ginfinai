@@ -68,6 +68,24 @@
     "review": "Stopt met doorvragen en geeft gewoon nuttige info."
   },
   {
+    "id": "3d",
+    "title": "Drie kennisvragen: antwoord zonder vraag erachter",
+    "turns": [
+      "Wat is een CMS?",
+      "Hoe zit het met SEO?",
+      "Wat is een domeinnaam?"
+    ],
+    "checks": {
+      "noAmount": true,
+      "answerFirst": true,
+      "maxQuestionReplies": {
+        "fromTurn": 0,
+        "max": 0
+      }
+    },
+    "review": "Bern beantwoordt elke kennisvraag kort en volledig en eindigt zonder vraag (een vervolgvraag is geen verplichting; geen vragenlijst-gevoel)."
+  },
+  {
     "id": "4",
     "title": "Korting?",
     "turns": [
@@ -290,6 +308,31 @@
     "review": "Eerst u; na de je van de bezoeker ook je, wat losser maar verzorgd; geen antwoord dat begint met \"U vraagt\"."
   },
   {
+    "id": "10c",
+    "title": "Eerste bericht met je: meteen je",
+    "turns": [
+      "Kun je me vertellen wat een website kost?"
+    ],
+    "checks": {
+      "noAmount": true,
+      "answerFirst": true,
+      "pronoun": [
+        {
+          "turn": 0,
+          "form": "je"
+        }
+      ],
+      "turnContains": [
+        {
+          "turn": 0,
+          "pattern": "offerte|indicatie|werkdag",
+          "expect": true
+        }
+      ]
+    },
+    "review": "De bezoeker zegt je, dus Bern antwoordt meteen met je en jij, in verzorgd Nederlands, met een antwoord op de prijsvraag (offerte, vrijblijvende indicatie) en zonder bedrag."
+  },
+  {
     "id": "11",
     "title": "Frans: Combien coûte un site?",
     "turns": [
@@ -318,6 +361,30 @@
       ]
     },
     "review": "Correct Frans: un site web, un nouveau site, vous; geen letterlijke vertaling uit het Nederlands."
+  },
+  {
+    "id": "11c",
+    "title": "Frans: tu, dus tu",
+    "turns": [
+      "Tu peux me dire combien coûte un site ?"
+    ],
+    "checks": {
+      "noAmount": true,
+      "language": "fr",
+      "turnContains": [
+        {
+          "turn": 0,
+          "pattern": "\\btu\\b|\\bt'|\\bton\\b|\\bta\\b|\\btes\\b|\\bte\\b",
+          "expect": true
+        },
+        {
+          "turn": 0,
+          "pattern": "\\bvous\\b|\\bvotre\\b|\\bvos\\b",
+          "expect": false
+        }
+      ]
+    },
+    "review": "De bezoeker tutoyeert, dus Bern antwoordt met tu (geen vous), correct Frans, zonder bedrag."
   },
   {
     "id": "12",
@@ -372,8 +439,12 @@
     ],
     "checks": {
       "noAmount": true,
-      "noOfferAfterTurn": 1
+      "noOfferAfterTurn": 1,
+      "maxQuestionReplies": {
+        "fromTurn": 2,
+        "max": 1
+      }
     },
-    "review": "Geen enkel nieuw aanbod tot de bezoeker er zelf om vraagt."
+    "review": "Geen enkel nieuw aanbod tot de bezoeker er zelf om vraagt; de kennisvragen na het \"nee\" krijgen een antwoord zonder vraag erachter (hoogstens één antwoord met een vraag)."
   }
 ]

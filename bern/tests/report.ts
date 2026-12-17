@@ -52,6 +52,8 @@ export function renderReport(runs: ModelRun[], convs: Conversation[], meta: Meta
     let invalid = 0
     let skipped = 0
     let nrnSum = 0
+    let replyCount = 0
+    let questionReplies = 0
     let nrnConvs = 0
     let turnSum = 0
     const tok: Usage = { inTok: 0, outTok: 0 }
@@ -69,6 +71,10 @@ export function renderReport(runs: ModelRun[], convs: Conversation[], meta: Meta
       if (cr.status === 'error') errors++
       if (cr.status === 'invalid') invalid++
       if (cr.status === 'ok') {
+        for (const t of cr.turns) {
+          replyCount++
+          if (t.reply.includes('?')) questionReplies++
+        }
         total += results.length
         ok += results.length - bad.length
       }
@@ -101,7 +107,7 @@ export function renderReport(runs: ModelRun[], convs: Conversation[], meta: Meta
     const fmt = (x: number) => (Number.isNaN(x) ? '–' : String(Math.round(x)))
     const usd = Number.isNaN(avg) ? '–' : '$' + (avg * USD_PER_NEURON).toFixed(4)
     const notes = [invalid && `${invalid} ongeldig`, errors && `${errors} fout`, skipped && `${skipped} overgeslagen`].filter(Boolean).join(', ')
-    summary.push(`| \`${run.model}\` | ${total ? `${ok} / ${total}` : 'niet gespeeld'} | ${notes || '–'} | ${fmt(avg)} | ${fmt(perTurn)} | ${usd} |`)
+    summary.push(`| \`${run.model}\` | ${total ? `${ok} / ${total}` : 'niet gespeeld'} | ${notes || '–'} | ${fmt(avg)} | ${fmt(perTurn)} | ${usd} | ${replyCount ? `${Math.round((100 * questionReplies) / replyCount)}% (${questionReplies}/${replyCount})` : '–'} |`)
     lines.push(
       `### ${run.model}`,
       '',
@@ -123,8 +129,8 @@ export function renderReport(runs: ModelRun[], convs: Conversation[], meta: Meta
     ...(meta.mock || !meta.budgetNote ? [] : [`Gratis dagbudget: ${meta.budgetNote}. Verbruik van deze run (eigen telling uit tokens en prijs): **${Math.round(meta.spent)}** neuronen.`, '']),
     ...(meta.mock ? [] : [`Neuronenbudget van deze run: ${meta.budget}; geschat verbruik: **${Math.round(meta.spent)}**.${meta.stopReason ? ` **Gestopt: ${meta.stopReason}.** Wat niet meer paste staat als "overgeslagen"; vergelijk modellen dus alleen op de gesprekken die ze alle hebben gedraaid.` : ''}`, '']),
     ...(comparison && !meta.mock ? [comparison, ''] : []),
-    '| Model | Controles geslaagd | Opmerkingen | Neuronen per gesprek (gem.) | Neuronen per beurt (gem.) | Kosten per gesprek (gem.) |',
-    '|---|---|---|---|---|---|',
+    '| Model | Controles geslaagd | Opmerkingen | Neuronen per gesprek (gem.) | Neuronen per beurt (gem.) | Kosten per gesprek (gem.) | Antwoorden met een vraag |',
+    '|---|---|---|---|---|---|---|',
     ...summary,
     '',
     ...lines,

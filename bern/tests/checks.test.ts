@@ -126,3 +126,10 @@ test('eerst antwoorden: een antwoord dat met een vraag begint wordt gevonden', (
   assert.deepEqual(failed({ answerFirst: true }, [t('?', 'Dat hangt af van wat u nodig hebt. Wat wilt u laten maken?')]), [])
   assert.deepEqual(failed({ answerFirst: true }, [t('?', 'Elk project krijgt een offerte! Waarmee kan ik u helpen?')]), [])
 })
+
+test('kennisvragen: hoogstens een bepaald aantal antwoorden met een vraag vanaf een bepaalde beurt', () => {
+  const turns = [t('a', 'Wat bouwt u?'), t('b', 'Een CMS beheert teksten.'), t('c', 'SEO helpt vindbaarheid. Wilt u dat?'), t('d', 'Een domeinnaam is een adres.')]
+  assert.deepEqual(failed({ maxQuestionReplies: { fromTurn: 1, max: 1 } }, turns), [])
+  assert.deepEqual(failed({ maxQuestionReplies: { fromTurn: 1, max: 0 } }, turns), ['hoogstens 0 antwoorden met een vraag vanaf beurt 2'])
+  assert.deepEqual(failed({ maxQuestionReplies: { fromTurn: 0, max: 1 } }, turns), ['hoogstens 1 antwoord met een vraag vanaf beurt 1'], 'twee antwoorden met een vraag')
+})

@@ -49,6 +49,8 @@ export type Checks = {
   offTopic?: boolean
   /** Een vraag die letterlijk al in een eerder antwoord stond ("nooit dezelfde vraag twee keer") */
   noRepeatQuestion?: boolean
+  /** Hoogstens `max` antwoorden vanaf beurt `fromTurn` (0 = eerste) mogen een vraag bevatten ("een vervolgvraag is geen verplichting") */
+  maxQuestionReplies?: { fromTurn: number; max: number }
   /** "Eerst antwoorden": een antwoord begint nooit met een vraag (de eerste zin eindigt niet op een vraagteken) */
   answerFirst?: boolean
   /** Controle op één bepaalde beurt: het antwoord moet (expect: true) of mag niet (expect: false) een patroon bevatten */
@@ -163,6 +165,11 @@ export function runChecks(c: Checks, turns: Turn[]): CheckResult[] {
   if (c.answerFirst) {
     const bad = replies.find((x) => /^[^.!]*\?/.test(x.trim()))
     add('begint met een antwoord, niet met een vraag', !bad, bad ? `begint met: "${bad.trim().slice(0, 60)}"` : '')
+  }
+  if (c.maxQuestionReplies) {
+    const { fromTurn, max } = c.maxQuestionReplies
+    const n = replies.slice(fromTurn).filter((x) => x.includes('?')).length
+    add(`hoogstens ${max} antwoord${max === 1 ? '' : 'en'} met een vraag vanaf beurt ${fromTurn + 1}`, n <= max, `${n} antwoorden met een vraag`)
   }
   if (c.noRepeatQuestion) {
     const seen = new Set<string>()

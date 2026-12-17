@@ -148,6 +148,15 @@ Toon, relevantie van vervolgvragen en "geen druk" moet een mens beoordelen; per 
 
 **Neuronenbudget:** de gratis hoeveelheid is 10.000 neuronen per UTC-dag (reset om 00:00 UTC) en geldt voor het hele account, dus ook voor `wrangler dev` met echte AI en voor de live Bern. `bern:eval` vraagt **vóór de start en vóór elk gesprek het echte accountverbruik van vandaag op** uit de analytics van Cloudflare (`tests/usage.ts`, GraphQL-dataset `aiInferenceAdaptiveGroups`, veld `totalNeurons`; het OAuth-token van `wrangler login` volstaat) en blijft onder een plafond voor het *totale* accountverbruik (`--ceiling`, standaard 9.000 van de 10.000: 10% marge). Wat de run zelf mag verbruiken is `--budget` (standaard 9.000), maar nooit meer dan de ruimte onder het plafond. De analytics lopen enkele minuten achter, daarom telt het grootste van "analytics nu" en "analytics bij het begin + eigen verbruik". Zijn de analytics niet bereikbaar, dan geldt een voorzichtige bovengrens van 4.000. Is er geen ruimte, dan slaat het harnas alles over zonder neuronen te verbruiken; een 429 van Cloudflare stopt de run meteen. Het eigen verbruik komt uit tokens en prijs en klopte op 9 december en 12 december met de teller van Cloudflare (12 december: eigen telling 8.923, analytics 8.852; Gemma 5% te hoog geschat, Mistral en gpt-oss binnen 0,2%). **Let op bij zelf controleren:** de analytics-query op `date` loopt na afloop lang achter (op 12 december minstens een half uur); `tests/usage.ts` gebruikt daarom het grootste van "analytics" en "begin + eigen verbruik". Betrouwbaarder voor controle achteraf is een query op `datetimeFiveMinutes` (`aiInferenceAdaptiveGroups` met `datetime_geq`). De berekening klopt met wat Cloudflare zelf meldt (de laatste chunk van een stream bevat `neurons`). Een volledige run van 21 gesprekken kost gemeten ±4.200 neuronen met Mistral, ±1.200 met Gemma en ±3.300 met gpt-oss, dus alle vier de modellen passen niet in één dag: draai de rest de volgende dag, of neem Workers Paid.
 
+**In WSL, zonder losse hulpbestanden** (alles staat in `bern/dev/`; de scripts zijn getest):
+
+```bash
+bash bern/dev/wsl-usage.sh                       # echt accountverbruik van vandaag uit de analytics (kost niets)
+bash bern/dev/wsl-eval.sh volledig-gemma --models=@cf/google/gemma-4-26b-a4b-it   # sync + controle + eval + kopie naar bern/tests/runs/<datum>/
+```
+
+`wsl-eval.sh` stopt met een duidelijke melding als de synchronisatie niet klopt (3), er geen token is (4) of er geen ruimte is in het dagbudget (2, er is dan niets verbruikt).
+
 `npm run bern:eval -- --mock` controleert alleen de testopzet zelf (een nette en een slordige nepmodel: het eerste haalt alles, het tweede faalt overal waar het moet) en schrijft `results.mock.md`.
 
 ### Kandidaatmodellen (prijzen en eigenschappen volgens de Cloudflare-documentatie, gelezen op 3 december 2026)

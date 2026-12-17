@@ -10,7 +10,7 @@
  *  - Ook die kan achterlopen. Daarom houdt het harnas daarnaast een eigen administratie bij van wat het vandaag verbruikte (`ledger`), en telt
  *    het grootste van beide.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 
 const GRAPHQL = 'https://api.cloudflare.com/client/v4/graphql'
 
@@ -47,22 +47,34 @@ export async function neuronsUsedToday(account: string, token: string, date = ne
 
 export const FREE_DAILY = 10_000
 
-/** Eigen administratie: per UTC-dag het verbruik van runs van dit harnas (op deze machine), zodat opeenvolgende runs elkaar meetellen */
-export type Ledger = { date: string; spent: number }
+/**
+ * Eigen administratie: per UTC-dag het verbruik van runs van dit harnas (op deze machine), zodat opeenvolgende runs elkaar meetellen terwijl de analytics
+ * nog achterlopen. Een administratie telt maar zolang de analytics het verbruik nog niet kunnen hebben ingehaald (LEDGER_MAX_AGE_MS na de laatste run, gemeten
+ * vertraging van de analytics ≤ ±25 minuten): daarna zijn de analytics betrouwbaarder, want onze eigen schatting valt hoger uit dan het echte verbruik
+ * (op 17 december 8.910 geschat tegen 8.304 echt) en zou anders de hele dag onnodig ruimte afsluiten.
+ */
+export type Ledger = { date: string; spent: number; at?: number }
 
-export function readLedger(path: string, date: string): number {
+export const LEDGER_MAX_AGE_MS = 45 * 60 * 1000
+
+export function readLedger(path: string, date: string, now = Date.now(), maxAgeMs = LEDGER_MAX_AGE_MS): number {
   try {
     if (!existsSync(path)) return 0
     const l = JSON.parse(readFileSync(path, 'utf8')) as Ledger
-    return l.date === date && Number.isFinite(l.spent) ? l.spent : 0
+    if (l.date !== date || !Number.isFinite(l.spent)) return 0
+    // Zonder tijdstip (oud formaat): het tijdstip waarop het bestand voor het laatst is geschreven
+    const at = typeof l.at === 'number' ? l.at : statSync(path).mtimeMs
+    if (now - at > maxAgeMs) return 0
+    return l.spent
   } catch {
     return 0
   }
 }
 
-export function addToLedger(path: string, date: string, spent: number): void {
-  const total = readLedger(path, date) + Math.max(0, spent)
-  writeFileSync(path, JSON.stringify({ date, spent: Math.round(total) } satisfies Ledger))
+export function addToLedger(path: string, date: string, spent: number, now = Date.now()): void {
+  // Een verlopen administratie (de analytics hebben haar al ingehaald) begint opnieuw: alleen wat nog niet in de analytics kan staan telt
+  const total = readLedger(path, date, now) + Math.max(0, spent)
+  writeFileSync(path, JSON.stringify({ date, spent: Math.round(total), at: now } satisfies Ledger))
 }
 
 /**

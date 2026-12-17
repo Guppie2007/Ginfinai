@@ -18,7 +18,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { KNOWLEDGE } from '../src/knowledge.generated.ts'
+import { KNOWLEDGE, KNOWLEDGE_JE } from '../src/knowledge.generated.ts'
 import { buildSystemPrompt } from '../src/prompt.ts'
 import { withRegister } from '../src/register.ts'
 import { fromObject, SuggestFilter, textToolCall } from '../src/stream.ts'
@@ -54,7 +54,7 @@ function cloudflareModel(model: string, account: string, token: string): ModelFn
   return async (history) => {
     const body = {
       // withRegister: dezelfde regel over je/tu als in de Worker; het bedragenfilter wordt hier bewust NIET toegepast, zodat het harnas het ruwe modelgedrag meet
-      messages: [{ role: 'system', content: withRegister(SYSTEM_PROMPT, history) }, ...history],
+      messages: [{ role: 'system', content: withRegister(SYSTEM_PROMPT, history, { nl: KNOWLEDGE, je: KNOWLEDGE_JE }) }, ...history],
       tools: TOOLS,
       max_tokens: 500,
       temperature: 0.5,

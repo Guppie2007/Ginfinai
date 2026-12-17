@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { addToLedger, dayRange, neuronsUsedToday, readLedger, roomNow, runBudget } from './usage.ts'
+import { addToLedger, dayRange, LEDGER_MAX_AGE_MS, neuronsUsedToday, readLedger, roomNow, runBudget } from './usage.ts'
 
 const reply = (body: unknown, ok = true) => async () => ({ ok, json: async () => body })
 
@@ -73,6 +73,29 @@ test('administratie: opeenvolgende runs tellen op, een nieuwe dag begint opnieuw
     assert.equal(readLedger(p, '2026-12-15'), 0, 'negatief verbruik bestaat niet')
     writeFileSync(p, '{kapot')
     assert.equal(readLedger(p, '2026-12-15'), 0)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('administratie: telt maar zolang de analytics hem nog niet kunnen hebben ingehaald (45 minuten), daarna beslissen de analytics', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'bern-ledger-'))
+  const p = join(dir, 'ledger.json')
+  const t0 = Date.parse('2026-12-17T09:00:00Z')
+  try {
+    addToLedger(p, '2026-12-17', 1000, t0)
+    assert.equal(readLedger(p, '2026-12-17', t0 + 10 * 60 * 1000), 1000, '10 minuten later: telt')
+    assert.equal(readLedger(p, '2026-12-17', t0 + LEDGER_MAX_AGE_MS - 1), 1000, 'net binnen de grens: telt')
+    assert.equal(readLedger(p, '2026-12-17', t0 + LEDGER_MAX_AGE_MS + 1), 0, 'verlopen: de analytics zijn bijgewerkt')
+    // een nieuwe run na het verlopen begint opnieuw, een run binnen de termijn telt op
+    addToLedger(p, '2026-12-17', 400, t0 + 10 * 60 * 1000)
+    assert.equal(readLedger(p, '2026-12-17', t0 + 11 * 60 * 1000), 1400)
+    addToLedger(p, '2026-12-17', 300, t0 + 3 * 3600 * 1000)
+    assert.equal(readLedger(p, '2026-12-17', t0 + 3 * 3600 * 1000), 300, 'de oude 1.400 zijn lang verlopen en niet meer geteld')
+    // oud formaat zonder tijdstip: het tijdstip van de laatste schrijfactie van het bestand beslist
+    writeFileSync(p, JSON.stringify({ date: '2026-12-17', spent: 8910 }))
+    assert.equal(readLedger(p, '2026-12-17', Date.now()), 8910, 'net geschreven: telt')
+    assert.equal(readLedger(p, '2026-12-17', Date.now() + LEDGER_MAX_AGE_MS + 60_000), 0, 'het bestand is verouderd: de analytics beslissen')
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

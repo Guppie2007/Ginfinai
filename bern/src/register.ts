@@ -37,7 +37,12 @@ export function registerNote(reg: Register): string {
   return ''
 }
 
-/** De volledige systeeminstructie voor dit gesprek: de vaste tekst plus, indien nodig, de regel over de aanspreekvorm */
-export function withRegister(prompt: string, messages: Msg[]): string {
-  return prompt + registerNote(visitorRegister(messages))
+/**
+ * De volledige systeeminstructie voor dit gesprek: de vaste tekst plus, indien nodig, de regel over de aanspreekvorm. Met `knowledge` krijgt een
+ * bezoeker die "je/jij" schrijft ook het kennisblok in de je-vorm (anders neemt het model de u-vorm uit dat blok over, zie jevorm.ts).
+ */
+export function withRegister(prompt: string, messages: Msg[], knowledge?: { nl: string; je: string }): string {
+  const reg = visitorRegister(messages)
+  const base = reg === 'je' && knowledge && prompt.includes(knowledge.nl) ? prompt.replace(knowledge.nl, () => knowledge.je) : prompt
+  return base + registerNote(reg)
 }

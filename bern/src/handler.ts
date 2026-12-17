@@ -1,5 +1,5 @@
 import type { Env } from './env.ts'
-import { KNOWLEDGE, SERVICE_TITLES } from './knowledge.generated.ts'
+import { KNOWLEDGE, KNOWLEDGE_JE, SERVICE_TITLES } from './knowledge.generated.ts'
 import { buildSystemPrompt } from './prompt.ts'
 import { AmountGuard, replacementFor } from './amounts.ts'
 import { visitorRegister, withRegister } from './register.ts'
@@ -168,7 +168,7 @@ function modelInputs(env: Env, messages: Msg[], optionsJson?: string) {
     console.error('bern: modelopties zijn geen geldige JSON, genegeerd')
   }
   return {
-    messages: [{ role: 'system', content: withRegister(buildSystemPrompt(KNOWLEDGE), messages) }, ...messages],
+    messages: [{ role: 'system', content: withRegister(buildSystemPrompt(KNOWLEDGE), messages, { nl: KNOWLEDGE, je: KNOWLEDGE_JE }) }, ...messages],
     tools: TOOLS,
     stream: true,
     max_tokens: LIMITS.maxTokens,

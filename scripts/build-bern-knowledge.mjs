@@ -17,6 +17,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const out = join(root, 'bern', 'src', 'knowledge.generated.ts')
 const nl = JSON.parse(readFileSync(join(root, 'public/locales/nl/home.json'), 'utf8'))
 const site = await import(pathToFileURL(join(root, 'components/site.ts')).href)
+const { naarJeVorm, heeftUVorm, jeVormWaarschuwingen } = await import(pathToFileURL(join(root, 'bern/src/jevorm.ts')).href)
 
 /** Eenvoudige HTML (<em>) uit de vertalingen halen */
 const plain = (s) => String(s ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
@@ -72,12 +73,24 @@ if (hit) {
   process.exit(1)
 }
 
+// Dezelfde tekst in de je-vorm, voor bezoekers die zelf "je/jij" schrijven (bern/src/jevorm.ts). Faalt als er een u-vorm overblijft; verbuigingen die de
+// regels niet kennen worden getoond (en door een test als fout gezien).
+const knowledgeJe = naarJeVorm(knowledge)
+if (heeftUVorm(knowledgeJe)) {
+  console.error('FOUT: na de omzetting naar de je-vorm staat er nog "u" of "uw" in het kennisblok. Pas bern/src/jevorm.ts aan.')
+  process.exit(1)
+}
+const waarschuwingen = jeVormWaarschuwingen(knowledgeJe)
+if (waarschuwingen.length) console.warn(`WAARSCHUWING: mogelijk onbekende omgekeerde werkwoordsvorm in de je-vorm van het kennisblok:\n  ${waarschuwingen.join('\n  ')}`)
+
 mkdirSync(dirname(out), { recursive: true })
 writeFileSync(
   out,
   `// AUTOMATISCH GEGENEREERD door scripts/build-bern-knowledge.mjs uit public/locales/nl/home.json. Niet met de hand aanpassen.\n` +
     `export const KNOWLEDGE = ${JSON.stringify(knowledge)}\n\n` +
+    `/** Hetzelfde kennisblok in de je-vorm (voor bezoekers die "je/jij" schrijven), gegenereerd met bern/src/jevorm.ts */\n` +
+    `export const KNOWLEDGE_JE = ${JSON.stringify(knowledgeJe)}\n\n` +
     `/** Diensten van de site: id -> titel (voor de onderwerpregel van de mail) */\n` +
     `export const SERVICE_TITLES: Record<string, string> = ${JSON.stringify(services)}\n`
 )
-console.log(`Kennisblok: ${knowledge.length} tekens, ${Object.keys(services).length} diensten -> ${out.replace(root, '.')}`)
+console.log(`Kennisblok (u-vorm en je-vorm): ${knowledge.length} tekens, ${Object.keys(services).length} diensten -> ${out.replace(root, '.')}`)

@@ -2,6 +2,7 @@ import type { Env } from './env.ts'
 import { KNOWLEDGE, KNOWLEDGE_JE, SERVICE_TITLES } from './knowledge.generated.ts'
 import { buildSystemPrompt } from './prompt.ts'
 import { AmountGuard, replacementFor } from './amounts.ts'
+import { repeatedClosingRe } from './closing.ts'
 import { visitorRegister, withRegister } from './register.ts'
 import { redact } from './redact.ts'
 import { fromObject, readModel, SuggestFilter, textToolCall, type ModelEvent, type ToolCall } from './stream.ts'
@@ -194,7 +195,9 @@ async function converse(env: Env, ctx: { waitUntil(p: Promise<unknown>): void },
   // Vangnet tegen bedragen: de standaardzin in de taal en het register van de bezoeker (zie amounts.ts)
   const lastVisitor = [...messages].reverse().find((m) => m.role === 'user')?.content ?? ''
   const replacement = replacementFor(lastVisitor, visitorRegister(messages))
-  let guard = new AmountGuard(replacement)
+  // Slotzin over het haalbaarheidsgesprek maar één keer per gesprek (closing.ts)
+  const dropRe = repeatedClosingRe(messages)
+  let guard = new AmountGuard(replacement, dropRe)
   let blockedTotal = 0
   let calls: ToolCall[] = []
   let reply = ''
@@ -231,7 +234,7 @@ async function converse(env: Env, ctx: { waitUntil(p: Promise<unknown>): void },
     used = model
     // Elke poging begint schoon: er is (nog) niets naar de bezoeker gestuurd, anders was de vorige poging al klaar
     filter = new SuggestFilter()
-    guard = new AmountGuard(replacement)
+    guard = new AmountGuard(replacement, dropRe)
     calls = []
     reply = ''
     suggestions = []
@@ -256,6 +259,7 @@ async function converse(env: Env, ctx: { waitUntil(p: Promise<unknown>): void },
       await emit(rest.text)
       await emitRest()
       blockedTotal = guard.blocked
+      if (guard.dropped) console.error('bern: herhaalde slotzin over het haalbaarheidsgesprek weggelaten', model)
       if (blockedTotal) console.error('bern: bedrag in antwoord vervangen door de standaardzin', model, blockedTotal)
       suggestions = rest.suggestions
     } catch (e) {

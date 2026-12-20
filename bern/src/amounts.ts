@@ -42,10 +42,15 @@ export class AmountGuard {
   /** Aantal zinnen met een bedrag dat tot nu toe is tegengehouden (voor de log) */
   blocked = 0
 
-  private readonly replacement: string
+  /** Aantal zinnen dat is weggelaten omdat de slotzin al eerder in het gesprek stond (closing.ts) */
+  dropped = 0
 
-  constructor(replacement: string) {
+  private readonly replacement: string
+  private readonly dropRe: RegExp | null
+
+  constructor(replacement: string, dropRe: RegExp | null = null) {
     this.replacement = replacement
+    this.dropRe = dropRe
   }
 
   /** Stukje tekst erin, de tekst die al doorgegeven mag worden eruit (kan leeg zijn zolang een zin nog niet af is) */
@@ -77,6 +82,10 @@ export class AmountGuard {
 
   /** Een zin met een bedrag wordt één keer vervangen door de standaardzin en verder weggelaten (geen herhaling); de witruimte eromheen blijft */
   private check(sentence: string): string {
+    if (this.dropRe && this.dropRe.test(sentence)) {
+      this.dropped++
+      return ""
+    }
     if (!hasAmount(sentence)) return sentence
     this.blocked++
     const lead = /^\s*/.exec(sentence)![0]

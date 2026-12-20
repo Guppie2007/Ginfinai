@@ -187,3 +187,9 @@ Gemma 4, alle 26 gesprekken, één steekproef per gesprek, met de volledige Work
 **Wat niet goed ging.** 8c: bij een tweede AI-uitleg in hetzelfde gesprek sluit Gemma opnieuw af met de verwijzing naar het gratis haalbaarheidsgesprek. Dit is de derde meting waarin 8c niet in elk geval slaagt (12 dec goed, 17 dec 2 van 3, 20 dec fout): een regel die niet stevig genoeg is. Eerder noteerde ik ook dat in de eerste AI-uitleg soms "AI op maat" ontbreekt terwijl het haalbaarheidsgesprek wel wordt genoemd (8c beurt 1).
 
 **Onzeker.** Eén steekproef per gesprek; 25 van 26 is een momentopname, geen garantie. Niet gemeten: Mistral (het reservemodel) met de nieuwe logica, gpt-oss en Llama; echte bezoekers met langere of rommelige gesprekken; de kwaliteit van de antwoorden in het Frans buiten 11, 11b en 11c.
+
+## 8c: slotzin één keer, nu in de Worker (20 december 2026)
+
+Gemma hield de promptregel "alleen de eerste AI-uitleg eindigt met de slotzin over het haalbaarheidsgesprek" niet stevig vol (12 dec goed, 17 dec 2 van 3, 20 dec fout). De regel staat daarom ook in de Worker (`src/closing.ts`): heeft een eerder antwoord van Bern in dit gesprek al "haalbaarheid", "feasibility" of "faisabilité" bevat, dan laat het zinsfilter (dezelfde plek als het bedragenfilter) een zin met dat woord in het nieuwe antwoord weg. Als de bezoeker in zijn laatste bericht zelf naar het haalbaarheidsgesprek vraagt, blijft alles staan. De prompttekst is niet gewijzigd.
+
+Nog niet gemeten tegen het echte model (kost neuronen); de 5 nieuwe tests gebruiken kunstmatige antwoorden. Beperking: de eerste vermelding moet in een eerder antwoord staan; ook een uitleg van het gesprek in een ander verband telt als "al genoemd".

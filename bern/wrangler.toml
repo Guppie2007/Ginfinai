@@ -52,7 +52,7 @@ BERN_FALLBACK_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"
 DAILY_MAX_TURNS = "500"
 CONTACT_TO = "gerben.ceuppens@skynet.be,gerben@ginfinai.be,info@ginfinai.be"
 BERN_FROM = "Bern <bern@ginfinai.be>"
-ALLOWED_ORIGINS = "https://ginfinai.be,https://www.ginfinai.be"
+ALLOWED_ORIGINS = "https://ginfinai.be,https://www.ginfinai.be,https://bern-ai-ginfinai.gerben-fab.workers.dev"
 
 # Geheim (niet in dit bestand): TURNSTILE_SECRET -> `npx wrangler secret put TURNSTILE_SECRET`
 # Alleen voor lokaal testen (in .dev.vars, nooit in productie): TURNSTILE_DISABLED=1

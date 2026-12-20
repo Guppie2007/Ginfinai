@@ -1,0 +1,55 @@
+{
+ "meta": {
+  "mock": false,
+  "date": "2026-12-17",
+  "budget": 696,
+  "spent": 112.46363636363637,
+  "stopReason": "",
+  "proposal": "",
+  "usedAtStart": 8304.06181716919,
+  "ceiling": 9000,
+  "budgetNote": "account heeft vandaag al 8304 van 10000 neuronen verbruikt; plafond voor het accountverbruik 9000, dus ruimte voor deze run: 696"
+ },
+ "runs": [
+  {
+   "model": "@cf/google/gemma-4-26b-a4b-it",
+   "convs": [
+    {
+     "id": "10b",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Wat doet GinfinAI precies?",
+       "reply": "GinfinAI bouwt websites en AI-toepassingen voor KMO's en zelfstandigen in heel België. Gerben, een ingenieur, werkt rechtstreeks aan uw projecten, of het nu gaat om een nieuwe website of een slimme AI-oplossing die processen automatiseert.\n\nBent u op zoek naar een nieuwe website of wilt u meer weten over de mogelijkheden van AI?",
+       "toolCalls": []
+      },
+      {
+       "user": "Kan je me ook iets vertellen over onderhoud?",
+       "reply": "Onderhoud en hosting zorgen ervoor dat je website veilig en up-to-date blijft via regelmatige back-ups en beveiligingsupdates. Je hebt ook een vast aanspreekpunt voor kleine aanpassingen die je maandelijks kunt laten uitvoeren.\n\nHeb je momenteel al een website die onderhoud nodig heeft, of bouw je liever vanaf nul een nieuwe site?",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 7793,
+      "outTok": 170
+     }
+    },
+    {
+     "id": "10c",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Kun je me vertellen wat een website kost?",
+       "reply": "Ik kan geen bedragen of uurtarieven noemen, omdat elk project uniek is. Elke website krijgt een duidelijke offerte met de scope, de vaste prijs en de planning, vooraf samen afgesproken.\n\nZoek je een volledig nieuwe website of wil je een bestaande site vernieuwen?",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 3876,
+      "outTok": 64
+     }
+    }
+   ]
+  }
+ ]
+}

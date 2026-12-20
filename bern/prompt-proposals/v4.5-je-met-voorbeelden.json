@@ -1,0 +1,11 @@
+{
+  "name": "v4.5 · je/tu-schakelen met woordvoorbeelden (proef voor punt 2)",
+  "status": "VOORSTEL (niet doorgevoerd; 17 december 2026 gemeten op Gemma, 3 runs, alleen 10b/10c/11c): 10c 3 van 3 goed, 10b en 11c 0 van 3. Neveneffecten op andere gesprekken niet gemeten. Aanleiding: de tekst van v4.4 werkte bij Gemma in 0 van 9 gevallen. Zie PROMPT-VOORSTEL.md.",
+  "items": [
+    {
+      "id": "je-met-voorbeelden",
+      "find": "Antwoord dan meteen met \"je\"/\"jij\" (Frans: \"tu\") en gebruik daarna niet meer \"u\". Blijf wat losser, maar in verzorgd Nederlands of Frans.",
+      "replace": "Antwoord dan meteen met \"je\"/\"jij\" (Frans: \"tu\") en gebruik daarna niet meer \"u\". Schrijf dan \"je\" en \"jouw\" in plaats van \"u\" en \"uw\" (\"heb je\", \"kun je\", \"jouw website\"); in het Frans \"tu\", \"ton/ta/tes\" en \"te\" in plaats van \"vous\", \"votre/vos\" (\"tu as\", \"ton site\"). Blijf wat losser, maar in verzorgd Nederlands of Frans."
+    }
+  ]
+}

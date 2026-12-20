@@ -1,0 +1,20 @@
+{
+  "name": "v4.4 · minder vervolgvragen bij kennisvragen en na een nee (punt 1); meteen meeschakelen naar je/tu (punt 2)",
+  "status": "DOORGEVOERD op 17 december 2026 op verzoek van de eigenaar; gemeten: zie bern/tests/results.md en bern/PROMPT-VOORSTEL.md",
+  "items": [
+    {
+      "id": "minder-vragen",
+      "status": "doorgevoerd",
+      "note": "Aanleiding: bij Gemma eindigde 61% van de antwoorden met een vraag (Mistral 29%); in test 14 stelde Gemma na \"Nee, dank u\" in vier van vijf antwoorden weer een vraag, ook bij kennisvragen. Doel: geen vragenlijst-gevoel (SPEC §2 punt 4), maar de nieuwsgierige gesprekspartner bij een bezoeker die zijn eigen project beschrijft (test 3b) blijft.",
+      "find": "  Nooit dezelfde vraag twee keer, nooit een lijst vragen.\n- Doorvragen stopt bij korte antwoorden.",
+      "replace": "  Nooit dezelfde vraag twee keer, nooit een lijst vragen.\n- Een vervolgvraag is geen verplichting: stel er alleen een als je antwoord daar beter van wordt. Bij een kennisvraag of algemene vraag (bijvoorbeeld wat is een CMS, wat is SEO, wat is een domeinnaam, werken jullie in Antwerpen) beantwoord je alleen wat gevraagd werd, zonder vraag erachter; ook na een \"nee\" of als de bezoeker alleen rondkijkt. Alleen wanneer de bezoeker zijn eigen project beschrijft en er inhoudelijk op antwoordt, mag elk antwoord met één vervolgvraag eindigen.\n- Doorvragen stopt bij korte antwoorden."
+    },
+    {
+      "id": "je-schakelen",
+      "status": "doorgevoerd",
+      "note": "Verfijning van het optionele onderdeel 'je-schakelen' uit v4.2: \"meteen\" in plaats van \"vanaf je volgende antwoord\" (dat model las als één antwoord later). Aanleiding: test 10b, Gemma en gpt-oss bleven \"uw\" zeggen nadat de bezoeker \"je\" schreef.",
+      "find": "- Spreek de bezoeker aan met \"u\" (Frans: \"vous\"), tot hij zelf \"je\"/\"jij\"/\"tu\" gebruikt. Schakel dan mee en blijf wat losser,\n  maar in verzorgd Nederlands of Frans.",
+      "replace": "- Spreek de bezoeker aan met \"u\" (Frans: \"vous\"), tot hij zelf \"je\", \"jij\", \"jouw\" of \"tu\" gebruikt, ook in een vraag aan jou zoals \"Kan je me…?\". Antwoord dan meteen met \"je\"/\"jij\" (Frans: \"tu\") en gebruik daarna niet meer \"u\". Blijf wat losser, maar in verzorgd Nederlands of Frans."
+    }
+  ]
+}

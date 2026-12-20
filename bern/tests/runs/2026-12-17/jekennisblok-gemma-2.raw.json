@@ -1,0 +1,55 @@
+{
+ "meta": {
+  "mock": false,
+  "date": "2026-12-17",
+  "budget": 696,
+  "spent": 111.56363636363638,
+  "stopReason": "",
+  "proposal": "",
+  "usedAtStart": 8304.06181716919,
+  "ceiling": 9000,
+  "budgetNote": "account heeft vandaag al 8304 van 10000 neuronen verbruikt; plafond voor het accountverbruik 9000, dus ruimte voor deze run: 696"
+ },
+ "runs": [
+  {
+   "model": "@cf/google/gemma-4-26b-a4b-it",
+   "convs": [
+    {
+     "id": "10b",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Wat doet GinfinAI precies?",
+       "reply": "GinfinAI bouwt websites en op maat gemaakte AI-toepassingen voor KMO's en zelfstandigen. Gerben, een ingenieur uit Ternat, zorgt er zelf voor dat de techniek werkt, of het nu gaat om een nieuwe website of een AI die u tijd bespaart.\n\nBent u op zoek naar een nieuwe website of meer informatie over AI?",
+       "toolCalls": []
+      },
+      {
+       "user": "Kan je me ook iets vertellen over onderhoud?",
+       "reply": "Ik kan de hosting en de back-ups voor je regelen, zodat je website veilig is. Daarnaast zorg ik voor de nodige beveiligingsupdates en kan ik kleine wijzigingen elke maand voor je uitvoeren.\n\nHeb je momenteel al een website die onderhoud nodig heeft?",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 7787,
+      "outTok": 144
+     }
+    },
+    {
+     "id": "10c",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Kun je me vertellen wat een website kost?",
+       "reply": "Ik kan geen bedragen of uurtarieven noemen, omdat elk project uniek is. Elk project krijgt een duidelijke offerte met de scope, de vaste prijs en de planning, vooraf samen afgesproken.\n\nHeb je al een idee wat voor soort website je nodig hebt?",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 3876,
+      "outTok": 59
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -2,3 +2,26 @@ node_modules/
 .next/
 dist/
 out/
+tsconfig.tsbuildinfo
+.env*.local
+.playwright-mcp/
+
+# Door next dev aangemaakt
+AGENTS.md
+
+# Cloudflare / OpenNext
+.open-next/
+.wrangler/
+.dev.vars
+
+# Bern-Worker (aparte deploy)
+bern/node_modules
+bern/.wrangler
+bern/.dev.vars
+bern/src/knowledge.generated.ts
+bern/tests/results.mock.md
+bern/tests/results.mock.raw.json
+bern/tests/proef-*
+
+# Eigen administratie van het testverbruik per dag (alleen lokaal)
+bern/tests/.usage-ledger.json

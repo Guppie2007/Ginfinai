@@ -1,8 +1,97 @@
 {
   "siteName": "GinfinAI",
-  "contact": "Contact",
-  "home": "Home",
-  "services": "Diensten",
-  "about": "Over mij",
-  "contact_button": "Contacteer"
+  "skip": "Naar de inhoud",
+  "nav": {
+    "home": "GinfinAI, naar de homepage",
+    "main": "Hoofdmenu",
+    "mobile": "Mobiel menu",
+    "services": "Diensten",
+    "work": "Werk",
+    "approach": "Aanpak",
+    "about": "Over mij",
+    "contact": "Contact",
+    "cta": "Stuur een bericht",
+    "ctaShort": "Contact",
+    "menuOpen": "Menu openen",
+    "menuClose": "Menu sluiten",
+    "language": "Taal kiezen"
+  },
+  "footer": {
+    "tagline": "Websites en AI voor bedrijven in heel België.",
+    "services": "Diensten",
+    "servicesList": [
+      {
+        "label": "Nieuwe website",
+        "id": "w0"
+      },
+      {
+        "label": "Website vernieuwen",
+        "id": "w1"
+      },
+      {
+        "label": "AI-toepassingen",
+        "id": "a2"
+      },
+      {
+        "label": "Onderhoud en hosting",
+        "id": "w2"
+      }
+    ],
+    "contact": "Contact",
+    "address": "Notestraat 64, 1742 Ternat",
+    "legal": "© {{year}} GinfinAI BV · Notestraat 64, 1742 Ternat · BTW BE 1012.619.721 · RPR Brussel, Nederlandstalige afdeling",
+    "privacy": "Privacy",
+    "terms": "Voorwaarden"
+  },
+  "bern": {
+    "open": "Chat met Bern openen",
+    "close": "Chat sluiten",
+    "dialog": "Chat met Bern",
+    "name": "Bern",
+    "role": "AI-assistent van GinfinAI",
+    "welcome": "Hoi! Ik ben Bern. Waarmee kan ik u helpen? Kies hieronder een vraag, of stuur uw vraag meteen door naar Gerben.",
+    "questions": [
+      {
+        "q": "Wat kost een website?",
+        "a": "Dat hangt af van wat u nodig hebt. U krijgt altijd een vaste projectprijs in een offerte, voor u iets beslist. Vertel kort wat u zoekt, dan krijgt u binnen één werkdag een vrijblijvende indicatie."
+      },
+      {
+        "q": "Wat kan AI voor mijn zaak doen?",
+        "a": "Bijvoorbeeld een conceptofferte die klaarstaat zodra u van een klant vertrekt, of een mailbox die elke ochtend antwoorden voor u klaarzet. Gerben start altijd met een gratis haalbaarheidsgesprek."
+      },
+      {
+        "q": "Hoe snel is mijn site klaar?",
+        "a": "Een nieuwe website is meestal klaar in 3 tot 5 weken. U ziet tussentijds resultaat."
+      }
+    ],
+    "forward": "Stuur mijn vraag door naar Gerben",
+    "whatsapp": "Open WhatsApp",
+    "thinking": "Bern denkt na…",
+    "freeAnswer": "Daar kan ik nog niet zelf op antwoorden. Gerben leest elke vraag en antwoordt binnen één werkdag: stuur ze hieronder gerust door, of kies een van de vaste vragen.",
+    "forwardShort": "Stuur door naar Gerben",
+    "welcomeAi": "Hoi! Ik ben Bern, de AI-assistent van Gerben. Stel gerust uw vraag over websites en AI, of kies hieronder een vraag.",
+    "inputLabel": "Uw vraag aan Bern",
+    "inputPlaceholder": "Typ uw vraag…",
+    "send": "Verstuur",
+    "privacy": "Bern is een AI-assistent. Gesprekken worden anoniem 30 dagen bewaard om Bern te verbeteren.",
+    "privacyLink": "Meer in de privacyverklaring.",
+    "prefilled": "Het formulier staat klaar. Kijk het na en verstuur het zelf.",
+    "leadSent": "Verstuurd. Gerben antwoordt binnen één werkdag.",
+    "leadError": "Het doorsturen is niet gelukt. Gebruik gerust het formulier of WhatsApp, dan komt uw vraag zeker bij Gerben terecht.",
+    "limit": "We hebben al veel gesproken. Voor het vervolg kunt u uw vraag het best naar Gerben sturen, via het formulier of WhatsApp.",
+    "fallback": "Bern is nu even niet beschikbaar. Kies hieronder een vaste vraag, of stuur uw vraag door naar Gerben.",
+    "error": "Er ging iets mis, het antwoord is niet volledig. Probeer het gerust opnieuw.",
+    "chainFrom": "U",
+    "chainTo": "Gerben",
+    "rail": {
+      "open": "Chat met Bern",
+      "balloon": "Vragen? Ik help graag."
+    }
+  },
+  "notFound": {
+    "title": "Deze pagina heb ik niet gevonden.",
+    "text": "Misschien is de link verouderd. Op de homepage staat alles, of vraag het mij meteen.",
+    "home": "Naar de homepage",
+    "ask": "Vraag het aan Bern"
+  }
 }

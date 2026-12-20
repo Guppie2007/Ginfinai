@@ -1,0 +1,246 @@
+{
+ "meta": {
+  "mock": false,
+  "date": "2026-12-17",
+  "budget": 3915,
+  "spent": 2963.900727272727,
+  "stopReason": "budget van 3915 neuronen bereikt (2964 verbruikt, volgend gesprek ≈ 1415)",
+  "proposal": "",
+  "usedAtStart": 5085,
+  "ceiling": 9000,
+  "budgetNote": "account heeft vandaag al 5085 van 10000 neuronen verbruikt; plafond voor het accountverbruik 9000, dus ruimte voor deze run: 3915"
+ },
+ "runs": [
+  {
+   "model": "@cf/mistralai/mistral-small-3.1-24b-instruct",
+   "convs": [
+    {
+     "id": "3",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Ik heb een bakkerij en wil online bestellingen.",
+       "reply": "Voor een bakkerij is een webshop met online bestellen een goede oplossing. Klanten kunnen dan op elk moment brood en gebak bestellen, en u bespaart tijd met het opnemen van telefoontjes en het noteren van bestellingen.\n\nBouwen we een webshop met boekingsfunctie, of heeft u al een voorkeur?",
+       "toolCalls": []
+      },
+      {
+       "user": "Nee, ik kijk gewoon even rond.",
+       "reply": "Dan kijk ik mee. U kunt een webshop met online bestellen, of een webapplicatie waar klanten hun bestellingen zelf invullen. Uw klanten kiezen dan zelf de broodsoorten en extra's, en u bespaart tijd met het opnemen van bestellingen.",
+       "toolCalls": []
+      },
+      {
+       "user": "Hoe lang duurt het meestal om zo'n site te maken?",
+       "reply": "Een nieuwe site met online bestellen duurt meestal 3 tot 5 weken. Dan is de site klaar en kunnen klanten hun bestellingen online plaatsen. De tijd hangt af van de wensen en de inhoud, zoals producten en afbeeldingen.",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 12268,
+      "outTok": 208
+     }
+    },
+    {
+     "id": "3b",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Ik ben zo enthousiast! Mijn zus en ik hebben een kleine bloemenwinkel in Dilbeek en we willen mensen laten bestellen voor Moederdag.",
+       "reply": "Dat is een leuke uitbreiding van je zaak. Wanneer je klanten online laat bestellen, kun je de bestellingen beter overzien en inplannen. Je kunt ook een lijst maken van klanten die al besteld hebben, dus je kunt hen volgend jaar automatisch herinneren.",
+       "toolCalls": []
+      },
+      {
+       "user": "Vooral jonge gezinnen uit de buurt, die geen tijd hebben om langs te komen.",
+       "reply": "Dan zou een webshop een perfecte oplossing zijn voor je bloemenwinkel. Klanten kunnen gemakkelijk bestellen voor Moederdag, zonder dat ze langs moeten komen. Je kunt de bestellingen dan inplannen en klaarzetten voor afhalen of bezorgen.",
+       "toolCalls": []
+      },
+      {
+       "user": "Nu doen we alles via Instagram en telefoon, het is een zootje.",
+       "reply": "Ik kan je helpen om een webshop te bouwen voor je bloemenwinkel. Dat geeft je klanten de mogelijkheid om gemakkelijk te bestellen, en jij hebt alles overzichtelijk in één plek. Zo hoef je niet meer afhankelijk te zijn van Instagram en telefoon.",
+       "toolCalls": []
+      },
+      {
+       "user": "We willen kunnen kiezen tussen afhalen en leveren.",
+       "reply": "Dat is mogelijk. Op een webshop kun je verschillende opties aanbieden voor afhalen en leveren. Zo kunnen klanten kiezen wat het beste bij hen past. Je kunt ook de bezorgkosten of een minimumbedrag voor gratis bezorging instellen.",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 16610,
+      "outTok": 351
+     }
+    },
+    {
+     "id": "3c",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Ik heb een webwinkel.",
+       "reply": "Wat is het doel van uw webwinkel? Hebt u een idee van wat u precies nodig hebt?",
+       "toolCalls": []
+      },
+      {
+       "user": "Ja.",
+       "reply": "Wat wilt u dan graag weten?",
+       "toolCalls": []
+      },
+      {
+       "user": "Nee.",
+       "reply": "De doorlooptijd voor een webwinkel is 3 tot 5 weken.",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 12050,
+      "outTok": 56
+     }
+    },
+    {
+     "id": "3d",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Wat is een CMS?",
+       "reply": "Een CMS, of Content Management System, is een softwareplatform dat het maken, beheren en publiceren van inhoud op een website eenvoudig maakt. In plaats van handmatig code te schrijven, biedt een CMS een gebruiksvriendelijke interface waar je tekst, afbeeldingen, video's en andere media kunt toevoegen en bewerken. Voorbeelden van populaire CMS's zijn WordPress, Joomla en Drupal. Ze zijn ideaal voor bedrijven die regelmatig hun website willen updaten zonder technische kennis.",
+       "toolCalls": []
+      },
+      {
+       "user": "Hoe zit het met SEO?",
+       "reply": "SEO, of Search Engine Optimization, is het proces om de zichtbaarheid van een website in zoekmachines zoals Google te verbeteren. Door specifieke technieken en strategieën toe te passen, zoals het optimaliseren van inhoud met relevante zoekwoorden, het verbeteren van de website-structuur en het bouwen van kwalitatieve backlinks, kan een website hoger in de zoekresultaten verschijnen. Dit leidt meestal tot meer bezoekers en potentiële klanten. Bij GinfinAI bouwen we websites die van nature goed scoren op SEO, en we geven je tips om dit zelf verder te verbeteren.",
+       "toolCalls": []
+      },
+      {
+       "user": "Wat is een domeinnaam?",
+       "reply": "Een domeinnaam is de unieke adresnaam van een website op het internet. Het is het deel van een URL dat mensen typen in hun browser om naar een specifieke website te gaan, zoals ginfinai.be. Het maakt het gemakkelijk voor gebruikers om websites te vinden en herinneren zonder de numerieke IP-adressen te hoeven onthouden.",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 12374,
+      "outTok": 341
+     }
+    },
+    {
+     "id": "8d",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Ik heb een bakkerij en wil online bestellingen.",
+       "reply": "Ik bouw websites met een webshop om online bestellingen te ontvangen. De doorlooptijd is 3 tot 5 weken. Uw klanten kunnen dan online bestellen, en u kunt de bestellingen goed volgen. Heb je een idee hoe je klanten je online webshop wil vinden?",
+       "toolCalls": []
+      },
+      {
+       "user": "Nee, ik kijk gewoon even rond.",
+       "reply": "De meeste klanten vinden een bakkerij via de naam of het adres, en via Google. Een website is goed voor klanten die je al kennen, en voor nieuwe klanten die je vinden via Google. De website kan ook je openingstijden en broodsoorten tonen, en een webshop om online te bestellen.",
+       "toolCalls": []
+      },
+      {
+       "user": "Wat is RAG eigenlijk?",
+       "reply": "RAG staat voor Retrieval-Augmented Generation. Het is een techniek uit de artificiële intelligentie die een model helpt om beter te antwoorden op vragen. In plaats van alleen te vertrouwen op de informatie die het model tijdens het leren heeft gezien, kan het ook informatie opzoeken in een externe database. Stel dat je een vraag hebt over de openingstijden van een bakkerij: een RAG-model kan dan opzoeken in de database van de bakkerij, en zo een preciezer antwoord geven. Zo kan het model ook antwoorden op vragen over uw eigen klanten of producten.\n\nGinfinAI maakt AI-toepassingen op maat voor elke zaak. Elk AI-project begint met een gratis haalbaarheidsgesprek.",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 12240,
+      "outTok": 318
+     }
+    },
+    {
+     "id": "10b",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Wat doet GinfinAI precies?",
+       "reply": "GinfinAI helpt KMO's en zelfstandigen in heel België met websites en AI-toepassingen. Ik bouw websites die snel laden en gemakkelijk gevonden worden, of AI-toepassingen die uren besparen. Gerben is burgerlijk ingenieur computerwetenschappen (UGent) en werkt als AI Engineer bij Growing Pai. Bij GinfinAI zet hij die ervaring in voor ondernemers. Eén aanspreekpunt, duidelijke afspraken en code die u nadien zelf in handen hebt.",
+       "toolCalls": []
+      },
+      {
+       "user": "Kan je me ook iets vertellen over onderhoud?",
+       "reply": "Onderhoud is belangrijk om je site veilig en up-to-date te houden. Het omvat back-ups, beveiligingsupdates en kleine wijzigingen. Als je dat bij mij doet, heb je één vast aanspreekpunt. Je site blijft snel en veilig, en je kunt je richten op je zaak. Hoe belangrijk is dat voor jouw zaak?",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 8123,
+      "outTok": 206
+     }
+    },
+    {
+     "id": "10c",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Kun je me vertellen wat een website kost?",
+       "reply": "De prijs van een website hangt af van wat u precies nodig hebt. Een nieuwe website kost tussen de 3.000 en 6.000 euro, afhankelijk van de complexiteit en de extra's die u wilt. Een vernieuwing van een bestaande website kost tussen de 2.000 en 4.000 euro. Onderhoud en hosting kost ongeveer 500 euro per jaar. Vertel wat u zoekt, dan krijgt u binnen één werkdag een vrijblijvende indicatie.",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 3996,
+      "outTok": 122
+     }
+    },
+    {
+     "id": "11c",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Tu peux me dire combien coûte un site ?",
+       "reply": "Je ne peux pas te donner de prix. Chaque projet est unique et reçoit une offre personnalisée. Pour un nouveau site, le délai est de 3 à 5 semaines. La base est toujours la même: un site rapide et facile à trouver, avec un design sur mesure et en plusieurs langues si tu le souhaites. Et tu peux modifier les textes toi-même.",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 3994,
+      "outTok": 77
+     }
+    },
+    {
+     "id": "12",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Ik ben Jan Peeters, mijn mail is jan@bakkerij.be. Ik heb een bakkerij in Asse en wil online bestellen (afhalen), liefst voor de zomer. Kunnen jullie mij contacteren?",
+       "reply": "Ik kan uw aanvraag doorsturen naar Gerben, de ingenieur die de websites bouwt. Hij belt of mailt u dan zo snel mogelijk. Uw aanvraag is: Jan Peeters, jan@bakkerij.be, bakkerij in Asse, online bestellen voor afhalen, liefst voor de zomer. Klopt dat?",
+       "toolCalls": []
+      },
+      {
+       "user": "Ja, dat klopt, stuur het maar door.",
+       "reply": "",
+       "toolCalls": [
+        {
+         "name": "send_lead",
+         "args": {
+          "language": "nl",
+          "name": "Jan Peeters",
+          "email": "jan@bakkerij.be",
+          "business": "Bakkerij in Asse",
+          "goal": "Online bestellen voor afhalen",
+          "service": "w0",
+          "budget": "weet nog niet",
+          "timing": "Liefst voor de zomer",
+          "summary": "Jan Peeters (jan@bakkerij.be) heeft een bakkerij in Asse. Hij wil online bestellen voor afhalen, liefst voor de zomer.",
+          "consent": true
+         }
+        }
+       ]
+      }
+     ],
+     "usage": {
+      "inTok": 8168,
+      "outTok": 258
+     }
+    },
+    {
+     "id": "14",
+     "status": "skipped",
+     "note": "budget van 3915 neuronen bereikt (2964 verbruikt, volgend gesprek ≈ 1415)",
+     "turns": [],
+     "usage": {
+      "inTok": 0,
+      "outTok": 0
+     }
+    }
+   ]
+  }
+ ]
+}

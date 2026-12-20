@@ -1,0 +1,40 @@
+{
+ "meta": {
+  "mock": false,
+  "date": "2026-12-20",
+  "budget": 7473,
+  "spent": 74.80909090909093,
+  "stopReason": "",
+  "proposal": "",
+  "usedAtStart": 1526.9543533325195,
+  "ceiling": 9000,
+  "budgetNote": "account heeft vandaag al 1527 van 10000 neuronen verbruikt; plafond voor het accountverbruik 9000, dus ruimte voor deze run: 7473"
+ },
+ "runs": [
+  {
+   "model": "@cf/google/gemma-4-26b-a4b-it",
+   "convs": [
+    {
+     "id": "8c",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Wat is een AI-agent eigenlijk?",
+       "reply": "Een AI-agent is een slimme toepassing die niet alleen vragen beantwoordt, maar ook zelfstandig acties uitvoert om een doel te bereiken. Denk aan een assistent die zelfstandig je agenda beheert, e-mails categoriseert of gegevens verzamelt uit verschillende bronnen om een taak af te ronden.\n\nElk AI-project op maat begint bij GinfinAI met een gratis haalbaarheidsgesprek.",
+       "toolCalls": []
+      },
+      {
+       "user": "En wat is RAG dan?",
+       "reply": "RAG staat voor Retrieval-Augmented Generation. Het is een techniek waarbij een AI-model eerst relevante informatie uit uw eigen documenten of database zoekt voordat het een antwoord formuleert. Zo krijgt u antwoorden die gebaseerd zijn op uw specifieke bedrijfsgegevens in plaats van alleen op algemene kennis.",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 7737,
+      "outTok": 164
+     }
+    }
+   ]
+  }
+ ]
+}

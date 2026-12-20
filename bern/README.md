@@ -4,6 +4,8 @@ Bern is een aparte Cloudflare Worker (`bern/`), los van de site. De site (map hi
 OpenNext-Worker. Gedrag, toon en grenzen van Bern staan in [`docs/bern/SPEC.md`](../docs/bern/SPEC.md) (v4); dit
 bestand beschrijft alleen hoe je de Worker bouwt, test en in productie zet.
 
+> **Status (20 december 2026, livegang):** Bern staat live op `ginfinai.be` (Worker `bern` op `ginfinai.be/api/bern/*`, site vanaf `main`). Een volledig gesprek met aanvraag, de aankomst van de mails en een kort Frans gesprek zijn op de live site gecontroleerd. Wat wel en niet is gecontroleerd, de valkuilen en wat de eigenaar nog moet doen: zie [`LIVEGANG.md`](LIVEGANG.md). De oudere statusregels hieronder (onder andere "nog niet gedeployed") zijn daarmee achterhaald.
+>
 > **Status (20 december 2026):** volledige run van 26 gesprekken met de nieuwe Worker-logica op Gemma: 106 van 108 controles, 25 van 26 gesprekken geslaagd, geen bedragen, geen fouten; het meeschakelen naar je/tu werkt in beide talen. Open: 8c (slotzin over het haalbaarheidsgesprek komt ook bij een tweede AI-uitleg). Verbruik 1.527 neuronen volgens de analytics. Zie `PROMPT-VOORSTEL.md`.
 >
 > **Status (17 december 2026, laatst):** de je-vorm van het kennisblok is gebouwd en gemeten: Gemma schakelt nu in het Nederlands mee (10b en 10c: 3 van 3 elk, voorheen 0 van 5). Het Frans werkt via de regel in de Worker. Alles in dit kader hieronder over "Nederlands werkt niet" is daarmee achterhaald. Nog niet gemeten: de volledige set van 26 gesprekken met de nieuwe Worker-logica.
@@ -223,7 +225,7 @@ Wat kan een kwaadwillende bezoeker, en wat houdt hem tegen? (nagekeken op 9 dece
 **Wat jij nog moet doen voor een veilige livegang**
 1. `npx wrangler secret put TURNSTILE_SECRET` (zonder secret is Bern uit; dat is veilig). Controleer na de deploy dat `NEXT_PUBLIC_TURNSTILE_SITE_KEY` in de sitebouw staat, anders valt elke chat terug op de vaste vragen.
 2. **Meld je af bij wrangler** zodra je klaar bent: `npx wrangler logout`. Het OAuth-token in `~/.config/.wrangler/config/default.toml` heeft ruime rechten (Workers, KV, e-mail, Workers AI, **billing**). Voor een API-token met enkel "Workers AI: Read" voor de modeltest is dat niet nodig.
-3. Zet in het Cloudflare-dashboard een **melding op Workers AI-gebruik** (Notifications → Usage) en een **Rate limiting-regel** op `ginfinai.be/api/bern/*` (bv. 30 verzoeken per minuut per IP, actie Block): een extra laag vóór de Worker.
+3. Zet in het Cloudflare-dashboard een **Rate limiting-regel** op `ginfinai.be/api/bern/*` (gedaan: regel `bern-api`, Block). Een melding op het aantal Workers AI-neuronen bestaat niet voor het gratis plan; het dagplafond staat in de Worker (`DAILY_MAX_TURNS`, nu 200), zie [`LIVEGANG.md`](LIVEGANG.md).
 4. Draai `npm audit fix` voor de bouwgereedschappen in een aparte wijziging.
 5. Optioneel: een `Content-Security-Policy` voor de site. Niet gedaan: Next.js en Turnstile hebben inline-scripts en een iframe van `challenges.cloudflare.com` nodig; een foute CSP breekt de chat of het formulier. Als je het wilt, bouw ik het met een proefperiode in `Content-Security-Policy-Report-Only`.
 

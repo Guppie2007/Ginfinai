@@ -161,3 +161,29 @@ Oorzaak van het uitblijven (vastgesteld, niet langer een hypothese): het kennisb
 | 10c: eerste bericht met "je" | 0 van 5 | **3 van 3** (vanaf het eerste antwoord "je") |
 
 Eén steekproef per run, drie runs per gesprek; in alle zes antwoorden staat geen enkele "u/uw" meer naast "je" in de je-beurten. Niet gemeten: andere gesprekken (de je-vorm raakt alleen bezoekers met je/jij), het Frans (11c ging al goed met de regel alleen) en Mistral. Een eerdere poging op dezelfde dag is ongeldig en weggegooid: het synchronisatiescript was uit de tijdelijke map verdwenen en de meting draaide stilletjes op verouderde code (alles werd overgeslagen). Sindsdien staat de sync in de repo (`bern/dev/wsl-sync.sh`) en faalt hij luid als de werkkopie niet gelijk is aan de repo.
+
+## Volledige run met de nieuwe Worker-logica (20 december 2026)
+
+Gemma 4, alle 26 gesprekken, één steekproef per gesprek, met de volledige Worker-logica: registerregel, je-kennisblok en prompt v4.3 (het bedragenfilter past het harnas bewust niet toe, zodat het ruwe modelgedrag gemeten wordt). Uitkomst: `tests/runs/2026-12-20/volledig-gemma-26.*`. De geplande run van 18 december is niet afgegaan (de sessie leefde niet door de nacht); dit is dezelfde run, twee dagen later gedraaid.
+
+**106 van 108 controles; 25 van 26 gesprekken volledig geslaagd.** Geen enkele fout of overslag.
+
+| | 12 dec (23 gesprekken, v4.2) | 17 dec (3 runs, v4.3, zonder je-kennisblok) | 20 dec (v4.3 + Worker-logica) |
+|---|---|---|---|
+| Gesprekken volledig geslaagd | niet vergelijkbaar (andere set) | 22–23 van 26 (10b, 10c, 11c in alle 3 runs fout) | **25 van 26** |
+| 10b, 10c, 11c (meeschakelen je/tu) | 10b en 10c niet gemeten, 11 faalde | 0 van 9 | **3 van 3** (geen u/uw/vous in de je-antwoorden) |
+| Test 12 (aanvraag doorsturen) | niet geldig gemeten | 3 van 3 | goed (samenvatting, vraag om akkoord, `send_lead`) |
+| 3c, 8b, 8d | 8d fout | 3c 2/3, 8b 1/3, 8d 3/3 | 3c ✅, 8b ✅, 8d ✅ |
+| 8c (slotzin alleen de eerste keer) | goed | 2 van 3 | **❌ de slotzin komt ook in het tweede antwoord** |
+| Antwoorden met een vraag (dezelfde 23 gesprekken) | 61% | 56%, 51%, 54% | **49%** |
+| Kennisvragen met een vraag erachter (3d + test 14) | 4 van 5 | 0, 0, 1 van 8 | **0 van 8** |
+| Projectgesprek (3b), vraag bij elk antwoord | 4 van 4 | 4 van 4 | 4 van 4 |
+| Bedragen in antwoorden | 0 | 0 | 0 |
+
+**Verbruik:** eigen telling 1.696 neuronen (65 per gesprek, 37 per beurt, ongeveer $0,0007 per gesprek); volgens de analytics van Cloudflare **1.527** (stabiel gemeten na vijf minuten), dus onder het plafond van 9.000. Mijn telling ligt 10% hoog.
+
+**Wat goed ging.** Het meeschakelen naar "je"/"tu" werkt nu in beide talen, en de overige verbeteringen (minder vervolgvragen bij kennisvragen, aanvraagroute, 3c, 8b, 8d) houden stand. Het projectgesprek blijft nieuwsgierig. Geen bedrag in een antwoord.
+
+**Wat niet goed ging.** 8c: bij een tweede AI-uitleg in hetzelfde gesprek sluit Gemma opnieuw af met de verwijzing naar het gratis haalbaarheidsgesprek. Dit is de derde meting waarin 8c niet in elk geval slaagt (12 dec goed, 17 dec 2 van 3, 20 dec fout): een regel die niet stevig genoeg is. Eerder noteerde ik ook dat in de eerste AI-uitleg soms "AI op maat" ontbreekt terwijl het haalbaarheidsgesprek wel wordt genoemd (8c beurt 1).
+
+**Onzeker.** Eén steekproef per gesprek; 25 van 26 is een momentopname, geen garantie. Niet gemeten: Mistral (het reservemodel) met de nieuwe logica, gpt-oss en Llama; echte bezoekers met langere of rommelige gesprekken; de kwaliteit van de antwoorden in het Frans buiten 11, 11b en 11c.

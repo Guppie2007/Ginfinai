@@ -48,8 +48,9 @@ BERN_MODEL_OPTIONS = '{"chat_template_kwargs":{"enable_thinking":false}}'
 # Mistral: ander merk dan Gemma, geen denkmodus, sterkste Frans; kost ±3× meer per beurt maar komt alleen aan bod bij een storing.
 BERN_FALLBACK_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"
 # Kostenplafond: maximaal zoveel beurten (berichten van bezoekers) per 24 uur voor de héle Worker, daarboven schakelt de chat over
-# op de vaste vragen. Met Gemma kost een beurt ±35 neuronen: 500 beurten ≈ 17.500 neuronen ≈ $0,19 per dag (≈ $0,08 na de 10.000 gratis).
-DAILY_MAX_TURNS = "500"
+# op de vaste vragen. Met Gemma kost een beurt ±37 neuronen: 200 beurten ≈ 7.400 neuronen, dus onder de 10.000 gratis neuronen per dag (langere gesprekken kosten per beurt meer).
+# Was 500 (≈ 18.500 neuronen, boven het gratis dagbudget); op 20 december 2026 verlaagd.
+DAILY_MAX_TURNS = "200"
 CONTACT_TO = "gerben.ceuppens@skynet.be,gerben@ginfinai.be,info@ginfinai.be"
 BERN_FROM = "Bern <bern@ginfinai.be>"
 ALLOWED_ORIGINS = "https://ginfinai.be,https://www.ginfinai.be,https://bern-ai-ginfinai.gerben-fab.workers.dev"

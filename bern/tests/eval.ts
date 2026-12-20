@@ -9,6 +9,7 @@
  *   npm run bern:eval -- --proposal=bern/prompt-proposals/<voorstel>.json [--proposal-all]
  *                                           meet een promptvoorstel zonder src/prompt.ts te wijzigen (zie proposal.ts)
  *   npm run bern:eval -- --out=proef-v4.2     schrijft naar tests/proef-v4.2.md i.p.v. results.md
+ *   npm run bern:eval -- --worker-rules    laat de antwoorden door de filters van de Worker lopen (bedragen, herhaalde slotzin)
  *   npm run bern:eval -- --mock            geen netwerk: valse modellen, enkel om de testopzet te controleren
  *                                           (schrijft results.mock.md en NIET results.md)
  *
@@ -23,6 +24,9 @@ import { buildSystemPrompt } from '../src/prompt.ts'
 import { withRegister } from '../src/register.ts'
 import { fromObject, SuggestFilter, textToolCall } from '../src/stream.ts'
 import { TOOLS } from '../src/tools.ts'
+import { AmountGuard, replacementFor } from '../src/amounts.ts'
+import { repeatedClosingRe } from '../src/closing.ts'
+import { visitorRegister } from '../src/register.ts'
 import type { Turn } from './checks.ts'
 import { MODEL_OPTIONS } from './model-options.ts'
 import { mockReply } from './mock-model.ts'
@@ -46,6 +50,8 @@ type ModelFn = (messages: Msg[]) => Promise<{ text: string; toolCalls: Turn['too
 let SYSTEM_PROMPT = buildSystemPrompt(KNOWLEDGE)
 let proposalNote = ''
 
+let dropped = 0
+let blockedAmounts = 0
 const arg = (name: string) => process.argv.find((a: string) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 const flag = (name: string) => process.argv.includes(`--${name}`)
 
@@ -109,7 +115,15 @@ async function play(conv: Conversation, ask: ModelFn): Promise<{ turns: Turn[]; 
       }
     }
     const f = new SuggestFilter()
-    const shown = clean(f.push(body) + f.flush().text).trim()
+    let visible = f.push(body) + f.flush().text
+    if (flag('worker-rules')) {
+      // Met --worker-rules loopt het antwoord door dezelfde filters als in de Worker (bedragen, herhaalde slotzin)
+      const g = new AmountGuard(replacementFor(user, visitorRegister(history)), repeatedClosingRe(history))
+      visible = g.push(visible) + g.flush()
+      dropped += g.dropped
+      blockedAmounts += g.blocked
+    }
+    const shown = clean(visible).trim()
     turns.push({ user, reply: shown, toolCalls: calls })
     // Geschiedenis zoals de browser ze doorgeeft: de tekst van Bern, aangevuld met de vaste melding van de site
     const notes = calls.map((c) => SITE_NOTE[c.name]).filter(Boolean)
@@ -119,6 +133,7 @@ async function play(conv: Conversation, ask: ModelFn): Promise<{ turns: Turn[]; 
 }
 
 const mock = flag('mock')
+if (flag('worker-rules')) proposalNote += ' WORKER-REGELS toegepast op de antwoorden (bedragenfilter en herhaalde slotzin, zoals in de Worker); zonder deze optie meet het harnas het ruwe modelgedrag.'
 if (arg('proposal')) {
   const p = loadProposal(arg('proposal')!)
   const r = applyProposal(SYSTEM_PROMPT, p, flag('proposal-all'))
@@ -228,7 +243,7 @@ for (const model of models) {
 }
 
 if (!mock) addToLedger(LEDGER, TODAY, spent)
-const meta = { mock, date: new Date().toISOString().slice(0, 10), budget: Math.round(BUDGET), spent, stopReason, proposal: proposalNote, usedAtStart, ceiling: CEILING, budgetNote }
+const meta = { mock, date: new Date().toISOString().slice(0, 10), budget: Math.round(BUDGET), spent, stopReason, proposal: proposalNote, workerRules: flag("worker-rules") ? { droppedClosings: dropped, blockedAmounts } : null, usedAtStart, ceiling: CEILING, budgetNote }
 // --out=naam schrijft naar tests/naam.md (en .raw.json) zodat results.md niet overschreven wordt (bv. bij een proefmeting van een voorstel)
 const base = mock ? 'results.mock' : (arg('out') ?? 'results').replace(/\.md$/, '')
 writeFileSync(join(here, `${base}.raw.json`), JSON.stringify({ meta, runs }, null, 1))

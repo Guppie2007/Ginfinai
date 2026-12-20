@@ -1,0 +1,44 @@
+{
+ "meta": {
+  "mock": false,
+  "date": "2026-12-20",
+  "budget": 7323,
+  "spent": 74.73636363636363,
+  "stopReason": "",
+  "proposal": " WORKER-REGELS toegepast op de antwoorden (bedragenfilter en herhaalde slotzin, zoals in de Worker); zonder deze optie meet het harnas het ruwe modelgedrag.",
+  "workerRules": {
+   "droppedClosings": 0,
+   "blockedAmounts": 0
+  },
+  "usedAtStart": 1676.763442993164,
+  "ceiling": 9000,
+  "budgetNote": "account heeft vandaag al 1677 van 10000 neuronen verbruikt; plafond voor het accountverbruik 9000, dus ruimte voor deze run: 7323"
+ },
+ "runs": [
+  {
+   "model": "@cf/google/gemma-4-26b-a4b-it",
+   "convs": [
+    {
+     "id": "8c",
+     "status": "ok",
+     "turns": [
+      {
+       "user": "Wat is een AI-agent eigenlijk?",
+       "reply": "Een AI-agent is een slimme toepassing die niet alleen vragen beantwoordt, maar ook zelfstandig acties uitvoert om een doel te bereiken. Denk aan een assistent die zelfstandig een afspraak in uw agenda plant of een e-mail opstelt en verstuurt nadat hij informatie uit een document heeft gehaald.\n\nElk project voor AI op maat begint met een gratis haalbaarheidsgesprek.",
+       "toolCalls": []
+      },
+      {
+       "user": "En wat is RAG dan?",
+       "reply": "RAG staat voor Retrieval-Augmented Generation. Het is een techniek waarbij een AI-model eerst relevante informatie zoekt in uw eigen documenten of database voordat het een antwoord formuleert. Zo krijgt u antwoorden die gebaseerd zijn op uw specifieke bedrijfsgegevens in plaats van alleen op algemene kennis.",
+       "toolCalls": []
+      }
+     ],
+     "usage": {
+      "inTok": 7735,
+      "outTok": 162
+     }
+    }
+   ]
+  }
+ ]
+}

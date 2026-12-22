@@ -53,4 +53,4 @@ Wat er is gedaan, wat is gecontroleerd en wat niet. Geen geheimen in dit bestand
 - Optioneel: `bern-ai` en `hosting-cloudflare` opruimen als alles goed draait.
 - Na ongeveer een week de anonieme logs terugkijken (KV `BERN_LOGS`, 30 dagen bewaard).
 - `npm audit fix` voor de bouwgereedschappen in een aparte wijziging (zie "Veiligheid" in README.md).
-- Eventueel de privacytekst nalopen op het woord "anoniem" (zie README.md).
+- (Gedaan op 22 december 2026) De privacytekst zegt niet meer "anoniem" maar "zonder IP-adres en zonder naam of contactgegevens", met de toevoeging dat de rest van wat een bezoeker typt wel bewaard blijft.

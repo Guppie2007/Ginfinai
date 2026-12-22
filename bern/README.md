@@ -245,7 +245,7 @@ Kort: **de gratis limiet verandert er niet door, de kwaliteit kan er beter van w
 
 - Bewaard wordt: een willekeurig gesprek-ID (door de browser per geopende chat gemaakt en nergens opgeslagen), de datum, of er een aanvraag verstuurd is, en de berichten. **Geen IP-adres, geen browser-ID, geen cookies.**
 - Voor opslag vervangt `src/redact.ts` e-mailadressen, telefoonnummers, IBAN, rijksregisternummers en de naam uit `send_lead` door `[verwijderd]`. De browser geeft die naam tijdelijk mee aan latere berichten, zodat ook die logs schoon blijven.
-- Beperking: een naam die een bezoeker gewoon in een zin noemt, zonder dat er een aanvraag verstuurd wordt, wordt niet herkend. De tekst in de chat zegt "anoniem"; de systeeminstructie vraagt Bern om persoonsgegevens niet te herhalen.
+- Beperking: een naam die een bezoeker gewoon in een zin noemt, zonder dat er een aanvraag verstuurd wordt, wordt niet herkend. De tekst in de chat en de privacyverklaring zeggen sinds 22 december 2026 niet meer "anoniem" maar "zonder IP-adres en zonder naam of contactgegevens"; de systeeminstructie vraagt Bern om persoonsgegevens niet te herhalen.
 - De TTL (30 dagen) wordt bij elke nieuwe beurt vernieuwd: een gesprek verdwijnt dus 30 dagen na het laatste bericht.
 - De rate limiter bewaart per IP enkel tijdstippen voor de duur van het venster (10 min of 1 uur); daarna wist een alarm de opslag.
 - Turnstile laadt pas bij het eerste bericht naar Bern, niet bij het openen van de pagina. De privacyverklaring noemt dat en Cloudflare als verwerker.

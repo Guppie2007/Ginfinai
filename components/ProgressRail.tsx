@@ -11,11 +11,15 @@ import { useTranslation } from 'next-i18next'
  * Het loopt naast de lijn, zodat het de knooppunten en de tekst nooit bedekt. Bij 05 Contact (het
  * laatste knooppunt) parkeert het net boven dat knooppunt, op de as van de lijn, en groeit naar 40 px;
  * één keer per bezoek verschijnt dan 4 s een ballon, in de lege ruimte boven het sectielabel. Alleen transform en opacity.
+ * Past het kopje boven het knooppunt niet onder de sticky header (zoals na een klik op "Contact" in het menu, dan staat de sectie
+ * meteen onder de header), dan parkeert het eronder, op de as van de lijn. Daar is geen lege ruimte voor een ballon (rechts staat de
+ * kop van de sectie), dus de ballon wacht tot het kopje weer boven past. Het kopje komt nooit binnen de header (+8 px).
+ * Op een donkere sectie (04 Over mij) krijgt het een lichte ring (2 px, brand-200) en een lichte cirkel erachter: alleen opacity.
  * Bij een grote sprong (End, Home, menu-anker) springt het kopje niet zichtbaar mee: het fadet uit (100 ms), loopt onzichtbaar
  * mee met de lijnvulling en fadet weer in (150 ms) zodra die stilstaat (hoogstens 250 ms wachten). Bij prefers-reduced-motion springt het
  * kopje zonder animatie naar het dichtstbijzijnde knooppunt en komt er geen ballon.
  */
-type Rail = { ys: number[]; fill: number }
+type Rail = { ys: number[]; fill: number; dark: [number, number][] }
 
 const NODE = 22 // diameter van een knooppunt (px)
 const LINE_X = NODE / 2 // middenas van de lijn binnen het spoor
@@ -23,6 +27,10 @@ const HEAD = 32 // kopje onderweg
 const HEAD_BIG = 40 // kopje bij Contact
 const SIDE_X = LINE_X + NODE / 2 + 2 + HEAD / 2 // naast de knooppunten, 2 px speling
 const PARK_Y = -(NODE / 2 + 4 + HEAD_BIG / 2) // boven het laatste knooppunt (in de lege ruimte boven het label), 4 px speling
+const PARK_BELOW_Y = NODE / 2 + 4 + HEAD_BIG / 2 // ... of eronder, als boven geen plaats is onder de header
+const RING = 2 // lichte ring op donkere achtergrond (px)
+const HEADER_GAP = 8 // het kopje (met ring) blijft minstens zoveel px onder de sticky header
+const HEADER_HYST = 16 // en komt pas weer boven het knooppunt als het zoveel meer ruimte heeft (tegen heen en weer springen)
 const HOLD_MS = 150 // "plakken" bij een knooppunt
 const HOLD_MAX_SPEED = 600 // px/s: sneller scrollen dan dit en Bern plakt nooit
 const SPEED_WINDOW_MS = 100 // scrollsnelheid gemeten over de laatste ±100 ms
@@ -37,7 +45,7 @@ const MAX_TILT = 6 // graden
 const BALLOON_MS = 4000
 const BALLOON_KEY = 'bern-rail-balloon'
 
-type Pose = { x: number; y: number; s: number; arrived: boolean }
+type Pose = { x: number; y: number; s: number; arrived: boolean; below: boolean }
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const visible = () => window.matchMedia('(min-width: 1000px)').matches
@@ -47,12 +55,13 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
   const [rail, setRail] = useState<{ ys: number[]; lit: number }>({ ys: [], lit: 0 })
   const [balloon, setBalloon] = useState(false)
 
-  const geo = useRef<Rail>({ ys: [], fill: 0 })
+  const geo = useRef<Rail>({ ys: [], fill: 0, dark: [] })
   const posRef = useRef<HTMLDivElement>(null)
   const fillRef = useRef<HTMLDivElement>(null)
   const headRef = useRef<HTMLButtonElement>(null)
+  const ringRef = useRef<HTMLSpanElement>(null)
   const scrollLog = useRef<{ t: number; y: number }[]>([])
-  const anim = useRef({ x: SIDE_X, y: 0, deg: 0, vel: 0, s: 1, holdUntil: 0, holdY: 0, stuck: -1, fade: 0, ft: 0, op: 1, prevFill: 0, fillStill: 0, raf: 0, last: 0, placed: false, arrived: false })
+  const anim = useRef({ x: SIDE_X, y: 0, deg: 0, vel: 0, s: 1, holdUntil: 0, holdY: 0, stuck: -1, fade: 0, ft: 0, op: 1, prevFill: 0, fillStill: 0, raf: 0, last: 0, placed: false, arrived: false, below: false, dark: false })
   const balloonShown = useRef(false)
   const pendingBalloon = useRef(false)
   const balloonTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -61,18 +70,23 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
   const pose = useCallback((): Pose => {
     const { ys, fill } = geo.current
     const last = ys[ys.length - 1]
-    const park: Pose = { x: LINE_X, y: last + PARK_Y, s: HEAD_BIG / HEAD, arrived: true }
+    // Boven het knooppunt als het kopje daar onder de sticky header past, anders eronder (met hysterese)
+    const wrapTop = wrap.current?.getBoundingClientRect().top ?? 0
+    const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0
+    const topIfAbove = wrapTop + last + PARK_Y - HEAD_BIG / 2 - RING
+    const fits = topIfAbove >= headerBottom + HEADER_GAP + (anim.current.below ? HEADER_HYST : 0)
+    const park: Pose = { x: LINE_X, y: last + (fits ? PARK_Y : PARK_BELOW_Y), s: HEAD_BIG / HEAD, arrived: true, below: !fits }
     if (reduced()) {
       // Zonder animatie: het dichtstbijzijnde knooppunt bij het einde van de gevulde lijn
       const end = ys[0] + fill
       const i = ys.reduce((best, y, k) => (Math.abs(y - end) < Math.abs(ys[best] - end) ? k : best), 0)
-      return i === ys.length - 1 ? park : { x: SIDE_X, y: ys[i], s: 1, arrived: false }
+      return i === ys.length - 1 ? park : { x: SIDE_X, y: ys[i], s: 1, arrived: false, below: false }
     }
     const end = ys[0] + fill
     // Kleine hysterese, zodat het kopje niet heen en weer springt rond de aankomstdrempel
     const arrived = end >= last - (anim.current.arrived ? 90 : 40)
-    return arrived ? park : { x: SIDE_X, y: end, s: 1, arrived: false }
-  }, [])
+    return arrived ? park : { x: SIDE_X, y: end, s: 1, arrived: false, below: false }
+  }, [wrap])
 
   /** Doorzichtigheid van het kopje (alleen opacity); 1 = geen inline stijl nodig */
   const writeOpacity = useCallback((o: number) => {
@@ -91,6 +105,13 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
   const write = useCallback((x: number, y: number, deg: number, s: number) => {
     if (posRef.current) posRef.current.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`
     if (headRef.current) headRef.current.style.transform = `rotate(${deg.toFixed(2)}deg) scale(${s.toFixed(3)})`
+    // Lichte ring alleen als het kopje (deels) op een donkere sectie staat; alleen opacity, de CSS-overgang doet de rest
+    const r = (HEAD * s) / 2 + RING
+    const dark = geo.current.dark.some(([a, b]) => y + r > a && y - r < b)
+    if (dark !== anim.current.dark) {
+      anim.current.dark = dark
+      if (ringRef.current) ringRef.current.style.opacity = dark ? '1' : '0'
+    }
   }, [])
 
   // Aankomst bij Contact: de ballon wacht tot het kopje echt in beeld staat (niet onder de sticky header,
@@ -101,7 +122,7 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
 
   const tryBalloon = useCallback(() => {
     const el = headRef.current
-    if (!pendingBalloon.current || balloonShown.current || !el || anim.current.fade !== 0) return
+    if (!pendingBalloon.current || balloonShown.current || !el || anim.current.fade !== 0 || anim.current.below) return
     const r = el.getBoundingClientRect()
     const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0
     if (r.top < headerBottom + 4 || r.bottom > window.innerHeight) return
@@ -115,6 +136,16 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
     }
     setBalloon(true)
     balloonTimer.current = setTimeout(() => setBalloon(false), BALLOON_MS)
+  }, [])
+
+  /** Parkeert het kopje onder het knooppunt, dan is er geen plaats voor de ballon (rechts staat tekst): een zichtbare ballon verdwijnt */
+  const commitBelow = useCallback((below: boolean) => {
+    anim.current.below = below
+    if (below && balloonTimer.current) {
+      clearTimeout(balloonTimer.current)
+      balloonTimer.current = undefined
+      setBalloon(false)
+    }
   }, [])
 
   /** Scrollsnelheid (px/s) over de laatste ±100 ms: huidige stand tegenover de stand van ±100 ms geleden */
@@ -144,6 +175,7 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
         writeFill()
       }
       const tgt = pose()
+      if (tgt.arrived) commitBelow(tgt.below)
       const dt = Math.min(48, a.last ? now - a.last : 16.7)
       a.last = now
       a.fillStill = Math.abs(g.fill - a.prevFill) < 0.5 ? a.fillStill + 1 : 0
@@ -263,7 +295,7 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
       tryBalloon()
       a.raf = requestAnimationFrame(frame)
     },
-    [pose, arrive, write, writeOpacity, tryBalloon, scrollSpeed, wrap, writeFill]
+    [pose, arrive, write, writeOpacity, tryBalloon, scrollSpeed, wrap, writeFill, commitBelow]
   )
 
   /** Kopje bijwerken na een nieuwe meting: animeren, of bij reduced motion meteen plaatsen */
@@ -273,6 +305,7 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
       if (geo.current.ys.length < 2 || !posRef.current || !visible()) return
       if (snap || reduced() || !a.placed) {
         const p = pose()
+        if (p.arrived) commitBelow(p.below)
         cancelAnimationFrame(a.raf)
         a.raf = 0
         a.x = p.x
@@ -294,7 +327,7 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
       }
       if (!a.raf) a.raf = requestAnimationFrame(frame)
     },
-    [pose, frame, arrive, write, writeOpacity, tryBalloon]
+    [pose, frame, arrive, write, writeOpacity, tryBalloon, commitBelow]
   )
 
   useEffect(() => {
@@ -311,7 +344,25 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
       if (ys.length < 2) return
       const pos = window.innerHeight * 0.55 - wr.top
       const fill = Math.max(0, Math.min(ys[ys.length - 1] - ys[0], pos - ys[0]))
-      geo.current = { ys, fill }
+      // Donkere secties (achtergrond met lage helderheid), voor de lichte ring om het kopje
+      const dark: [number, number][] = []
+      w.querySelectorAll<HTMLElement>('section').forEach((sec) => {
+        let el: HTMLElement | null = sec
+        let m: RegExpMatchArray | null = null
+        while (el) {
+          const bg = getComputedStyle(el).backgroundColor
+          m = bg.match(/rgba?\(([^)]+)\)/)
+          if (m && (m[1].split(',').length < 4 || parseFloat(m[1].split(',')[3]) > 0.5)) break
+          m = null
+          el = el.parentElement
+        }
+        if (!m) return
+        const [r, g, b] = m[1].split(',').map((v) => parseFloat(v))
+        if ((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 >= 0.35) return
+        const b2 = sec.getBoundingClientRect()
+        dark.push([Math.round(b2.top - wr.top), Math.round(b2.bottom - wr.top)])
+      })
+      geo.current = { ys, fill, dark }
       // React alleen opnieuw renderen als het aantal brandende knooppunten of de meting verandert; de lijn zelf gaat rechtstreeks
       const lit = ys.filter((y) => fill >= y - ys[0] - 1).length
       setRail((prev) => (prev.lit !== lit || prev.ys.join() !== ys.join() ? { ys, lit } : prev))
@@ -401,7 +452,15 @@ export default function ProgressRail({ wrap, onOpenBern }: { wrap: RefObject<HTM
           aria-label={t('bern.rail.open')}
           className="pointer-events-auto absolute -left-4 -top-[22px] flex h-[44px] w-8 cursor-pointer items-center justify-center rounded-2xl border-0 bg-transparent p-0"
         >
-          <Image src="/brand/bern-avatar.png" alt="" width={64} height={64} unoptimized className="pointer-events-none block h-8 w-8" />
+          <span className="pointer-events-none relative block h-8 w-8">
+            {/* Op een donkere sectie: lichte cirkel erachter en een ring van 2 px in brand-200; verder onzichtbaar (alleen opacity) */}
+            <span
+              ref={ringRef}
+              aria-hidden="true"
+              className="absolute -inset-0.5 rounded-full border-2 border-brand-200 bg-brand-200/25 opacity-0 transition-opacity duration-150 motion-reduce:transition-none"
+            />
+            <Image src="/brand/bern-avatar.png" alt="" width={64} height={64} unoptimized className="relative block h-8 w-8" />
+          </span>
         </button>
         {/* Ballon: live-regio blijft gemonteerd zodat de tekst voorgelezen wordt zodra ze verschijnt */}
         <div role="status" className="pointer-events-none absolute left-7 top-0 -translate-y-1/2">

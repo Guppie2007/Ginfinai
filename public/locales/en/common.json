@@ -73,7 +73,7 @@
     "inputLabel": "Your question for Bern",
     "inputPlaceholder": "Type your question…",
     "send": "Send",
-    "privacy": "Bern is an AI assistant. Conversations are stored anonymously for 30 days to improve Bern.",
+    "privacy": "Bern is an AI assistant. Conversations are stored for 30 days, without an IP address, name or contact details, to improve Bern.",
     "privacyLink": "More in the privacy statement.",
     "prefilled": "The form is ready. Check it and send it yourself.",
     "leadSent": "Sent. Gerben replies within one working day.",

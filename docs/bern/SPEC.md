@@ -173,10 +173,10 @@ Uitleg over AI-technieken (RAG, agents, chatbots, …) hoort wel bij het onderwe
 
 ## 8. Privacy en logging
 
-- **Anoniem bewaard, 30 dagen**, om te zien welke vragen gesteld worden en Bern te verbeteren. Automatisch verwijderd na 30 dagen (TTL).
+- **30 dagen bewaard, zonder IP-adres en zonder naam of contactgegevens**, om te zien welke vragen gesteld worden en Bern te verbeteren. Automatisch verwijderd na 30 dagen (TTL).
 - Vóór opslag worden e-mailadressen, telefoonnummers, namen uit `send_lead` en IBAN/rijksregisternummers vervangen door `[verwijderd]`.
 - Geen IP-adres of browser-ID bij het gesprek bewaard (rate limiting gebeurt los daarvan, kortstondig).
-- Zichtbaar in de chat (onder het invoerveld, klein): "Bern is een AI-assistent. Gesprekken worden anoniem 30 dagen bewaard om Bern te verbeteren. Meer in de privacyverklaring."
+- Zichtbaar in de chat (onder het invoerveld, klein): "Bern is een AI-assistent. Gesprekken worden 30 dagen bewaard, zonder IP-adres en zonder naam of contactgegevens, om Bern te verbeteren. Meer in de privacyverklaring."
 - Privacyverklaring aanvullen: verwerking door Cloudflare (AI en opslag), doel, bewaartermijn, rechten. Bij `send_lead`: zelfde regels als het contactformulier, inclusief de e-mail naar Gerben.
 - Bij `send_lead` zegt Bern vooraf kort waar de gegevens heen gaan: "Ik stuur dit met uw gegevens per e-mail naar Gerben."
 
